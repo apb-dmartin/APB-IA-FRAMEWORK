@@ -33,10 +33,13 @@ jobs:
 
       - name: Generar bloque de checkpoint
         id: gen_checkpoint
+        env:
+          WORKFLOW_ID: ${{ inputs.workflow_id }}
+          CHECKPOINT_INDEX: ${{ inputs.checkpoint_index }}
         run: |
           python scripts/orchestrate_checkpoint_gate.py \
-            --workflow "${{ inputs.workflow_id }}" \
-            --checkpoint "${{ inputs.checkpoint_index }}" \
+            --workflow "$WORKFLOW_ID" \
+            --checkpoint "$CHECKPOINT_INDEX" \
             --output both > checkpoint_output.txt 2>&1
 
           # Capturar el output como variable
@@ -45,9 +48,12 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Mostrar checkpoint generado
+        env:
+          WORKFLOW_ID: ${{ inputs.workflow_id }}
+          CHECKPOINT_INDEX: ${{ inputs.checkpoint_index }}
         run: |
-          echo "📋 Checkpoint generado para workflow: ${{ inputs.workflow_id }}"
-          echo "Checkpoint index: ${{ inputs.checkpoint_index }}"
+          echo "📋 Checkpoint generado para workflow: $WORKFLOW_ID"
+          echo "Checkpoint index: $CHECKPOINT_INDEX"
           echo ""
           echo "=== BLOQUE DE PAUSA ==="
           cat checkpoint_output.txt
@@ -69,10 +75,12 @@ jobs:
 
     steps:
       - name: Esperando aprobación del revisor...
+        env:
+          WORKFLOW_ID: ${{ inputs.workflow_id }}
         run: |
           echo "⏸️  CHECKPOINT DE APROBACIÓN HUMANA"
           echo ""
-          echo "Workflow: ${{ inputs.workflow_id }}"
+          echo "Workflow: $WORKFLOW_ID"
           echo "Run ID: ${{ github.run_id }}"
           echo ""
           echo "El repositorio ha pausado en espera de aprobación del revisor configurado."
@@ -90,24 +98,36 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Registrar decisión
+        env:
+          WORKFLOW_ID: ${{ inputs.workflow_id }}
+          CHECKPOINT_INDEX: ${{ inputs.checkpoint_index }}
+          GH_RUN_ID: ${{ github.run_id }}
+          PUSHED_AT: ${{ github.event.repository.pushed_at }}
+          JOB_STATUS: ${{ job.status }}
         run: |
           mkdir -p _checkpoint_artifacts
 
+          if [ "$JOB_STATUS" = "success" ]; then
+            REVIEWER_DECISION="approved"
+          else
+            REVIEWER_DECISION="pending_or_rejected"
+          fi
+
           # Crear archivo de registro con timestamp y decision
-          cat > _checkpoint_artifacts/decision_${{ github.run_id }}.yaml << 'YAML_EOF'
-          # [IA-GEN] Registro de decisión — GitHub Actions (${{ github.run_id }})
+          cat > "_checkpoint_artifacts/decision_${GH_RUN_ID}.yaml" << YAML_EOF
+          # [IA-GEN] Registro de decisión — GitHub Actions (${GH_RUN_ID})
           # Generado por APB AI Framework (human-checkpoint-poc.yml)
 
           checkpoint_decision:
-            workflow: "${{ inputs.workflow_id }}"
-            checkpoint_index: "${{ inputs.checkpoint_index }}"
-            github_run_id: "${{ github.run_id }}"
-            timestamp_generated: "${{ github.event.repository.pushed_at }}"
-            environment_status: "${{ job.status }}"
-            reviewer_decision: "${{ job.status == 'success' && 'approved' || 'pending_or_rejected' }}"
+            workflow: "${WORKFLOW_ID}"
+            checkpoint_index: "${CHECKPOINT_INDEX}"
+            github_run_id: "${GH_RUN_ID}"
+            timestamp_generated: "${PUSHED_AT}"
+            environment_status: "${JOB_STATUS}"
+            reviewer_decision: "${REVIEWER_DECISION}"
           YAML_EOF
 
-          cat _checkpoint_artifacts/decision_${{ github.run_id }}.yaml
+          cat "_checkpoint_artifacts/decision_${GH_RUN_ID}.yaml"
 
       - name: Guardar registro de decisión
         uses: actions/upload-artifact@v4
@@ -117,11 +137,14 @@ jobs:
           retention-days: 90
 
       - name: Resumen final
+        env:
+          WORKFLOW_ID: ${{ inputs.workflow_id }}
+          GH_RUN_ID: ${{ github.run_id }}
         run: |
           echo "✅ Checkpoint completo"
           echo ""
-          echo "Workflow: ${{ inputs.workflow_id }}"
+          echo "Workflow: $WORKFLOW_ID"
           echo "Environment: human-checkpoint"
           echo "Revisores configurados: consulta Settings → Environments → human-checkpoint"
           echo ""
-          echo "Artefactos guardados en: _checkpoint_artifacts/decision_${{ github.run_id }}.yaml"
+          echo "Artefactos guardados en: _checkpoint_artifacts/decision_${GH_RUN_ID}.yaml"
