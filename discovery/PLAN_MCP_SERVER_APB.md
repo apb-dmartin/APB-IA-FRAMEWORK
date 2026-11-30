@@ -1,5 +1,21 @@
 # Plan — APB Agents MCP Server (Fases 0-7)
 
+> **⚠️ Reemplazado (2026-11-30) — ver `PLAN_FASES_FUTURAS.md` (N8 y «Vínculos con el resto del
+> framework APB») antes de implementar nada de aquí.** El enfoque de Fase 0 (servidor Python
+> aparte, leyendo el repo de agentes montado como volumen read-only) no se continúa — se
+> decidió con el usuario que no da trazabilidad/telemetría/gobernanza reales. El servidor MCP
+> real (mismas 3 tools: `list_agents`/`get_agent_instructions`/`get_apb_knowledge`,
+> streamable-http) vive dentro de `Backend.Api` de Mother
+> (`Mother-Portal-IA-SDLC-APB/Backend.Api/Mcp/AgentCatalogMcpTools.cs`, `/mcp`), reutilizando el
+> catálogo que Mother ya gobierna (`IAgentCatalogStore`/`IAgentContentSource`) en vez de leer el
+> repo en crudo. Queda la rama `feature/mcp-server-apb-fase-0` de este repo (implementación
+> completa de la Fase 0 de abajo, nunca abierta como PR) como referencia histórica, sin
+> continuación. Este documento se conserva íntegro por la regla de no eliminar información
+> (ver «Procedencia» debajo); las Fases 1-7 (auth, telemetría, ampliación de tools, Copilot,
+> Rovo, routing de LLM, gobernanza del catálogo) siguen siendo preguntas válidas, solo que
+> aplicadas al servidor dentro de Mother, no a un servicio Python aparte — ver MCP-1 a MCP-4 en
+> `PLAN_FASES_FUTURAS.md`.
+>
 > **Procedencia:** consolidado de dos documentos entregados por Débora (sesión de
 > arquitectura, 2026-07-07): `PLAN_MCP_SERVER_APB_v1.md` (Fase 0 / MVP) y
 > `PLAN_MCP_SERVER_APB_FASES_1-7.md` (Fases 1-7). Integrado aquí como documento

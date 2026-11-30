@@ -194,6 +194,20 @@ En el corto plazo, mientras se construye el runtime programático, formalizar lo
 
 **Recomendación:** Implementar la Opción A como objetivo a 6-12 meses, con la Opción C como puente operacional inmediato.
 
+> **Actualización (2026-12-01):** este gap ya tiene una implementación real en producción, aunque
+> no es ninguna de las 3 opciones de arriba tal cual: **Mother** (`Mother-Portal-IA-SDLC-APB`)
+> es un runtime de orquestación programático propio (Microsoft Agent Framework Workflows, no
+> Semantic Kernel/Azure AI Foundry) que ejecuta agentes/workflows del catálogo con
+> human_checkpoints reales (no manuales), memoria, guardrails y auditoría — ver
+> `DOCUMENTACION_TECNICA.md` de ese repo. Además, desde el 2026-11-30, `Backend.Api` de Mother
+> expone ese mismo catálogo como **servidor MCP** (`/mcp`) para que Claude Code/Cursor lo
+> consuman directamente (ver `docs/AGENT_USAGE_GUIDE.md` de este repo, sección "Desde Claude
+> Code / Cursor"). Eso cubre el caso "Claude/Cursor con su propio LLM" sin runtime programático
+> propio — pero **no sustituye** a esta sección para el caso "APB necesita que el runtime
+> corporativo ejecute y gobierne la ejecución de principio a fin" (aprobación, coste, telemetría
+> enforced, no solo disponible): esa ejecución sigue viviendo dentro de Mother, no en el MCP.
+> Detalle de huecos conocidos del servidor MCP: `docs/TEMAS_PENDIENTES.md` (P-62) de Mother.
+
 ### 3.2 Capa de memoria — Prioridad 1
 
 Para workflows multi-agente, se necesita un store de contexto compartido. Opciones en el entorno Azure:

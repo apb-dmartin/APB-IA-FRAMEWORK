@@ -80,6 +80,14 @@ Workflow (orquestación de agentes para un objetivo de negocio)
 > físicamente — la deprecación es una decisión de proceso, no una migración de código.
 > Detalle completo en `discovery/CONTINUIDAD_PROYECTO.md §13.3`.
 
+**`Mother-Portal-IA-SDLC-APB`** es el runtime real de este catálogo: sincroniza, parsea y
+ejecuta estos agentes/workflows con orquestación, aprobación humana, guardrails y auditoría.
+Desde el 2026-11-30 también expone el catálogo como **servidor MCP** (`/mcp` en su
+`Backend.Api`), para que Claude Code/Cursor lo consuman sin clonar este repositorio ni copiar
+`.md` a mano — ver `docs/AGENT_USAGE_GUIDE.md`, sección "Desde Claude Code / Cursor", y
+`discovery/PLAN_FASES_FUTURAS.md` (N8). Esto sustituye al plan original de un servidor MCP
+Python aparte en este repo (`discovery/PLAN_MCP_SERVER_APB.md`, nunca mergeado).
+
 ## Tecnología Soportada
 
 | Ámbito | Tecnología / Estándar |

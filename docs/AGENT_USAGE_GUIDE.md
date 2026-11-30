@@ -84,6 +84,31 @@ APB Business Analyst: analiza los requisitos del ticket PROJ-123
 
 Desde Teams o Word, activar el plugin APB AI Framework y seleccionar el agente del menú.
 
+### Desde Claude Code / Cursor, vía el servidor MCP de Mother (añadido 2026-12-01)
+
+Distinto de los métodos de arriba (pegar texto a mano): si tienes acceso a una instancia de
+**Mother** (`Mother-Portal-IA-SDLC-APB`) en ejecución, su `Backend.Api` expone el catálogo como
+servidor MCP real en `/mcp` — tu cliente puede pedir `list_agents`/`get_agent_instructions`
+directamente, sin copiar/pegar el `.md` y sin arrastrar una versión desactualizada. Detalle de
+implementación: `docs/TEMAS_PENDIENTES.md` (P-62) y `docs/DOCUMENTACION_FUNCIONAL.md` §4.9 de
+ese repo. Reemplaza al plan original de un servidor Python aparte (`PLAN_MCP_SERVER_APB.md`,
+nunca mergeado) — ver nota en `discovery/PLAN_FASES_FUTURAS.md` (N8).
+
+**Qué NO te da esto, para que no asumas gobernanza que no existe:**
+- **Ninguna traza queda en Mother.** El servidor solo lee y devuelve el prompt; no se crea
+  ninguna ejecución, no aparece en `/executions` ni en Administración → Auditoría de Mother.
+- **El LLM que ejecuta el prompt es el que tengas configurado en tu cliente** (tu licencia de
+  Claude Code/Cursor, o la que tu organización haya configurado ahí) — el servidor MCP nunca
+  llama él mismo a un modelo.
+- **Ninguna aprobación humana se tramita por este camino.** Si el agente dice que necesita
+  `human_review_required`, es una instrucción de texto para el LLM que lo ejecute — no hay
+  ningún checkpoint técnico de Mother detrás. Si el agente produce un entregable que la
+  gobernanza de APB debe aprobar formalmente (ver «Regla fundamental» más abajo), ese
+  entregable tiene que acabar pasando por el flujo HITL real de Mother (lanzarlo allí, o
+  subirlo como artefacto de una ejecución existente) — invocarlo solo desde tu IDE no sustituye
+  esa aprobación.
+- **Hoy solo cubre agentes**, no skills ni workflows completos.
+
 ---
 
 ## Flujo de trabajo típico por fase del proyecto
