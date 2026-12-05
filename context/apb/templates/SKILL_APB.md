@@ -25,6 +25,11 @@ depends_on:
 ---
 ```
 
+> **Herramientas MCP:** aplicar `context/apb/SCHEMA.md` §3.4.1. Declarar en
+> `depends_on` solo los providers necesarios para esta skill, además de las
+> dependencias corporativas obligatorias. Documentar finalidad, necesidad y
+> acceso mínimo; no asumir que declararlos concede permisos o filtra tools.
+
 ## 2. Responsabilidad
 
 Describir qué hace esta skill, qué problema resuelve y en qué contexto se aplica.
