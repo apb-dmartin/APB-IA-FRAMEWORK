@@ -32,6 +32,7 @@
 - Retrofit de telemetría en componentes existentes (Fase #43).
 - Optimización de tokens: **nada implementado** (corregido en el plan).
 - Tests de comportamiento de agentes (hoy solo validación estructural).
+- **Mother P-85 — Checkout local de suites .NET desde GitHub:** permitir que el agente/runner localice y descargue o clone el repositorio en una ruta de trabajo permitida, resuelva el `.sln`/`.csproj` y ejecute la suite sin pedir al usuario que prepare archivos. Si permisos o autenticación impiden el checkout, informar el bloqueo concreto; no afirmar pruebas no ejecutadas.
 - Bump del submódulo `domain-catalog` (#95) tras revisar diff.
 - Normalizar codificación UTF-8 de workflows con caracteres corruptos.
 - Alinear el esquema de componentes con el parser de Mother Portal (contrato compartido).
