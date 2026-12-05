@@ -162,6 +162,26 @@ sus primeros 4 bytes son la cabecera EBML `1A 45 DF A3` (formato WebM válido).
 | "No quiero instalar nada" | `azure-qa` — job efímero con todo pre-instalado |
 | Ejecución completa (funcional + rendimiento + seguridad) | `azure-qa` |
 
+## 7. Unitarias e integración .NET desde Mother
+
+En QA Automation, selecciona `qa_mode=plan_and_execute` y proporciona `source_code_path` como ruta
+relativa a un `.csproj`/`.sln` **dentro de una raíz configurada en Mother** (por ejemplo,
+`APB.API.TRU/test/APB.API.TRU.TEST.csproj`). Mother expone `prov-dotnet-test-runner-v1.0` como
+BuiltInTool `dotnet-test-runner`, que ejecuta build/tests y obtiene pass/fail/skipped desde TRX. No
+acepta comandos arbitrarios ni rutas fuera de allowlist. Para `plan_only`, el agente no inicia el
+runner y cada caso se marca `not_run`.
+
+Antes de ejecutar, confirma que el checkout local corresponde al repositorio/ref que vas a validar,
+que la ruta está bajo `Integrations:DotnetTestRunner:AllowedRoots` y que Mother tiene la herramienta
+configurada. Si no está configurada, el checkout no existe o el proyecto no está permitido, no
+copies una URL GitHub como si fuera ruta local: documenta el bloqueo, proporciona el mínimo dato
+necesario y no afirmes que se ejecutaron tests. Mother debe adjuntar el resultado y el artefacto TRX
+de esa invocación; el texto redactado por el agente no es evidencia suficiente.
+
+La cobertura de Sonar no es cobertura medida por la ejecución local y no acredita que una suite pase.
+Para E2E se requiere `ci-runner` autorizado o `azure-qa` ya desplegado; no se ejecuta contra PRO ni
+se aprovisiona infraestructura desde este flujo.
+
 ---
 
 *Documento del APB AI Framework. Requiere revisión humana antes de aprobación.*

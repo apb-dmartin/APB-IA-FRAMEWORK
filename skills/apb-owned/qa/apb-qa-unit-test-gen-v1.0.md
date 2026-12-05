@@ -2,16 +2,17 @@
 id: "apb-qa-unit-test-gen-v1.0"
 name: "Generación de Pruebas Unitarias (mínimo 80%)"
 description: "Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScript/TypeScript (Vitest/Jest), alcanzando como mínimo el 80% de cobertura de código. Incluye casos de éxito, error, edge cases y eventos, con fixtures anonimizados RGPD."
-version: "1.2.0"
+version: "1.3.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
-autonomy_level: 2
+autonomy_level: 1
 created_date: "2026-06-20"
 review_date: "2026-06-24"
 depends_on:
   - "prov-apb-knowledge-v1.0"  # Contexto corporativo APB
   - "prov-github-v1.0"  # GitHub (evidencia automática)
+  - "prov-dotnet-test-runner-v1.0"  # Resultados reales de unitarias .NET en Mother
 
 ---
 
@@ -56,6 +57,8 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 - Especificación funcional (si disponible)
 - Contratos de entrada/salida
 - Dependencias del SUT (interfaces a mockear)
+- `qa_mode` heredado de `apb-agent-qa-auto-v1.0` (`plan_only`/`plan_and_execute`)
+- `source_code_path` relativo a una raíz permitida para el runner .NET
 
 ---
 
@@ -65,6 +68,7 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 - Mocks configurados (Moq/NSubstitute para .NET; vi.fn()/jest.fn() para JS/TS)
 - Fixtures de datos de prueba anonimizados RGPD (dominio `@apb-test.local`, NIFs ficticios serie `0000000X`)
 - Reporte de cobertura alcanzada
+- Estado de ejecución y evidencia real del runner (solo en `plan_and_execute`)
 - Lista de casos no cubiertos (si aplica)
 - Justificación de casos edge no testeables
 
@@ -82,6 +86,16 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 8. **Generación de fixtures RGPD**: datos de prueba con dominios ficticios (`@apb-test.local`), NIFs ficticios válidos pero no asignados, sin datos personales reales (ver sección RGPD más abajo).
 9. **Ejecución y validación**: Correr tests, verificar que pasan, medir cobertura.
 10. **Iteración**: Si cobertura < 80%, identificar ramas no cubiertas y generar tests adicionales.
+
+Aplica el `qa_mode` heredado del QA Automation Agent. En `plan_only`, genera propuestas pero no ejecutes: los casos son `not_run (modo plan_only)`. En `plan_and_execute`, invoca `dotnet_test_runner` para el proyecto .NET permitido y basa el informe de pass/fail/cobertura exclusivamente en la evidencia estructurada guardada por Mother. Si falta ruta, runner o resultado, decláralo `blocked/not_run` o `failed`; nunca simules ejecución.
+
+## Ejecución y evidencia
+
+- Respetar `qa_mode`; no añadir un selector separado.
+- `plan_only`: generar tests como propuesta y marcarlos `not_run (modo plan_only)`; no invocar runners ni afirmar pass/fail/cobertura medida.
+- `plan_and_execute`: invocar `dotnet_test_runner` sobre `source_code_path` únicamente si Mother confirma que la ruta existe bajo la allowlist. Incluir en el informe el resumen real del runner y enlazar los artefactos que Mother asoció a la ejecución.
+- Si no se puede resolver proyecto/ruta, falta el runner o falla la compilación/ejecución, declararlo `blocked/not_run` o `failed` según el resultado real; no reportar completado ni cobertura inventada.
+- La evidencia de Sonar es independiente del runner y no sustituye los resultados xUnit/Vitest.
 
 ---
 
@@ -206,7 +220,7 @@ var user = fixture.Build<User>()
 
 ## 📝 Notas
 
-- Nivel 2: genera tests automáticamente, pero requiere revisión humana para calidad de asserts.
+- Nivel 1: genera tests como borradores; una persona revisa asserts y los aprueba antes de uso/integración.
 - Para código legacy complejo, generar tests puede requerir refactoring previo.
 - Los tests generados son punto de partida; el desarrollador debe enriquecerlos con casos de negocio específicos.
 
@@ -272,7 +286,8 @@ Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScri
 - Stack DOCKS únicamente: .NET, Azure SQL, EntraID, Service Bus, Redis, APIM,
   SharePoint — aunque el sistema analizado use Java/Oracle/CAS/Alfresco.
 - Sin secretos ni credenciales en ningún output.
-- Autonomy Level 2: todo output es borrador — requiere aprobación humana.
+- Autonomy Level 1: todo output es borrador — requiere aprobación humana.
+- Autonomy Level 1: ningún test generado se aprueba o integra sin revisión humana.
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
@@ -301,6 +316,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.0.0 | 2026-06-20 | QA APB | Creación inicial (alcance .NET/C#) |
 | 1.1.0 | 2026-06-24 | Arquitectura APB | Fusión con `apb-unit-test-generator` (apb-ai-skills): ampliado a JS/TS, ejemplos de código, eventos, vínculo RGPD |
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.3.0 | 2026-12-05 | APB AI Framework | Hereda `qa_mode`, requiere `dotnet_test_runner` para afirmar ejecución/cobertura y alinea autonomía al nivel 1. |
 
 ---
 

@@ -1,5 +1,7 @@
 # Guía Funcional del APB AI Framework
 
+> ⚠️ **Borrador actualizado por IA** (APB AI Framework — `apb-agent-qa-auto-v1.0`) — pendiente validación humana. No distribuir sin revisión previa.
+
 > **Audiencia:** Analistas funcionales, desarrolladores, jefes de proyecto, perfiles de uso del framework.
 > **Versión analizada:** 1.0.0-draft (estado al 30 de junio de 2026 · 342 componentes)
 > **Estado del framework:** Todos los componentes en `draft`. Preparado para pilotos controlados. No usar en producción sin aprobación formal de Arquitectura, QA y Ciberseguridad APB.
@@ -34,6 +36,15 @@ El framework cubre el ciclo completo de desarrollo desde cero: desde la conversa
 10. El **Documentation Agent** cierra el ciclo con ADRs, Swagger/OpenAPI y el manual del sistema.
 
 Cada agente produce artefactos que van directamente al repositorio Git del proyecto. El resultado no es solo código — es código trazable hasta el ticket Jira de origen.
+
+#### QA & Evidence: planificación frente a ejecución
+
+El formulario de QA ofrece `qa_mode` con dos opciones:
+
+- `plan_only`: genera/actualiza el plan, estrategia, tests propuestos, preguntas abiertas y revisión Sonar disponible. No inicia runners; los casos quedan marcados `not_run (modo plan_only)`.
+- `plan_and_execute`: además ejecuta unitarias/integración mediante el runner .NET de Mother y, si existe y está autorizado, E2E por CI o runtime Azure QA. Mother adjunta resultados verificables; si no hay runner o falla, muestra `blocked/not_run` y la evaluación no puede ser GO.
+
+El agente enumera las preguntas abiertas y los IDs de prueba afectados. En ejecución por lotes procesa primero los casos independientes y solicita mediante `comentario` la información que falte para los demás; Mother conserva y muestra la cronología de respuestas tras cada reanudación. Sonar Quality Gate y cobertura son señales de análisis estático y no sustituyen una corrida de tests. «Completado» indica que terminó la orquestación, no que QA haya pasado.
 
 ### Modernización de aplicaciones legacy
 

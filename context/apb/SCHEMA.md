@@ -1,10 +1,12 @@
 # SCHEMA.md — Esquema de Metadatos del APB AI Framework
 
+> ⚠️ **Borrador actualizado por IA** (APB AI Framework — `apb-agent-qa-auto-v1.0`) — pendiente validación humana. No distribuir sin revisión previa.
+
 > **ID:** `apb-schema-v1.0`
-> **Versión:** 1.1.0
+> **Versión:** 1.2.0
 > **Estado:** draft
 > **Propietario:** Arquitectura APB
-> **Fecha:** 2026-07-06
+> **Fecha:** 2026-12-05
 
 ---
 
@@ -115,6 +117,20 @@ de este repositorio.
 |---|---|---|---|
 | `runtime_target` | string | Sí | `copilot` o `claude`. |
 | `adapted_components` | list[string] | No | IDs de skills/agentes ya adaptados. |
+
+### 3.8 Anotaciones de campos del cuerpo (runtime Mother)
+
+Las entradas de agente pueden declarar tipo/obligatoriedad dentro del paréntesis:
+`- qa_mode (obligatorio, tipo: select[plan_only,plan_and_execute]): modo de QA`.
+Mother deriva el formulario de esta declaración; no se añade un segundo selector fijo. La clave
+de input se obtiene aplicando el slug de la etiqueta (`qa_mode` → `qa_mode`).
+
+Los outputs pueden incluir una condición de entrega:
+`- Informe (`qa-execution-report.md`) (tipo: fichero, destino: portal, condicion: qa_mode=plan_and_execute): resultados de la ejecución`.
+Mother evalúa `condicion` contra los inputs de ejecución originales (no contra texto del modelo):
+si falta la clave, la expresión está mal formada o el valor no coincide, el output no se crea.
+Los componentes que declaren outputs condicionales deben describir en su Prompt de Sistema cuándo
+se genera cada sección y mantener estable la etiqueta/nombre de fichero.
 
 ---
 

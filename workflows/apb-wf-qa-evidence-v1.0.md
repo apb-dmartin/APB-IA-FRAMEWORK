@@ -2,7 +2,7 @@
 id: "apb-wf-qa-evidence-v1.0"
 name: "QA & Evidence"
 description: "Generar plan de pruebas completo, ejecutar tests automatizados, y documentar todas las evidencias de calidad para cumplimiento y auditoría."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -24,6 +24,7 @@ depends_on:
   - "prov-github-v1.0"  # GitHub (evidencia automática)
   - "prov-atlassian-v1.0"  # Jira (evidencia automática)
   - "prov-sonar-v1.0"  # SonarQube (evidencia automática)
+  - "prov-dotnet-test-runner-v1.0"  # Suite .NET (unitarias/integración) en Mother
 ---
 
 # QA & Evidence
@@ -39,12 +40,15 @@ Generar plan de pruebas completo, ejecutar tests automatizados, y documentar tod
 ```mermaid
 graph TD
     A[Especificaciones] --> B[QA Automation Agent]
-    B --> C[Unit Testing Subagent]
-    B --> D[E2E Testing Subagent]
-    B --> E[Security Testing Subagent]
-    C --> F[Resultados Tests]
+    B --> M{qa_mode}
+    M -->|plan_only| P[Plan + preguntas + Sonar]
+    M -->|plan_and_execute| C[Unit runner .NET]
+    M -->|plan_and_execute| D[E2E runner autorizado]
+    M -->|plan_and_execute| E[Security analysis]
+    C --> F[Resultados reales + evidencias]
     D --> F
     E --> F
+    P --> G[Documentation Agent]
     F --> G[Documentation Agent]
     G --> H[Evidencias en Jira]
     H --> I[Governance Agent]
@@ -77,24 +81,32 @@ graph TD
 - Generación de plan de pruebas desde especificaciones
 - Definición de estrategia de testing
 - Preparación de datos de prueba anonimizados
+- Lectura obligatoria del `qa_mode` del formulario: `plan_only` o `plan_and_execute`; no inferir ni sustituir el valor
+- Enumeración priorizada de preguntas abiertas, con respuesta solicitada e IDs canónicos afectados
 
-### Fase 2: Testing Unitario
-- Generación de tests unitarios con cobertura ≥ 80%
-- Ejecución y análisis de resultados
+### Fase 2: Testing Unitario (`plan_and_execute`)
+- Generación de tests unitarios; cobertura solo se mide con un resultado real de runner
+- Preflight del `dotnet-test-runner`, ref y ruta de test bajo la allowlist de Mother
+- Invocación real del runner y captura de pass/fail/skipped/duración/errores y artefacto de resultados
 - Reporte de fallos y trazabilidad
+- En `plan_only`, no se llama al runner y cada caso queda explícitamente `not_run (modo plan_only)`
 
-### Fase 3: Testing E2E
+### Fase 3: Testing E2E (`plan_and_execute`)
 - Automatización de flujos funcionales críticos
-- Ejecución en múltiples navegadores
+- Ejecución solo mediante `ci-runner` existente autorizado o runtime Azure QA comprobado como disponible
 - Generación de evidencias visuales
+- Si no hay runtime autorizado disponible, E2E queda `blocked/not_run`; no se sustituye por scripts generados
 
 ### Fase 4: Testing de Seguridad
 - Análisis estático con SonarQube
 - Escaneo dinámico con OWASP ZAP
 - Validación de vulnerabilidades
+- Diferenciar el Quality Gate/análisis estático de Sonar de tests funcionales realmente ejecutados
 
 ### Fase 5: Documentación de Evidencias
 - Consolidación de resultados de testing
+- En `plan_and_execute`, incluir `qa-execution-report.md` con resultados reales y todos los casos `not_run/blocked`
+- En `plan_only`, no emitir informe de resultados ejecutados; los casos llevan estado `not_run (modo plan_only)`
 - Registro de evidencias en Jira
 - Generación de informe de calidad
 
@@ -111,25 +123,29 @@ graph TD
 - Especificaciones funcionales y técnicas
 - Código fuente del sistema
 - Ambientes de prueba disponibles
-- Datos de producción anonimizados
+- `qa_mode`: `plan_only` o `plan_and_execute` (obligatorio)
+- `source_code_path`: ruta relativa a una raíz permitida de Mother cuando haya ejecución .NET
+- `comentario`: respuesta nueva a una pregunta abierta, si aplica; Mother mantiene el histórico de comentarios
 - Credenciales de test (AKV reference)
 
 ## 📤 Output Final
 
-- Plan de pruebas ejecutado
-- Suite de tests automatizados
-- Informe de cobertura de código ≥ 80%
+- Plan de pruebas y estrategia
+- Suite de tests automatizados/propuestos; la ejecución se declara por separado
+- `qa-execution-report.md` siempre en `plan_and_execute` (incluye `blocked/not_run` si falla el arranque); métricas/resultados solo cuando existe evidencia real
 - Evidencias de testing registradas en Jira
 - Informe de calidad y seguridad
 - Decisión de readiness para release
 
 ## 🔄 Puntos de Decisión
 
-- **DP1:** ¿La cobertura de tests unitarios es ≥ 80%? Si no, requiere más tests.
-- **DP2:** ¿Los tests E2E pasan en todos los navegadores? Si no, investigar fallos.
+- **DP1:** ¿La cobertura medida cumple el umbral APB aplicable y procede de evidencia actual? Si no hay cobertura medible, no se declara aprobada.
+- **DP2:** Si se ejecutó E2E, ¿los tests pasan en los navegadores definidos? Si no se ejecutó, marcar `blocked/not_run` y no inferir resultado.
 - **DP3:** ¿Hay vulnerabilidades críticas o altas? Si sí, bloquear release.
 - **DP4:** ¿Las evidencias están completas en Jira? Si no, completar antes de release.
 - **DP5:** ¿Decisión de go/no-go? Requiere aprobación humana.
+- **DP0:** ¿`qa_mode` fue seleccionado explícitamente? Si no, no se inicia; `plan_only` prohíbe runners y `plan_and_execute` los exige para los niveles aplicables.
+- **DP6:** ¿Hay preguntas abiertas? Ejecuta primero los subpasos independientes; pausa solo los subpasos dependientes con `BLOCKED:` y la pregunta/campo `comentario`. Al reanudar, Mother pasa la respuesta nueva y conserva el histórico. En `plan_only`, entrega preguntas sin invocar pruebas.
 
 ## 🚫 Límites y Escapes
 
@@ -137,6 +153,7 @@ graph TD
 - NO puede ignorar vulnerabilidades críticas
 - Los tests deben ser ejecutados en ambientes aislados
 - Requiere validación humana para decisiones de release
+- `ExecutionStatus.Completed` es estado de la orquestación, no aprobación QA. Un test solo es `passed`/`failed` si el runner entrega resultado verificable asociado; si falta runtime/result, estado `blocked/not_run` y gate NO-GO/no evaluable.
 
 ## 🔒 Seguridad y Cumplimiento
 
@@ -161,6 +178,13 @@ graph TD
 | Fase 7: Decisión de Release | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
 
 > **Principio general:** ante cualquier fallo no contemplado, el workflow se detiene, conserva el estado alcanzado y notifica al responsable humano con el contexto completo. Nunca continúa asumiendo que el fallo se resolverá solo.
+
+## Marcado IA obligatorio (POLICY_AI_USAGE §6)
+
+- Informes Markdown generados por los agentes: callout de borrador IA inmediatamente tras el H1.
+- Código de tests generado: comentario `[IA-GEN]` en cabecera; requiere revisión humana.
+- Jira/PR: label `ia-generado` / `ai-generated` y footer antes de cualquier publicación, siempre con aprobación humana.
+- Resultados TRX/runner: mantener procedencia como evidencia automatizada vinculada a su ejecución; no etiquetar su estado técnico como aprobado por IA.
 
 ## 🔁 Bucle de corrección tras fallo de pruebas (fallo → PR → Jira)
 
@@ -209,6 +233,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-05 | APB AI Framework | Hace vinculante `qa_mode`, exige evidencia real del runner, gestiona preguntas abiertas con pausas acotadas y diferencia finalización de orquestación del gate QA. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
