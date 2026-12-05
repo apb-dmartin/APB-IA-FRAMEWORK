@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# [IA-GEN] Generado por APB AI Framework (apb-agent-implementer-v1.0) — pendiente revisión humana
 """
 generate_test_plan_html.py — Genera la versión HTML de un plan de pruebas /
 informe de ejecución Markdown conforme a TEST_PLAN_STANDARD (§7.1: entrega
@@ -213,6 +214,7 @@ def parse_markdown(text: str):
     root = Node(1, "root", "root")
     stack = [root]
     doc_title = None
+    heading_level_offset = 0
     for line in lines:
         m = re.match(r"^(#{1,4})\s+(.*)$", line)
         if m:
@@ -221,9 +223,14 @@ def parse_markdown(text: str):
             if level == 1 and doc_title is None:
                 doc_title = title
                 continue
+            if level == 1:
+                level = 2
+                heading_level_offset = 1
+            else:
+                level = min(level + heading_level_offset, 4)
             anchor = slugify(title)
             node = Node(level, title, anchor)
-            while stack and stack[-1].level >= level:
+            while len(stack) > 1 and stack[-1].level >= level:
                 stack.pop()
             stack[-1].children.append(node)
             stack.append(node)

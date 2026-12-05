@@ -32,6 +32,8 @@
 - Retrofit de telemetría en componentes existentes (Fase #43).
 - Optimización de tokens: **nada implementado** (corregido en el plan).
 - Tests de comportamiento de agentes (hoy solo validación estructural).
+- **Mother P-85 — Checkout local de suites .NET desde GitHub:** permitir que el agente/runner localice y descargue o clone el repositorio en una ruta de trabajo permitida, resuelva el `.sln`/`.csproj` y ejecute la suite sin pedir al usuario que prepare archivos. Si permisos o autenticación impiden el checkout, informar el bloqueo concreto; no afirmar pruebas no ejecutadas.
+- **Limpieza de worktrees locales:** objetivo de un checkout canónico por repo y conservación de ramas/commits. El worktree `APB-IA-FRAMEWORK-mcp-standard-wt` queda pendiente de retirada tras confirmar que su cambio documental está integrado en la base activa. No hacer `git clean -fdx` ni borrar manualmente `.git/worktrees`. La retirada desde OneDrive está bloqueada por una denegación heredada `Todos: DeleteSubdirectoriesAndFiles`; reintentar solo tras una excepción ACL acotada y verificar el registro Git después.
 - Bump del submódulo `domain-catalog` (#95) tras revisar diff.
 - Normalizar codificación UTF-8 de workflows con caracteres corruptos.
 - Alinear el esquema de componentes con el parser de Mother Portal (contrato compartido).
