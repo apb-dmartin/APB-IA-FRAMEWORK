@@ -160,7 +160,7 @@ inputs:
   qa_mode: "plan_and_execute"
   system_spec: "system-spec.md"
   source_code: "apb-dmartin/APB.API.TRU@develop"
-  source_code_path: "<checkout-folder>/test/Api.Tests.csproj"
+  source_code_path: "test/Api.Tests.csproj"
   test_types: "unit,integration"
   comentario: "Respuesta a una pregunta funcional pendiente, si aplica"
   test_types:
