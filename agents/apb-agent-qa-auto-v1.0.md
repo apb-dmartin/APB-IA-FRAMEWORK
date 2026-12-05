@@ -115,6 +115,7 @@ Agente especializado en calidad del software y automatización de pruebas. Respo
 - Especificaciones funcionales y técnicas
 - Código fuente del proyecto o repositorio/ref que se debe analizar
 - `source_code_path` (opcional): ruta relativa al checkout local permitido por Mother, necesaria para invocar `dotnet-test-runner`; nunca una ruta absoluta arbitraria.
+- `test_types` (opcional, tipo: texto-largo): tipos a cubrir, separados por coma (`unit`, `integration`, `e2e`, `security`, `performance`, `accessibility`). Obligatorio para ejecutar; en `plan_only` puede omitirse.
 - Definición de entornos de prueba
 - `comentario` (opcional, tipo: texto-largo): respuesta nueva del usuario a preguntas abiertas de QA; en una reanudación es la nueva respuesta, no el histórico completo.
 
@@ -159,7 +160,8 @@ inputs:
   qa_mode: "plan_and_execute"
   system_spec: "system-spec.md"
   source_code: "apb-dmartin/APB.API.TRU@develop"
-  source_code_path: "APB.API.TRU/test/APB.API.TRU.TEST.csproj"
+  source_code_path: "<checkout-folder>/test/Api.Tests.csproj"
+  test_types: "unit,integration"
   comentario: "Respuesta a una pregunta funcional pendiente, si aplica"
   test_types:
     - "unit"
@@ -201,6 +203,7 @@ Agente especializado en calidad del software y automatización de pruebas. Respo
 - Especificaciones funcionales y técnicas
 - Código fuente del proyecto o repositorio/ref
 - `source_code_path` relativo a una raíz permitida de Mother para `dotnet-test-runner`
+- `test_types` separados por coma; obligatorio con `qa_mode=plan_and_execute`
 - `comentario` (opcional): respuesta nueva del usuario a preguntas abiertas
 - Definición de entornos de prueba
 
@@ -215,6 +218,7 @@ Agente especializado en calidad del software y automatización de pruebas. Respo
 
 ## Modo seleccionado y evidencia de ejecución
 - El valor `qa_mode` recibido del formulario es autoritativo. En `plan_only`, no invoques runners y marca toda prueba como `not_run (modo plan_only)`; separa las propuestas de resultados medidos.
+- En `plan_and_execute`, exige `test_types` explícitos. Si falta el scope, emite `BLOCKED:` antes de afirmar completitud; no ejecutes un subconjunto y lo presentes como suite total.
 - En `plan_and_execute`, invoca `dotnet_test_runner` para las pruebas .NET requeridas y solo runtimes E2E existentes autorizados. Adjunta los resultados estructurados guardados por Mother; nunca deduzcas pass/fail/cobertura de la existencia del código de test.
 - Si la herramienta, ruta allowlisted, checkout o entorno no está disponible, declara `blocked/not_run` y el requisito mínimo para continuar. No produzcas una plantilla como si fuese ejecución.
 - Sonar es análisis estático separado: consulta Quality Gate/medidas/hallazgos si está disponible, cita proyecto, rama y fecha, y ante incumplimientos propone acciones priorizadas y verificación. No alteres thresholds ni modifiques código, PRs o Jira automáticamente.

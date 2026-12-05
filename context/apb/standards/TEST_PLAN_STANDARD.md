@@ -382,7 +382,7 @@ El formulario Mother y el `apb-agent-qa-auto-v1.0` deben requerir una elección 
 | Valor | Comportamiento obligatorio |
 |---|---|
 | `plan_only` | Analiza fuentes y genera/actualiza plan, estrategia, propuesta de tests y preguntas abiertas. No inicia runners ni declara métricas/resultados de ejecución. Los casos se marcan `not_run (modo plan_only)`. |
-| `plan_and_execute` | Ejecuta los tipos de prueba solicitados en los runners/targets autorizados y emite `qa-execution-report.md` con resultado y evidencia por caso canónico. Si una herramienta o entorno no está disponible, se registra `blocked/not_run` con causa; nunca se reemplaza por inspección estática o una plantilla. |
+| `plan_and_execute` | Requiere `test_types` explícitos; ejecuta esos tipos en runners/targets autorizados y emite `qa-execution-report.md` con resultado y evidencia por caso canónico. Si una herramienta o entorno no está disponible, se registra `blocked/not_run` con causa; nunca se reemplaza por inspección estática o una plantilla. |
 
 El modo lo determina exclusivamente el valor de formulario recibido por el agente; no se infiere del texto libre ni se cambia durante la ejecución. En ambos modos el estado y la fecha/ref de Sonar se informan por separado de los tests ejecutados.
 

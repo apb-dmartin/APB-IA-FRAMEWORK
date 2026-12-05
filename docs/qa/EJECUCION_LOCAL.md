@@ -166,7 +166,8 @@ sus primeros 4 bytes son la cabecera EBML `1A 45 DF A3` (formato WebM válido).
 
 En QA Automation, selecciona `qa_mode=plan_and_execute` y proporciona `source_code_path` como ruta
 relativa a un `.csproj`/`.sln` **dentro de una raíz configurada en Mother** (por ejemplo,
-`APB.API.TRU/test/APB.API.TRU.TEST.csproj`). Mother expone `prov-dotnet-test-runner-v1.0` como
+`Truck Center - 3 repos/APB.API.TRU/test/APB.API.TRU.TEST.csproj` si `AllowedRoots` apunta al directorio
+`GitHub-Repos`). Mother expone `prov-dotnet-test-runner-v1.0` como
 BuiltInTool `dotnet-test-runner`, que ejecuta build/tests y obtiene pass/fail/skipped desde TRX. No
 acepta comandos arbitrarios ni rutas fuera de allowlist. Para `plan_only`, el agente no inicia el
 runner y cada caso se marca `not_run`.

@@ -42,7 +42,7 @@ Cada agente produce artefactos que van directamente al repositorio Git del proye
 El formulario de QA ofrece `qa_mode` con dos opciones:
 
 - `plan_only`: genera/actualiza el plan, estrategia, tests propuestos, preguntas abiertas y revisión Sonar disponible. No inicia runners; los casos quedan marcados `not_run (modo plan_only)`.
-- `plan_and_execute`: además ejecuta unitarias/integración mediante el runner .NET de Mother y, si existe y está autorizado, E2E por CI o runtime Azure QA. Mother adjunta resultados verificables; si no hay runner o falla, muestra `blocked/not_run` y la evaluación no puede ser GO.
+- `plan_and_execute`: requiere elegir `test_types`; además ejecuta unitarias/integración mediante el runner .NET de Mother y, si existe y está autorizado, E2E por CI o runtime Azure QA. Mother adjunta resultados verificables; si falta evidencia de cualquiera de los tipos solicitados, muestra `blocked/not_run`/`no_evaluable` y la evaluación no puede ser GO.
 
 El agente enumera las preguntas abiertas y los IDs de prueba afectados. En ejecución por lotes procesa primero los casos independientes y solicita mediante `comentario` la información que falte para los demás; Mother conserva y muestra la cronología de respuestas tras cada reanudación. Sonar Quality Gate y cobertura son señales de análisis estático y no sustituyen una corrida de tests. «Completado» indica que terminó la orquestación, no que QA haya pasado.
 

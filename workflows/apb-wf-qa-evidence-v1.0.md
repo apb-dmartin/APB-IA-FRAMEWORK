@@ -124,6 +124,7 @@ graph TD
 - Código fuente del sistema
 - Ambientes de prueba disponibles
 - `qa_mode`: `plan_only` o `plan_and_execute` (obligatorio)
+- `test_types`: scope explícito (`unit`, `integration`, `e2e`, `security`, `performance`, `accessibility`); obligatorio en `plan_and_execute`
 - `source_code_path`: ruta relativa a una raíz permitida de Mother cuando haya ejecución .NET
 - `comentario`: respuesta nueva a una pregunta abierta, si aplica; Mother mantiene el histórico de comentarios
 - Credenciales de test (AKV reference)
