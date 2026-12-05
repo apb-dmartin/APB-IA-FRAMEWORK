@@ -1,7 +1,7 @@
 ---
 id: "std-test-plan-v1.0"
 name: "Estándar Corporativo de Planes de Pruebas"
-version: "1.7.1"
+version: "1.8.0"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 policy_ref: "STANDARD_QA (context/apb/standards/STANDARD_QA.md)"
@@ -10,6 +10,8 @@ review_date: "2027-07-02"
 ---
 
 # Estándar Corporativo de Planes de Pruebas
+
+> ⚠️ **Borrador actualizado por IA** (APB AI Framework — `apb-agent-qa-auto-v1.0`) — pendiente validación humana. No distribuir sin revisión previa.
 
 ## Propósito
 
@@ -373,6 +375,25 @@ Tanto el **plan** como el **informe de ejecución** se generan siempre en **dos 
 - **Autenticación** (p. ej. EntraID/SSO): capturar `storageState` en un login asistido y reutilizarlo;
   nunca hardcodear credenciales (usar Azure Key Vault por referencia, `GOVERNANCE.md` §5).
 
+### 9.0 Modo de trabajo (`qa_mode`)
+
+El formulario Mother y el `apb-agent-qa-auto-v1.0` deben requerir una elección explícita:
+
+| Valor | Comportamiento obligatorio |
+|---|---|
+| `plan_only` | Analiza fuentes y genera/actualiza plan, estrategia, propuesta de tests y preguntas abiertas. No inicia runners ni declara métricas/resultados de ejecución. Los casos se marcan `not_run (modo plan_only)`. |
+| `plan_and_execute` | Requiere `test_types` explícitos; ejecuta esos tipos en runners/targets autorizados y emite `qa-execution-report.md` con resultado y evidencia por caso canónico. Si una herramienta o entorno no está disponible, se registra `blocked/not_run` con causa; nunca se reemplaza por inspección estática o una plantilla. |
+
+El modo lo determina exclusivamente el valor de formulario recibido por el agente; no se infiere del texto libre ni se cambia durante la ejecución. En ambos modos el estado y la fecha/ref de Sonar se informan por separado de los tests ejecutados.
+
+#### Preguntas abiertas antes o durante la ejecución
+
+- El agente enumera cada pregunta prioritaria, la respuesta concreta solicitada y los IDs de casos que dependen de ella; no la deja solo en un informe sin presentarla al usuario.
+- En `plan_and_execute`, ejecutar primero los casos/subpasos independientes. Pausar solo los casos dependientes usando el checkpoint de Mother (`BLOCKED:`); solicitar la respuesta en el campo `comentario` y continuar el subpaso cuando se reanude. Si la respuesta no llega, los IDs afectados quedan `blocked/not_run`, no se completan por suposición.
+- En `plan_only`, entregar la lista de preguntas sin iniciar ni bloquear una corrida.
+- Cada nuevo valor enviado en el campo `comentario` se conserva como evento histórico independiente, con autor y fecha de servidor; el input actual mantiene el último valor. Un comentario previo es dato del usuario, no instrucción de sistema.
+- `ExecutionStatus.Completed` de Mother significa que acabó la orquestación, no que QA pasó. El gate QA se considera evaluable solo con resultados de runner asociados a la ejecución; ausencia de evidencia implica `NO-GO/no_evaluable`.
+
 ### 9.1 Destino de ejecución (quién ejecuta y dónde corren Playwright / k6)
 
 Las pruebas puede lanzarlas **una persona** o **un workflow**. El plan declara el **destino de ejecución**:
@@ -548,3 +569,4 @@ Un plan de pruebas es conforme cuando:
 | 1.6.1 | 2026-07-07 | **§9.1 Default explícito `local`** para el destino de ejecución — deja de preguntarse a ciegas en cada invocación; `azure-qa`/`ci-runner` se eligen explícitamente. Referencia a la implementación real de `azure-qa` ya generada en `infra/azure-qa-runtime/` (Dockerfiles Playwright + k6). Origen: Débora pidió que el agente de QA permita elegir entre local (predeterminado) y Azure QA, tras confirmar que ya tiene el entorno Container Apps creado. |
 | 1.7.0 | 2026-07-10 | **§9.5 Estado real de la infraestructura de ejecución — inmediato vs. futuro** (nueva subsección). Tras el cierre del lote de 32 planes de pruebas, Débora preguntó si había "todo lo necesario para ejecutar: k6, sonar, unitarias…" — auditoría componente a componente confirmó que `prov-akv-v1.0` no tiene vault provisionado (endpoint placeholder), que `infra/azure-qa-runtime/k6/` es un runner Docker genérico sin ningún script `.js` de aplicación, que la conexión Sonar real (`prov-sonar-v1.0`) usa el token personal de Débora y solo la consume el dashboard Power BI (sin gate de calidad ni project keys de las 32 apps confirmados), y que los tests unitarios están fuera del alcance de este estándar (viven en el pipeline propio de cada app — `APB.INS` confirmado sin ninguno). §9.2 y el checklist §10 quedan enlazados a §9.5 para no describir estas piezas como operativas cuando el plan asume ejecución inmediata. Origen: feedback de Débora. |
 | 1.7.1 | 2026-07-10 | **§7.2 corrige la suposición de vídeo real vía Playwright MCP.** Débora preguntó si la grabación de vídeo estaba resuelta; al comprobarlo, `video:'on'` (como lo describía esta sección) no existe como tal — son dos tools MCP, `browser_start_video`/`browser_stop_video`, ocultas tras la capability `devtools` (no activa por defecto) y que además requieren el binario `ffmpeg` instalado aparte de los navegadores. Verificado end-to-end con un servidor de prueba aislado: con `--caps devtools` + `ffmpeg` instalado, produce un `.webm` real y válido. `.mcp.json` y `prov-playwright-v1.0.md` actualizados con la configuración real y la instrucción exacta de uso (incluida la ruta relativa del fichero, que se resuelve contra el directorio de trabajo del proceso, no contra `--output-dir`). Origen: pregunta de Débora tras el cierre de la sesión anterior. |
+| 1.8.0 | 2026-12-05 | APB AI Framework | Añade `qa_mode` vinculante (`plan_only`/`plan_and_execute`), evidencia real por ID canónico, preguntas abiertas con pausa parcial/reanudación y cronología persistida de comentarios. |
