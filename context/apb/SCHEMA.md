@@ -3,10 +3,10 @@
 > ⚠️ **Borrador actualizado por IA** (APB AI Framework — `apb-agent-qa-auto-v1.0`) — pendiente validación humana. No distribuir sin revisión previa.
 
 > **ID:** `apb-schema-v1.0`
-> **Versión:** 1.2.0
+> **Versión:** 1.3.0
 > **Estado:** draft
 > **Propietario:** Arquitectura APB
-> **Fecha:** 2026-12-05
+> **Fecha:** 2026-12-06
 
 ---
 
@@ -120,10 +120,30 @@ de este repositorio.
 
 ### 3.8 Anotaciones de campos del cuerpo (runtime Mother)
 
-Las entradas de agente pueden declarar tipo/obligatoriedad dentro del paréntesis:
-`- qa_mode (obligatorio, tipo: select[plan_only,plan_and_execute]): modo de QA`.
+Las entradas de agente pueden declarar tipo/obligatoriedad, opciones y defaults documentados dentro del
+paréntesis:
+`- qa_mode (obligatorio, tipo: exclusive-choice[plan_only|Solo planificar|Prepara el plan sin ejecutar pruebas;plan_and_execute|Planificar y ejecutar|Ejecuta tras aprobar el plan]): modo de QA`.
 Mother deriva el formulario de esta declaración; no se añade un segundo selector fijo. La clave
 de input se obtiene aplicando el slug de la etiqueta (`qa_mode` → `qa_mode`).
+
+`exclusive-choice` declara alternativas `valor|etiqueta|descripción` separadas por `;` y se renderiza
+como grupo de opciones mutuamente excluyentes. `dynamic-multiselect` usa la misma metadata para
+crear checkboxes accesibles; sus valores permitidos se serializan como array JSON dentro del input.
+Mother puede añadir una opción de UI exclusiva, como `Todas`, que equivale al conjunto completo y
+nunca se envía como valor. En QA, el modo inicial es `plan_and_execute` y `test_types` inicia con
+todas las categorías declaradas. El preflight puede informar disponibilidad de cada opción, pero no
+debe borrar opciones ni modificar silenciosamente el alcance elegido; la indisponibilidad se registra
+como `blocked/not_run` en la evidencia. Ejemplo:
+
+```text
+- qa_mode (obligatorio, tipo: exclusive-choice[plan_only|Solo planificar|Prepara el plan sin ejecutar pruebas;plan_and_execute|Planificar y ejecutar|Ejecuta las suites tras la aprobación humana del plan]): modo de ejecución
+- test_types (obligatorio, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes; e2e|End-to-end|Validan flujos completos;security|Seguridad|Ejecutan comprobaciones disponibles;performance|Rendimiento|Miden tiempos y capacidad;accessibility|Accesibilidad|Comprueban criterios automatizables]): categorías de prueba
+```
+
+La descripción de cada valor forma parte del contrato visible. En cualquier campo se aplica la regla
+de obligatoriedad declarada; defaults específicos de negocio deben documentarse en el agente y
+resolverlos Mother de forma determinista. `Todas` debe equivaler explícitamente a todos los valores
+del campo.
 
 Los outputs pueden incluir una condición de entrega:
 `- Informe (`qa-execution-report.md`) (tipo: fichero, destino: portal, condicion: qa_mode=plan_and_execute): resultados de la ejecución`.

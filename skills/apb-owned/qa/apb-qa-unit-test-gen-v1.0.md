@@ -2,7 +2,7 @@
 id: "apb-qa-unit-test-gen-v1.0"
 name: "Generación de Pruebas Unitarias (mínimo 80%)"
 description: "Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScript/TypeScript (Vitest/Jest), alcanzando como mínimo el 80% de cobertura de código. Incluye casos de éxito, error, edge cases y eventos, con fixtures anonimizados RGPD."
-version: "1.3.0"
+version: "1.4.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -58,7 +58,8 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 - Contratos de entrada/salida
 - Dependencias del SUT (interfaces a mockear)
 - `qa_mode` heredado de `apb-agent-qa-auto-v1.0` (`plan_only`/`plan_and_execute`)
-- `source_code_path` relativo a una raíz permitida para el runner .NET
+- `github_repositories` heredados del agente padre, uno o varios repos por ejecución y ref opcional; Mother reutiliza su identidad GitHub y no solicita token ni ruta local
+- `test_types` heredado; esta skill aplica cuando incluye `unit`
 
 ---
 
@@ -84,17 +85,17 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 6. **Generación de casos de eventos** (si el SUT publica/consume eventos): verificar que el evento correcto se publica con el payload esperado, exactamente una vez.
 7. **Configuración de mocks**: Setup de comportamientos esperados, verify de interacciones.
 8. **Generación de fixtures RGPD**: datos de prueba con dominios ficticios (`@apb-test.local`), NIFs ficticios válidos pero no asignados, sin datos personales reales (ver sección RGPD más abajo).
-9. **Ejecución y validación**: Correr tests, verificar que pasan, medir cobertura.
+9. **Ejecución y validación**: Mother ejecuta las suites aprobadas y adjunta resultados; usar solo esa evidencia para verificar pass/fail y cobertura.
 10. **Iteración**: Si cobertura < 80%, identificar ramas no cubiertas y generar tests adicionales.
 
-Aplica el `qa_mode` heredado del QA Automation Agent. En `plan_only`, genera propuestas pero no ejecutes: los casos son `not_run (modo plan_only)`. En `plan_and_execute`, invoca `dotnet_test_runner` para el proyecto .NET permitido y basa el informe de pass/fail/cobertura exclusivamente en la evidencia estructurada guardada por Mother. Si falta ruta, runner o resultado, decláralo `blocked/not_run` o `failed`; nunca simules ejecución.
+Aplica el `qa_mode` y el alcance heredados del QA Automation Agent. En `plan_only`, genera propuestas pero no ejecutes: los casos son `not_run (modo plan_only)`. En `plan_and_execute`, Mother hace el preflight del repo/ref y orquesta las suites .NET seleccionadas tras la aprobación humana del plan. Esta skill no solicita rutas locales ni invoca directamente `dotnet_test_runner`; basa cualquier informe de pass/fail/cobertura exclusivamente en resultados estructurados adjuntados por Mother. Si falta runner o resultado, decláralo `blocked/not_run` o `failed`; nunca simules ejecución.
 
 ## Ejecución y evidencia
 
 - Respetar `qa_mode`; no añadir un selector separado.
 - `plan_only`: generar tests como propuesta y marcarlos `not_run (modo plan_only)`; no invocar runners ni afirmar pass/fail/cobertura medida.
-- `plan_and_execute`: invocar `dotnet_test_runner` sobre `source_code_path` únicamente si Mother confirma que la ruta existe bajo la allowlist. Incluir en el informe el resumen real del runner y enlazar los artefactos que Mother asoció a la ejecución.
-- Si no se puede resolver proyecto/ruta, falta el runner o falla la compilación/ejecución, declararlo `blocked/not_run` o `failed` según el resultado real; no reportar completado ni cobertura inventada.
+- `plan_and_execute`: Mother orquesta `dotnet_test_runner` para las suites seleccionadas tras aprobarse el plan. Incluir solo el resumen real adjuntado por Mother y enlazar los artefactos que asoció a la ejecución.
+- Si Mother no puede resolver una suite, falta el runner o falla la compilación/ejecución, declararlo `blocked/not_run` o `failed` según la evidencia; no reportar completado ni cobertura inventada.
 - La evidencia de Sonar es independiente del runner y no sustituye los resultados xUnit/Vitest.
 
 ---
@@ -266,7 +267,7 @@ Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScri
 6. **Generación de casos de eventos** (si el SUT publica/consume eventos): verificar que el evento correcto se publica con el payload esperado, exactamente una vez.
 7. **Configuración de mocks**: Setup de comportamientos esperados, verify de interacciones.
 8. **Generación de fixtures RGPD**: datos de prueba con dominios ficticios (`@apb-test.local`), NIFs ficticios válidos pero no asignados, sin datos personales reales (ver sección RGPD más abajo).
-9. **Ejecución y validación**: Correr tests, verificar que pasan, medir cobertura.
+9. **Ejecución y validación**: Mother ejecuta las suites aprobadas y adjunta resultados; usar solo esa evidencia para verificar pass/fail y cobertura.
 10. **Iteración**: Si cobertura < 80%, identificar ramas no cubiertas y generar tests adicionales.
 
 ---
@@ -317,6 +318,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.1.0 | 2026-06-24 | Arquitectura APB | Fusión con `apb-unit-test-generator` (apb-ai-skills): ampliado a JS/TS, ejemplos de código, eventos, vínculo RGPD |
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.3.0 | 2026-12-05 | APB AI Framework | Hereda `qa_mode`, requiere `dotnet_test_runner` para afirmar ejecución/cobertura y alinea autonomía al nivel 1. |
+| 1.4.0 | 2026-12-06 | APB AI Framework | Hereda repo/ref y alcance; asigna preflight y ejecución del runner a Mother. |
 
 ---
 

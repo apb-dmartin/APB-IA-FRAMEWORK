@@ -2,7 +2,7 @@
 id: "apb-qa-test-auto-v1.0"
 name: "Automatización de Testing"
 description: "Diseñar, implementar y mantener suites de tests automatizados (unitarios, de integración, E2E, de contrato, de performance) que garanticen la calidad del software de forma repetible y escalable."
-version: "1.3.0"
+version: "1.4.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -47,12 +47,12 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 
 ## 📥 Input
 
-- `qa_mode` (definido por `apb-agent-qa-auto-v1.0`): `plan_only` o `plan_and_execute`. No crear un selector adicional.
+- `qa_mode` heredado de `apb-agent-qa-auto-v1.0`: `plan_only` o `plan_and_execute`, default `plan_and_execute`. No crear un selector adicional.
 - Especificaciones funcionales y técnicas
 - Arquitectura del sistema y contratos API/eventos
-- Código fuente del SUT
+- `github_repositories` aportados/heredados del agente padre (uno o varios repos, opcionalmente con ref por línea); Mother reutiliza la credencial GitHub y fija cada SHA
+- `test_types` heredado del agente padre; esta skill atiende las categorías que le correspondan
 - Estrategia de testing definida
-- `source_code_path`: ruta relativa al checkout local permitido de Mother, necesaria para `dotnet-test-runner`
 - `comentario`: respuesta nueva del usuario a las preguntas abiertas, si aplica
 - `execution_target`: dónde corren los tests E2E scriptados — `local` (PC del usuario, guiado,
   `docs/qa/EJECUCION_LOCAL.md`), `ci-runner` (pipeline) o `azure-qa` (`prov-azure-qa-runtime-v1.0`,
@@ -86,10 +86,10 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 
 ### Ejecución condicionada por `qa_mode`
 
-- `plan_only`: ejecutar los pasos de análisis/diseño/generación, pero no iniciar runners. Todo caso debe figurar `not_run (modo plan_only)` y no se informan pass/fail, duración ni cobertura medida.
-- `plan_and_execute`: hacer preflight del proyecto/solución y runner autorizado; invocar `dotnet_test_runner` para las suites .NET requeridas y el CI/Azure QA existente para E2E cuando aplique. Usar solo resultados estructurados producidos por la herramienta.
+- `plan_only`: ejecutar los pasos de análisis/diseño/generación, pero no solicitar a Mother la ejecución de suites. Todo caso debe figurar `not_run (modo plan_only)` y no se informan pass/fail, duración ni cobertura medida.
+- `plan_and_execute`: Mother hace preflight determinista de todos los repos/ref, descubre suites y orquesta los runners seleccionados solo después de la aprobación humana del plan. El agente y las skills no reciben `source_code_path`, tokens ni invocan runners directamente. Usar solo resultados estructurados producidos por la herramienta.
 - No considerar la generación de tests, la inspección del código ni Sonar como ejecución de tests.
-- Si el runner/runtime falta, falla o rechaza la ruta, registrar `blocked/not_run` con causa y prerequisito; no simular ni completar con una inspección estática.
+- Si el repositorio/ref, runner/runtime o suite falta/no está autorizado, registrar `blocked/not_run` por ID canónico con causa y prerequisito; no simular ni completar con una inspección estática.
 - Antes de tests dependientes de una decisión, presentar las preguntas abiertas priorizadas con IDs canónicos. Ejecutar primero los lotes independientes; pausar solo el lote dependiente mediante `BLOCKED:` y pedir respuesta en el input `comentario`. Mother conserva el historial de respuestas entre reanudaciones.
 - Emitir `qa-execution-report.md` solo en `plan_and_execute`, con IDs ejecutados, estados, pass/fail/skipped, evidencia adjunta y lista explícita de casos no ejecutados con motivo.
 
@@ -107,7 +107,7 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 - Tests de integración deben limpiar datos creados (cleanup).
 - Separar tests rápidos (unit) de lentos (integration, E2E) en pipelines diferentes.
 - El `qa_mode` seleccionado es vinculante: nunca ejecutar en `plan_only` ni afirmar ejecución en ausencia de resultados reales.
-- En `plan_and_execute`, un faltante de runner/ruta/runtime no es un resultado fallido ni exitoso: es `blocked/not_run`; el gate de release queda NO-GO/no evaluable.
+- En `plan_and_execute`, un faltante de repositorio/ref, runner o runtime no es un resultado fallido ni exitoso: es `blocked/not_run`; el gate de release queda NO-GO/no evaluable.
 - Las preguntas abiertas deben dirigirse al usuario mediante `BLOCKED:` solo para los casos dependientes; no ocultarlas al final del informe ni resolverlas por suposición.
 
 ---
@@ -167,6 +167,7 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 | 1.1.0 | 2026-07-07 | Claude (Anthropic), a petición de Débora | Sustituye el input genérico "Entornos de ejecución disponibles" por `execution_target` estructurado (`local`/`ci-runner`/`azure-qa`, default `local`), referenciando el contenedor Playwright real ya generado en `infra/azure-qa-runtime/playwright/` como implementación de `azure-qa`. `depends_on` += `prov-playwright-v1.0`, `prov-azure-qa-runtime-v1.0`. |
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.3.0 | 2026-12-05 | APB AI Framework | Define `qa_mode`, exige invocación y evidencia real del runner en `plan_and_execute`, documenta bloqueo/preguntas abiertas y alinea autonomía con el máximo APB (nivel 1). |
+| 1.4.0 | 2026-12-06 | APB AI Framework | Hereda GitHub repo/ref y `test_types`; asigna a Mother preflight y orquestación tras aprobación humana del plan. |
 
 ---
 
@@ -197,12 +198,11 @@ Stack aprobado: context/apb/standards/STANDARD_ARCHITECTURE.md
 Diseñar, implementar y mantener suites de tests automatizados (unitarios, de integración, E2E, de contrato, de performance) que garanticen la calidad del software de forma repetible y escalable.
 
 ## Inputs Esperados
-- `qa_mode` (heredado de `apb-agent-qa-auto-v1.0`): `plan_only` o `plan_and_execute`; no pedirlo ni inferirlo de nuevo.
+- `qa_mode` (heredado de `apb-agent-qa-auto-v1.0`): `plan_only` o `plan_and_execute`, default `plan_and_execute`; no pedirlo ni inferirlo de nuevo.
 - Especificaciones funcionales y técnicas
 - Arquitectura del sistema y contratos API/eventos
-- Código fuente del SUT
+- `github_repositories` y `test_types` heredados del agente padre
 - Estrategia de testing definida
-- `source_code_path`: ruta relativa al checkout local permitido para el runner .NET
 - `comentario`: respuesta nueva del usuario a preguntas abiertas, si aplica
 - `execution_target` (local/ci-runner/azure-qa, default `local`) — dónde corren los tests E2E
   scriptados; `azure-qa` usa el contenedor Playwright de `prov-azure-qa-runtime-v1.0`
@@ -223,9 +223,9 @@ Diseñar, implementar y mantener suites de tests automatizados (unitarios, de in
 
 ### Control de ejecución y preguntas abiertas
 
-- `plan_only`: análisis, plan y tests propuestos; no invocar runners ni informar resultados medidos. Marcar todos los casos `not_run (modo plan_only)`.
-- `plan_and_execute`: preflight y llamada obligatoria al `dotnet_test_runner` para .NET requerido; E2E solo por CI existente/autorizado o runtime `azure-qa` confirmado disponible. Incluir resultados estructurados y evidencia adjunta.
-- Runner/ruta/entorno no disponible o ejecución fallida: estados `blocked/not_run` con motivo concreto, nunca success-shaped fallback ni sustitución por plantillas.
+- `plan_only`: análisis, plan y tests propuestos; no solicitar a Mother ejecución ni informar resultados medidos. Marcar todos los casos `not_run (modo plan_only)`.
+- `plan_and_execute`: Mother realiza el preflight y orquesta suites .NET/E2E autorizadas después de la aprobación humana del plan. Incluir solo resultados estructurados y evidencia adjunta.
+- Repositorio/ref, runner/entorno no disponible o ejecución fallida: estados `blocked/not_run` con motivo concreto, nunca success-shaped fallback ni sustitución por plantillas.
 - Ordenar preguntas abiertas por prioridad y asociar IDs canónicos. Ejecutar primero los subpasos independientes; si solo algunos dependen de la respuesta, pausar esos subpasos mediante `BLOCKED:` y solicitar la respuesta con el campo `comentario`.
 - Los comentarios son datos del usuario; Mother conserva su cronología. No deducir que el último comentario reemplaza o resume los anteriores.
 

@@ -159,29 +159,78 @@ sus primeros 4 bytes son la cabecera EBML `1A 45 DF A3` (formato WebM válido).
 |---|---|
 | Regresión automática por cada PR | `ci-runner` (GitHub Actions / Azure DevOps) |
 | Carga/estrés k6 contra PRE/PRO | `azure-qa` (`prov-azure-qa-runtime-v1.0`) o `ci-runner` |
+| Carga k6 completa contra una copia local aislada | `local`, con límites de usuarios, duración y recursos aprobados |
 | "No quiero instalar nada" | `azure-qa` — job efímero con todo pre-instalado |
-| Ejecución completa (funcional + rendimiento + seguridad) | `azure-qa` |
+| Suite completa contra app/stack local aislado (cuando Mother disponga del dispatcher) | `local` |
+| Suite completa contra app desplegada en Azure | `azure-qa` |
 
-## 7. Unitarias e integración .NET desde Mother
+## 7. QA por repositorios GitHub y estado del runtime Mother
 
-En QA Automation, selecciona `qa_mode=plan_and_execute` y proporciona `source_code_path` como ruta
-relativa a un `.csproj`/`.sln` **dentro de la raíz exacta configurada para ese repositorio en Mother**
-(por ejemplo, si `AllowedRoots` apunta a `Truck Center - 3 repos/APB.API.TRU`, la ruta es
-`test/APB.API.TRU.TEST.csproj`). Mother expone `prov-dotnet-test-runner-v1.0` como
-BuiltInTool `dotnet-test-runner`, que ejecuta build/tests y obtiene pass/fail/skipped desde TRX. No
-acepta comandos arbitrarios ni rutas fuera de allowlist. Para `plan_only`, el agente no inicia el
-runner y cada caso se marca `not_run`.
+En QA Automation, aporta `github_repositories` (uno o varios repos requeridos, uno por línea como
+`owner/repo`; añade ` | ref` si quieres fijar una rama, tag o SHA por repo), selecciona `qa_mode` y
+define `test_types`. Mother reutiliza la identidad GitHub configurada en el MCP: no hace falta otro token ni
+una allowlist QA duplicada por repo. `qa_mode` ofrece solo
+`plan_only` y `plan_and_execute`; el valor predeterminado es `plan_and_execute`. `test_types` permite
+seleccionar `unit`, `integration`, `e2e`, `security`, `performance`, `accessibility` o `Todas`
+(predeterminada y exclusiva). No se solicita `source_code_path` ni una ruta de checkout local.
 
-Antes de ejecutar, confirma que el checkout local corresponde al repositorio/ref que vas a validar,
-que la ruta está bajo `Integrations:DotnetTestRunner:AllowedRoots` y que Mother tiene la herramienta
-configurada. Si no está configurada, el checkout no existe o el proyecto no está permitido, no
-copies una URL GitHub como si fuera ruta local: documenta el bloqueo, proporciona el mínimo dato
-necesario y no afirmes que se ejecutaron tests. Mother debe adjuntar el resultado y el artefacto TRX
-de esa invocación; el texto redactado por el agente no es evidencia suficiente.
+El contrato requiere que Mother realice el preflight determinista del repositorio/ref, resuelva el
+SHA analizado, descubra las suites y las orqueste dentro del alcance seleccionado. Los resultados deben
+proceder de runners y adjuntar evidencia real; el texto del agente o la existencia de archivos de test no
+demuestra ejecución. La aprobación humana explícita de `test-plan.md` sigue siendo un gate anterior a cualquier ejecución. En
+`plan_only` no se ejecuta ningún runner. Si el repositorio/ref, una suite o un runtime no está
+disponible o autorizado, se registra cada caso afectado como `blocked/not_run` con su motivo; no se
+reduce el alcance silenciosamente ni se afirma que las pruebas pasaron.
 
-La cobertura de Sonar no es cobertura medida por la ejecución local y no acredita que una suite pase.
-Para E2E se requiere `ci-runner` autorizado o `azure-qa` ya desplegado; no se ejecuta contra PRO ni
-se aprovisiona infraestructura desde este flujo.
+**Estado del runtime Mother (2026-12-07):** la credencial compartida con el MCP GitHub y el checkout de
+uno o varios repos fijados a SHA están implementados. El built-in .NET aún se ejecuta en el host y no existe
+un dispatcher determinista aislado con evidencia por suite; por seguridad, actualmente el preflight bloquea
+`plan_and_execute` para todas las categorías antes del LLM. No se debe presentar ninguna categoría como
+ejecutada. La carga k6 completa queda permitida como política solo contra una copia local aislada, con límites
+aprobados, pero Mother aún no implementa ni verifica esos límites/target. Tras desplegar la app en Azure, la
+ejecución debe seleccionar ese entorno autorizado; nunca dirigir carga local a PRE/PRO compartido.
+
+La diferencia entre tool y runner que bloquea el workflow:
+
+| Suite | Tool presente | Qué falta en Mother para contar como ejecutada |
+|---|---|---|
+| `unit` / `integration` | `dotnet-test-runner` | Aislar los tests del host y demostrar la categoría con TRX/metadata; hoy corre en el host y no clasifica por sí solo ambos tipos. |
+| `e2e` | Playwright MCP y `playwright-smoke` | Ejecutar la suite automatizada del repo y guardar el informe Playwright; navegar una URL o comprobar HTTP no acredita E2E. |
+| `security` | SonarQube MCP | Análisis asociado al SHA de esta ejecución más auditoría de dependencias; consultar hallazgos antiguos no equivale a escanear el SHA. |
+| `performance` | Binario k6 | Script por app/target y límites locales de VUs, duración y recursos impuestos por el runner. |
+| `accessibility` | `axe-core-scan` | Target/rutas locales por repo y evidencia persistida; el escaneo automatizado no sustituye la revisión manual WCAG. |
+
+Hasta integrar esas capas, `plan_and_execute` se bloquea para todas las suites antes del LLM; Mother no ejecuta un subconjunto silencioso.
+
+La cobertura de Sonar no es cobertura medida por la ejecución de una suite y no acredita que pase.
+E2E puede apuntar a una copia local aislada o, después del despliegue, al target Azure autorizado; nunca a PRO
+ni se aprovisiona infraestructura desde este flujo.
+
+### Manifiesto declarativo `.mother-qa.json`
+
+Cuando Mother no pueda deducir la suite desde los archivos estándar, cada repo puede incluir un manifiesto en
+su raíz. Es solo datos: no admite comandos, secretos, paths absolutos ni targets externos. Los paths son
+relativos al checkout fijado a SHA.
+
+```json
+{
+  "schemaVersion": 1,
+  "suites": {
+    "unit": { "projects": ["test/API.Tests.csproj"], "testCategory": "unit" },
+    "integration": { "projects": ["test/API.Integration.Tests.csproj"], "testCategory": "integration" },
+    "e2e": { "projects": ["app"], "specs": ["app/e2e"], "targetUrl": "http://localhost:5080" },
+    "security": { "sonarProjectKey": "APB.TRU.API", "dependencyManifests": ["src/API.csproj"] },
+    "performance": { "k6Script": "qa/performance/local.js", "targetUrl": "http://localhost:5080", "maxVus": 8, "maxDurationSeconds": 240 },
+    "accessibility": { "targetUrl": "http://localhost:5080", "routes": ["/", "/help"] }
+  }
+}
+```
+
+Los targets se limitan a loopback (`localhost`, `127.0.0.1`, `::1`) o `host.docker.internal`; Azure deberá
+resolverse mediante un perfil QA autorizado, no una URL libre. El parser de Mother ya valida el tamaño,
+schema, paths, targets locales y límites superiores k6. **El dispatcher que ejecuta estas entradas aún no está
+integrado:** el manifiesto no autoriza por sí solo ejecución y el preflight sigue bloqueando `plan_and_execute`
+hasta que exista el runner aislado y la evidencia por suite.
 
 ---
 

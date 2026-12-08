@@ -1,7 +1,7 @@
 ---
 id: "std-test-plan-v1.0"
 name: "Estándar Corporativo de Planes de Pruebas"
-version: "1.8.0"
+version: "1.9.0"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 policy_ref: "STANDARD_QA (context/apb/standards/STANDARD_QA.md)"
@@ -354,14 +354,14 @@ Tanto el **plan** como el **informe de ejecución** se generan siempre en **dos 
 > el binario instalado en el entorno que lo ejecuta.
 
 - Confirmar el **destino de ejecución** (§9.1) ANTES de generar el script:
-  - Si el destino es **`local`**: limitar el escenario a **`smoke`** (1-2 VUs, verificación básica) —
-    **nunca** carga/estrés real contra un entorno compartido (PRE/PRO) desde un portátil individual.
-  - Si el plan requiere una prueba de carga real (`load`/`stress`/`spike`/`soak`) contra PRE/PRO, el
-    destino **debe** ser `ci-runner` o `azure-qa` (`prov-azure-qa-runtime-v1.0`, k6 preinstalado).
-- Si ninguno de los dos destinos está disponible (p. ej. `azure-qa` aún sin desplegar — ver
-  `HANDOFF_TECNICOS.md` QA3-2), **no se ejecuta la carga real**: se declara el bloqueante explícitamente en
-  el informe. Nunca se sustituye en silencio por un smoke test presentado como si fuera la prueba completa.
-- Si el destino es `local` (solo smoke), verificar que k6 está instalado (`k6 version`) antes de proceder;
+  - Si el destino es **`local`** y el target es una copia local aislada de la aplicación, se permite la carga
+    completa definida en el plan, con topes explícitos de VUs, duración y recursos aprobados por una persona.
+    Si el runner no puede imponer/verificar esos topes o el target no es local, se bloquea.
+  - **Nunca** lanzar carga/estrés real desde un portátil contra PRE/PRO u otro entorno compartido. Si el plan
+    mide capacidad de un entorno compartido, el destino debe ser `ci-runner` o `azure-qa` autorizado.
+- Si no hay runtime adecuado para el target seleccionado, **no se ejecuta la carga real**: se declara el
+  bloqueante explícitamente. Nunca se sustituye en silencio por smoke como si fuera la prueba completa.
+- Verificar que k6 está instalado (`k6 version`) y que el runner valida target y topes antes de proceder;
   si no lo está, guiar la instalación (`docs/qa/EJECUCION_LOCAL.md` §2.3/§3) o preguntar si se prefiere
   otro destino.
 
@@ -400,19 +400,20 @@ Las pruebas puede lanzarlas **una persona** o **un workflow**. El plan declara e
 
 | Destino | Quién lanza | Dónde corren Playwright / k6 | Cuándo usarlo |
 |---|---|---|---|
-| **`local`** | Persona, en su PC | En la máquina del usuario (requiere instalación — ver §9.3 y `docs/qa/EJECUCION_LOCAL.md`). El agente **guía la instalación paso a paso** si falta tooling. | Exploratorio, desarrollo, depuración de un caso puntual. |
+| **`local`** | Persona, en su PC | Runner local aislado (Docker cuando ejecuta código del repo); target de aplicación local. Requiere tooling/imagen disponible — ver §9.3 y `docs/qa/EJECUCION_LOCAL.md`. | Desarrollo y pruebas funcionales; k6 puede ejecutar la carga aprobada contra copia local aislada. Nunca contra servicios compartidos. |
 | **`ci-runner`** | Workflow (GitHub Actions / Azure DevOps) | En el runner del pipeline (imagen con navegadores/k6). | Regresión automática por PR/nightly. |
 | **`azure-qa`** | Workflow **o** persona (dispara el job) | En un **entorno efímero de la suscripción QA de Azure** con Playwright y k6 **pre-instalados** — el usuario/runner **no instala nada** (§9.4, `prov-azure-qa-runtime-v1.0`). | Ejecución completa (funcional + rendimiento + seguridad) reproducible y sin dependencias locales. |
 
 **Reglas de destino:**
-- **La carga k6 nunca se lanza desde el portátil** contra infraestructura compartida (PRE/PRO): rendimiento
-  y estrés van a `ci-runner` o, preferentemente, `azure-qa`.
-- Exploratorio/descubrimiento → `local` (o navegación agéntica). Regresión/rendimiento/seguridad →
-  `ci-runner` / `azure-qa`.
+- **La carga k6 nunca se lanza desde el portátil contra infraestructura compartida** (PRE/PRO): esos planes
+  van a `ci-runner` o, preferentemente, `azure-qa`. La carga completa local solo se permite contra una copia
+  local aislada y con límites impuestos/verificados por el runner.
+- Exploratorio y pruebas contra una copia local aislada → `local`. Para medir capacidad de PRE/PRO u otro
+  entorno compartido, usar `ci-runner` / `azure-qa`.
 - **Default explícito: `local`.** El usuario elige `azure-qa`/`ci-runner` explícitamente cuando lo
-  prefiera (rendimiento real, "no quiero instalar nada", regresión reproducible) — no se pregunta a ciegas
-  en cada invocación; se asume `local` salvo indicación en contra, respetando siempre la regla de arriba
-  (carga real nunca desde `local`). Implementación de referencia para `azure-qa` (Playwright/k6
+  prefiera (target compartido, "no quiero instalar nada", regresión reproducible) — no se pregunta a ciegas
+  en cada invocación; se asume `local` salvo indicación en contra. La carga k6 local requiere target aislado
+  y límites verificados. Implementación de referencia para `azure-qa` (Playwright/k6
   preinstalados): [`infra/azure-qa-runtime/`](../../../infra/azure-qa-runtime/README.md) — contenedores ya
   generados, despliegue Azure pendiente de confirmación de Débora.
 
@@ -474,9 +475,9 @@ Lo único realmente operativo sin trabajo previo de infraestructura. Cualquier p
 | Dimensión | Estado real hoy | Qué significa para el plan |
 |---|---|---|
 | **Credenciales / usuario de ejecución** | `prov-akv-v1.0` **no tiene vault provisionado** — el `endpoint` en su ficha es un placeholder literal (`https://<vault-name>.vault.azure.net`), sin código resolutor en el repo. La vía 1 de §9.2 (`AKV://<secret>`) **no es usable hoy**. | Usar **siempre la vía 2 de §9.2**: credencial proporcionada por la persona en runtime (login asistido → `storageState`), nunca persistida. Cualquier plan que hoy escriba `AKV://<secret>` como si fuera resoluble debe marcarlo explícitamente como `(no operativo — ver §9.5)`. |
-| **k6 (rendimiento)** | `prov-k6-v1.0` es un wrapper CLI local (`endpoint: "local://k6"`, sin cuenta k6 Cloud) — correcto para `local`. `infra/azure-qa-runtime/k6/` es un **runner Docker genérico** (Dockerfile + entrypoint que envuelve la imagen oficial de k6): no incluye ningún script `.js` de ninguna aplicación. | Solo **smoke** (1-2 VUs, §8.1) — nunca carga real desde el portátil. El script `.js` concreto de cada app **no existe todavía**; hay que escribirlo antes de poder ejecutar siquiera el smoke. |
+| **k6 (rendimiento)** | `prov-k6-v1.0` es un wrapper CLI local (`endpoint: "local://k6"`, sin cuenta k6 Cloud); el host puede tener k6 instalado, pero cada aplicación necesita script y target local aislado. `infra/azure-qa-runtime/k6/` es un runner Docker genérico sin script de aplicación. | Política acordada: carga completa local contra app local aislada, con límites aprobados de VUs/duración/recursos; contra PRE/PRO compartido, solo `ci-runner`/`azure-qa`. **Mother aún no integra un dispatcher k6 por snapshot ni verifica esos límites**, así que el binario disponible no implica ejecución habilitada. |
 | **SonarQube (calidad de código)** | Conexión REST real y verificada (`prov-sonar-v1.0`, User Token, `http://gisplanolpre.port.apb.es:9001`, 100 proyectos reales listados) — pero es el **token personal de Débora** guardado como variable de entorno local, y hoy solo lo consume `scripts/generate_powerbi_dashboard.py`. No está confirmado qué apps del lote de 32 tienen project key registrado en esa instancia. | Consultable **ad-hoc y manualmente** (no es un gate automático) para las apps que sí tengan project key confirmado — no asumir cobertura Sonar disponible para toda la lista sin comprobarlo app por app antes de citarla en un informe. |
-| **Tests unitarios / integración .NET** | Mother dispone de `dotnet-test-runner` **opt-in**, no de un CI centralizado: solo .NET, repo/ref local autorizado exactamente y entorno no productivo; `AllowedRoots`/`AllowedRefs` vacíos por defecto. Materializa el commit allowlisted con `git archive`; el código de tests puede producir efectos secundarios. El TRX no clasifica por sí solo `unit` frente a `integration`, por lo que el scope queda `no_evaluable` salvo evidencia que lo identifique. `APB.INS` sigue siendo una excepción confirmada sin tests automatizados (ver plan INS §17.3, punto 9). | Invocarlo solo en `plan_and_execute` con autorización local explícita y adjuntar el TRX real. No sustituye el pipeline propio de cada app ni aplica a otros stacks. La política APB de cobertura es ≥60% de **código nuevo** (§3.3 de `APB_KNOWLEDGE_BASE.md`): no compararla con cobertura total de Cobertura; sin métrica/política compatible, declarar `no_evaluable` en vez de inventar un umbral. Para evidencia unitaria fuera de este runner, remitir al pipeline propio de la app. |
+| **Tests unitarios / integración .NET** | Mother dispone de un `dotnet-test-runner` heredado que copia el snapshot y limpia variables de entorno, pero ejecuta procesos .NET en el host; no constituye aislamiento Docker y los tests aún no se clasifican de forma independiente por tipo. El checkout remoto reutiliza la identidad GitHub del MCP, acepta varios repos y fija cada ref a SHA. | El preflight actual bloquea `plan_and_execute` hasta que exista dispatcher determinista aislado y evidencia de clasificación/suite. No se debe invocar el runner de host contra repos remotos no confiables. La política APB de cobertura es ≥60% de **código nuevo** (§3.3 de `APB_KNOWLEDGE_BASE.md`): no compararla con cobertura total; sin métrica/política compatible, declarar `no_evaluable`. `APB.INS` sigue siendo una excepción sin tests automatizados (plan INS §17.3, punto 9). |
 | **Playwright** | Sí operativo hoy vía `prov-playwright-v1.0` + instalación local guiada (§9.3, `docs/qa/EJECUCION_LOCAL.md`). | Es la única pata de este §9.5 sin gap real — funciona tal como está descrito en §9.3. |
 
 #### Enfoque futuro (infraestructura centralizada — `ci-runner` / `azure-qa`)
@@ -533,9 +534,9 @@ Un plan de pruebas es conforme cuando:
 - [ ] **Verificación pre-vuelo de Playwright MCP (§7.2):** ANTES de empezar, confirmado que las tools de
       Playwright MCP están cargadas en la sesión activa (reabierta si hacía falta). Si no lo están, el
       informe declara el bloqueante explícitamente — no se asume vídeo real sin haberlo comprobado.
-- [ ] **Verificación pre-vuelo de k6 (§8.1):** si el plan incluye rendimiento real (no smoke), confirmado
-      que el destino de ejecución es `ci-runner`/`azure-qa` (nunca carga real desde un portátil); si no hay
-      destino disponible, el bloqueante queda declarado explícitamente, no sustituido en silencio por smoke.
+- [ ] **Verificación pre-vuelo de k6 (§8.1):** para carga local, confirmar target local aislado, runner que
+      impone los límites aprobados y script validado; para target compartido, usar `ci-runner`/`azure-qa`.
+      Si falta cualquiera, declarar el bloqueo; nunca degradar silenciosamente a smoke.
 - [ ] **Roles y usuario de ejecución (§9.2):** existe la matriz de roles y cada caso declara su «Rol
       requerido»; el usuario de ejecución se resuelve por referencia AKV o entrada en runtime — **ningún
       secreto ni `storageState` con credenciales está en fichero versionado**.
@@ -570,3 +571,4 @@ Un plan de pruebas es conforme cuando:
 | 1.7.0 | 2026-07-10 | **§9.5 Estado real de la infraestructura de ejecución — inmediato vs. futuro** (nueva subsección). Tras el cierre del lote de 32 planes de pruebas, Débora preguntó si había "todo lo necesario para ejecutar: k6, sonar, unitarias…" — auditoría componente a componente confirmó que `prov-akv-v1.0` no tiene vault provisionado (endpoint placeholder), que `infra/azure-qa-runtime/k6/` es un runner Docker genérico sin ningún script `.js` de aplicación, que la conexión Sonar real (`prov-sonar-v1.0`) usa el token personal de Débora y solo la consume el dashboard Power BI (sin gate de calidad ni project keys de las 32 apps confirmados), y que los tests unitarios están fuera del alcance de este estándar (viven en el pipeline propio de cada app — `APB.INS` confirmado sin ninguno). §9.2 y el checklist §10 quedan enlazados a §9.5 para no describir estas piezas como operativas cuando el plan asume ejecución inmediata. Origen: feedback de Débora. |
 | 1.7.1 | 2026-07-10 | **§7.2 corrige la suposición de vídeo real vía Playwright MCP.** Débora preguntó si la grabación de vídeo estaba resuelta; al comprobarlo, `video:'on'` (como lo describía esta sección) no existe como tal — son dos tools MCP, `browser_start_video`/`browser_stop_video`, ocultas tras la capability `devtools` (no activa por defecto) y que además requieren el binario `ffmpeg` instalado aparte de los navegadores. Verificado end-to-end con un servidor de prueba aislado: con `--caps devtools` + `ffmpeg` instalado, produce un `.webm` real y válido. `.mcp.json` y `prov-playwright-v1.0.md` actualizados con la configuración real y la instrucción exacta de uso (incluida la ruta relativa del fichero, que se resuelve contra el directorio de trabajo del proceso, no contra `--output-dir`). Origen: pregunta de Débora tras el cierre de la sesión anterior. |
 | 1.8.0 | 2026-12-05 | APB AI Framework | Añade `qa_mode` vinculante (`plan_only`/`plan_and_execute`), evidencia real por ID canónico, preguntas abiertas con pausa parcial/reanudación y cronología persistida de comentarios. |
+| 1.9.0 | 2026-12-07 | APB AI Framework | Permite carga k6 completa local solo contra una copia aislada, con límites verificables; mantiene la prohibición de carga portátil contra PRE/PRO y aclara que Mother todavía debe integrar/verificar el dispatcher. |
