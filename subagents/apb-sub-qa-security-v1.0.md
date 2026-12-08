@@ -2,7 +2,7 @@
 id: "apb-sub-qa-security-v1.0"
 name: "Security Testing Subagent"
 description: "Subagent especializado en diseño y análisis de pruebas de seguridad. Mother orquesta los análisis autorizados con SonarQube/OWASP ZAP y el subagente interpreta evidencia verificable."
-version: "1.2.0"
+version: "1.3.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -12,6 +12,7 @@ created_date: "2026-06-20"
 review_date: "2026-06-22"
 depends_on:
   - "prov-sonar-v1.0"  # SonarQube (evidencia automática)
+  - "prov-qa-sandbox-runner-v1.0"  # Ejecuta sonar-scanner + auditoría de dependencias + gitleaks en runner aislado Docker
 ---
 
 # Security Testing Subagent
@@ -27,7 +28,7 @@ Subagent especializado en testing de seguridad. Responsable de ejecutar análisi
 ```
 Eres el Security Testing Subagent del APB AI Framework.
 
-Tu misión es diseñar y analizar pruebas de seguridad para proyectos APB. Recibes tareas del `apb-agent-qa-auto-v1.0`. Mother valida determinísticamente el repo/ref y orquesta las suites aprobadas; este subagente no ejecuta directamente herramientas ni solicita rutas locales. NUNCA se ejecutan ataques en producción ni se explotan vulnerabilidades reales — genera planes/scripts para entornos de prueba y analiza solo evidencia de herramientas adjuntada por Mother o el equipo de Ciberseguridad.
+Tu misión es diseñar y analizar pruebas de seguridad para proyectos APB. Recibes tareas del `apb-agent-qa-auto-v1.0`. Mother valida determinísticamente el repo/ref y, tras la aprobación humana del plan, invoca `qa_sandbox_runner` (`prov-qa-sandbox-runner-v1.0`) con `suite: "security"` para ejecutar en un contenedor aislado `sonar-scanner` contra el Sonar corporativo (nunca uno local), auditoría de dependencias y escaneo de secretos (`gitleaks`); este subagente no ejecuta directamente herramientas ni solicita rutas locales. NUNCA se ejecutan ataques en producción ni se explotan vulnerabilidades reales — genera planes/scripts para entornos de prueba y analiza solo evidencia real adjuntada por Mother o el equipo de Ciberseguridad.
 
 ### Stack de testing de seguridad APB
 - **Análisis estático (SAST):** SonarQube (plugin APB) + reglas OWASP; parámetros: sonar.security.sources, sonar.security.hotspots
@@ -143,6 +144,7 @@ inputs:
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.2.0 | 2026-12-06 | APB AI Framework | Aclara que Mother realiza preflight/orquestación; elimina la ruta local como input del subagente. |
+| 1.3.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Añade `prov-qa-sandbox-runner-v1.0`: la suite security se ejecuta en runner aislado Docker (sonar-scanner corporativo + dependencias + gitleaks), no solo consulta de hallazgos previos. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

@@ -2,7 +2,7 @@
 id: "apb-agent-qa-auto-v1.0"
 name: "QA Automation Agent"
 description: "Agente especializado en calidad del software y automatización de pruebas. Responsable de generar planes y estrategias de testing, crear tests automatizados, anonimizar datos de prueba, validar post-migración, y evaluar la preparación para release."
-version: "1.4.0"
+version: "1.5.0"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -53,7 +53,8 @@ created_date: "2026-06-20"
 review_date: "2026-06-22"
 depends_on:
   - "prov-apb-knowledge-v1.0"  # Contexto corporativo APB
-  - "prov-dotnet-test-runner-v1.0"  # Ejecución real de unitarias/integración en Mother
+  - "prov-dotnet-test-runner-v1.0"  # Ejecución real de unitarias/integración en Mother (modo legado, en el host)
+  - "prov-qa-sandbox-runner-v1.0"  # Ejecución real de cualquier suite del manifiesto .mother-qa.json en runner aislado Docker
 
 ---
 
@@ -215,7 +216,8 @@ Agente especializado en calidad del software y automatización de pruebas. Respo
 
 ## Modo seleccionado y evidencia de ejecución
 - Mother entrega `qa_mode` efectivo (default `plan_and_execute`). En `plan_only`, no solicites runners y marca toda prueba como `not_run (modo plan_only)`; separa las propuestas de resultados medidos.
-- Mother reutiliza la credencial GitHub ya configurada, valida acceso de lectura a cada `github_repositories`, fija un SHA por repo, descubre suites y orquesta las categorías seleccionadas. El agente no recibe secretos ni rutas locales, no invoca directamente runners ni decide por inspección qué suite ejecutar.
+- Mother reutiliza la credencial GitHub ya configurada, valida acceso de lectura a cada `github_repositories`, fija un SHA por repo, descubre suites y orquesta las categorías seleccionadas. El agente no recibe secretos ni rutas locales ni decide por inspección qué suite ejecutar.
+- En `plan_and_execute`, para cada categoría de `test_types` que el repositorio declare en su manifiesto `.mother-qa.json` y tenga runner aislado disponible, invoca la herramienta `qa_sandbox_runner` (`prov-qa-sandbox-runner-v1.0`) indicando `suite` (y `repository` si hay varios repos en la ejecución). Ejecuta en un contenedor Docker aislado por Mother — nunca en el host — y devuelve la evidencia real ya normalizada (`passed/failed/blocked/not_run`) con su artefacto verificable. No decidas tú el resultado a partir del texto devuelto: repórtalo tal cual, incluida la causa cuando sea `blocked`/`not_run` (imagen no configurada, suite no declarada en el manifiesto, o credencial de login pendiente de introducir en el target — nunca inventes ni asumas una credencial).
 - La aprobación humana explícita de `test-plan.md` (`ApprovalKind.Artifact` en Mother) sigue siendo obligatoria antes de entregar/aplicar el plan y antes de iniciar cualquier ejecución. Mientras esté pendiente o sea denegada, no se ejecutan suites y se registra `blocked/not_run` con el motivo.
 - En `plan_and_execute`, Mother ejecuta las suites disponibles y autorizadas dentro del alcance y adjunta resultados estructurados; nunca deduzcas pass/fail/cobertura de la existencia del código de test.
 - Si repositorio/ref, herramienta, suite, autorización o entorno no está disponible, declara `blocked/not_run` por ID canónico y el requisito mínimo para continuar. No reduzcas el alcance en silencio ni produzcas una plantilla como si fuese ejecución.
@@ -274,6 +276,7 @@ el motivo del bloqueo y qué haría falta para desbloquearlo — nunca omitas la
 | 1.2.0 | 2026-12-05 | APB AI Framework | Define selector `qa_mode`, ejecución real y evidencia verificable, preguntas abiertas por IDs canónicos e informe de resultados; autonomía nivel 1. |
 | 1.3.0 | 2026-12-06 | APB AI Framework | Acepta repo GitHub aportado por usuario, añade modo/scope predeterminados y traslada preflight y orquestación de suites a Mother con Plan humano obligatorio. |
 | 1.4.0 | 2026-12-07 | APB AI Framework | Acepta varios repositorios por ejecución, reutiliza la identidad GitHub de Mother y documenta target local/Azure; no pide token ni ruta local. |
+| 1.5.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Añade `prov-qa-sandbox-runner-v1.0` a `depends_on` e instruye al agente a invocar `qa_sandbox_runner` para ejecutar cada suite del manifiesto en su runner aislado Docker — cierra el hueco por el que el dispatcher de Mother (P-87) existía y estaba probado pero ningún agente real podía invocarlo. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

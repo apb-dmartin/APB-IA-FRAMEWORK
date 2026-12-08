@@ -182,25 +182,33 @@ demuestra ejecución. La aprobación humana explícita de `test-plan.md` sigue s
 disponible o autorizado, se registra cada caso afectado como `blocked/not_run` con su motivo; no se
 reduce el alcance silenciosamente ni se afirma que las pruebas pasaron.
 
-**Estado del runtime Mother (2026-12-07):** la credencial compartida con el MCP GitHub y el checkout de
-uno o varios repos fijados a SHA están implementados. El built-in .NET aún se ejecuta en el host y no existe
-un dispatcher determinista aislado con evidencia por suite; por seguridad, actualmente el preflight bloquea
-`plan_and_execute` para todas las categorías antes del LLM. No se debe presentar ninguna categoría como
-ejecutada. La carga k6 completa queda permitida como política solo contra una copia local aislada, con límites
-aprobados, pero Mother aún no implementa ni verifica esos límites/target. Tras desplegar la app en Azure, la
-ejecución debe seleccionar ese entorno autorizado; nunca dirigir carga local a PRE/PRO compartido.
+**Estado del runtime Mother (2026-12-08):** la credencial compartida con el MCP GitHub y el checkout de
+uno o varios repos fijados a SHA están implementados. `QaSuiteDispatcher` conecta cada suite declarada en
+`.mother-qa.json` con un runner aislado por Docker (uno por categoría: .NET, Playwright+axe, k6, security con
+`sonar-scanner` corporativo + auditoría de dependencias + `gitleaks`) y `QaSuiteEvidenceBuilder` persiste el
+artefacto real (TRX/JSON) como evidencia — nunca afirma PASS sin él. La herramienta `qa_sandbox_runner`
+(`prov-qa-sandbox-runner-v1.0`) es el puente que de verdad invoca el agente durante una ejecución; el preflight
+consulta el dispatcher por suite y solo bloquea aquella cuya imagen no esté configurada en
+`Integrations:QaSandbox:Images` o que el repositorio no declare en su manifiesto — ya no bloquea las seis
+categorías de forma incondicional. La carga k6 completa queda permitida como política solo contra una copia
+local aislada, con límites de VUs/duración impuestos por Mother (no por el script del repo). Tras desplegar la
+app en Azure, la ejecución debe seleccionar ese entorno autorizado; nunca dirigir carga local a PRE/PRO
+compartido.
 
-La diferencia entre tool y runner que bloquea el workflow:
+La herramienta real por suite:
 
-| Suite | Tool presente | Qué falta en Mother para contar como ejecutada |
+| Suite | Tool | Runner aislado |
 |---|---|---|
-| `unit` / `integration` | `dotnet-test-runner` | Aislar los tests del host y demostrar la categoría con TRX/metadata; hoy corre en el host y no clasifica por sí solo ambos tipos. |
-| `e2e` | Playwright MCP y `playwright-smoke` | Ejecutar la suite automatizada del repo y guardar el informe Playwright; navegar una URL o comprobar HTTP no acredita E2E. |
-| `security` | SonarQube MCP | Análisis asociado al SHA de esta ejecución más auditoría de dependencias; consultar hallazgos antiguos no equivale a escanear el SHA. |
-| `performance` | Binario k6 | Script por app/target y límites locales de VUs, duración y recursos impuestos por el runner. |
-| `accessibility` | `axe-core-scan` | Target/rutas locales por repo y evidencia persistida; el escaneo automatizado no sustituye la revisión manual WCAG. |
+| `unit` / `integration` | `qa_sandbox_runner` (o `dotnet_test_runner` como alternativa legada en el host) | Contenedor .NET, red Bridge solo para NuGet, clasifica unit/integration vía `TestCategory` |
+| `e2e` | `qa_sandbox_runner` | Contenedor Playwright (versión por defecto o construida a demanda si el repo declara otra en su `package.json`) |
+| `accessibility` | `qa_sandbox_runner` | Mismo contenedor Playwright + axe-core inyectado |
+| `security` | `qa_sandbox_runner` | Contenedor con `sonar-scanner` contra el Sonar corporativo, auditoría de dependencias y `gitleaks` |
+| `performance` | `qa_sandbox_runner` | Contenedor k6, VUs/duración acotados por Mother |
 
-Hasta integrar esas capas, `plan_and_execute` se bloquea para todas las suites antes del LLM; Mother no ejecuta un subconjunto silencioso.
+Una suite sin imagen Docker configurada o sin entrada en el manifiesto del repo queda `Blocked`/`NotRun`
+explícito — Mother no ejecuta un subconjunto silencioso ni afirma PASS por omisión. Si la suite requiere
+autenticarse en la app bajo prueba y no hay credencial configurada (`Integrations:QaCredentials`), queda
+`Blocked` pidiendo que se introduzca directamente en el target levantado para la ejecución.
 
 La cobertura de Sonar no es cobertura medida por la ejecución de una suite y no acredita que pase.
 E2E puede apuntar a una copia local aislada o, después del despliegue, al target Azure autorizado; nunca a PRO
@@ -228,9 +236,11 @@ relativos al checkout fijado a SHA.
 
 Los targets se limitan a loopback (`localhost`, `127.0.0.1`, `::1`) o `host.docker.internal`; Azure deberá
 resolverse mediante un perfil QA autorizado, no una URL libre. El parser de Mother ya valida el tamaño,
-schema, paths, targets locales y límites superiores k6. **El dispatcher que ejecuta estas entradas aún no está
-integrado:** el manifiesto no autoriza por sí solo ejecución y el preflight sigue bloqueando `plan_and_execute`
-hasta que exista el runner aislado y la evidencia por suite.
+schema, paths, targets locales y límites superiores k6. El manifiesto admite además `requiresAuthentication`
+(booleano) por suite, para la suite que necesite login en la app bajo prueba. **Estado (2026-12-08):** el
+dispatcher que ejecuta estas entradas ya existe y está integrado — `QaSuiteDispatcher` + `qa_sandbox_runner`
+(ver tabla arriba); el manifiesto sigue siendo solo datos, nunca autoriza él mismo una ejecución fuera del
+contenedor aislado que decide Mother.
 
 ---
 

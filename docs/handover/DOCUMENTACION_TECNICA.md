@@ -72,6 +72,11 @@ Mother lee el framework en disco (`Framework:RepositoryPath`), parsea frontmatte
 
 ## 10. Ejecución y evidencia QA en Mother
 
+> **Nota (2026-12-08):** esta sección es un snapshot histórico; `source_code_path` ya no existe (sustituido
+> por `github_repositories`), y `qa_sandbox_runner`/`prov-qa-sandbox-runner-v1.0` ya conecta cada suite del
+> manifiesto `.mother-qa.json` con un runner aislado Docker. Ver `docs/qa/EJECUCION_LOCAL.md` §7 para el
+> estado actual; no actualizar esta sección retroactivamente, es historial de handover.
+
 - `apb-agent-qa-auto-v1.0` recibe `qa_mode` (`plan_only`/`plan_and_execute`) y `source_code_path`. El modo es obligatorio y no se infiere. El agente y la skill de automatización declaran `prov-dotnet-test-runner-v1.0`; Mother lo mapea a la BuiltInTool `dotnet-test-runner`.
 - El runner de Mother solo acepta soluciones/proyectos locales bajo `Integrations:DotnetTestRunner:AllowedRoots`; recibe una ruta relativa, no comandos libres ni URLs de GitHub. La configuración por defecto es relativa al checkout de Mother y debe revisarse para el despliegue local. No se usa para producción.
 - En `plan_only`, no hay invocación de runners ni resultados medidos; cada caso debe declararse `not_run (modo plan_only)`. En `plan_and_execute`, QA usa la respuesta real del runner para pass/fail/skipped y adjunta artefactos identificados por execution ID. Si el runner no está registrado, habilitado, la ruta no existe/no es permitida o la prueba falla, se declara `blocked/not_run` o `failed`; nunca se deduce éxito de que el paso del agente terminó.
