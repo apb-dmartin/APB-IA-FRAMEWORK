@@ -277,7 +277,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 | Agente | Contexto de uso |
 |--------|-----------------|
-| `apb-agent-qa-auto-v1.0` | Definición de estrategia para nuevos proyectos |
+| `apb-agent-qa-test-plan-v1.0` | Definición de estrategia para nuevos proyectos, como sección «Estrategia» del propio plan de pruebas (desde 2026-12-08, separado de la ejecución — ver `apb-agent-qa-auto-v1.0`) |
 | `apb-agent-governance-v1.0` | Auditoría de estrategias existentes |
 | Workflow `apb-wf-sdd-full-v1.0` | Fase de QA en SDD |
 

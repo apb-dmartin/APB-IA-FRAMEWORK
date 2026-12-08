@@ -2,12 +2,13 @@
 id: "apb-wf-qa-evidence-v1.0"
 name: "QA & Evidence"
 description: "Generar plan de pruebas completo, ejecutar tests automatizados, y documentar todas las evidencias de calidad para cumplimiento y auditoría."
-version: "1.4.0"
+version: "1.5.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
 autonomy_level: 1
 agents:
+  - "apb-agent-qa-test-plan-v1.0"
   - "apb-agent-qa-auto-v1.0"
   - "apb-agent-documentation-v1.0"
   - "apb-agent-governance-v1.0"
@@ -17,7 +18,7 @@ skills:
   - "apb-qa-accessibility-v1.0"
   - "apb-qa-exploratory-nav-v1.0"
 human_checkpoints:
-  - "Aprobación humana explícita de test-plan.md antes de entregarlo e iniciar cualquier ejecución"
+  - "Aprobación humana explícita de test-plan.html antes de entregarlo e iniciar cualquier ejecución (paso de orquestador separado, QA Test Plan Agent — nunca el mismo step que la ejecución)"
   - "Validación humana antes de cada fase crítica y antes de decisión de release"
 created_date: "2026-06-20"
 review_date: "2026-06-22"
@@ -41,11 +42,13 @@ Generar plan de pruebas completo, ejecutar tests automatizados, y documentar tod
 ```mermaid
 graph TD
     A[GitHub repo/ref + especificaciones] --> B[Mother: preflight determinista]
-    B --> C[QA Automation Agent: plan]
+    B --> C[QA Test Plan Agent: genera/actualiza test-plan.html]
     C --> H1{Aprobación humana del plan}
     H1 -->|Pendiente/denegada| X[Execution blocked/not_run]
-    H1 -->|Aprobado| M{qa_mode}
-    M -->|plan_only| P[Plan + preguntas + Sonar]
+    H1 -->|Aprobado| Q[Mother: traspasa test_plan_ref como step separado]
+    Q --> C2[QA Automation Agent: pre-vuelo de vigencia del plan]
+    C2 --> M{qa_mode}
+    M -->|plan_only| P[Preguntas + Sonar, sin ejecutar suites]
     M -->|plan_and_execute| O[Mother: descubre y orquesta suites]
     O --> C1[Unit / integration]
     O --> D[E2E autorizado]
@@ -64,18 +67,20 @@ graph TD
 
 | Orden | Agente | Rol | Skills Utilizadas |
 |-------|--------|-----|-------------------|
-| 1 | QA Automation Agent | Planificación y coordinación QA | `apb-qa-test-plan`, `apb-qa-test-strategy` |
-| 2 | Unit Testing Subagent | Tests unitarios y cobertura | `apb-qa-unit-test-gen` |
-| 3 | E2E Testing Subagent | Tests end-to-end | `apb-qa-test-auto` |
-| 4 | Security Testing Subagent | Tests de seguridad | `apb-dev-openspec-review`, `apb-sec-owasp` |
-| 5 | Documentation Agent | Documentación de evidencias | `apb-gov-evidence`, `apb-gov-jira-evidence` |
-| 6 | Governance Agent | Validación de cumplimiento | `apb-gov-compliance` |
-| 7 | Release Manager Agent | Decisión de release | `apb-qa-release-ready` |
+| 1 | QA Test Plan Agent | Planificación: genera/actualiza el plan de pruebas (`test-plan.html`) que Funcional aprueba | `apb-qa-test-plan`, `apb-qa-test-strategy` |
+| 2 | QA Automation Agent | Coordinación y ejecución QA, sobre el plan ya aprobado | `apb-qa-test-auto` |
+| 3 | Unit Testing Subagent | Tests unitarios y cobertura | `apb-qa-unit-test-gen` |
+| 4 | E2E Testing Subagent | Tests end-to-end | `apb-qa-test-auto` |
+| 5 | Security Testing Subagent | Tests de seguridad | `apb-dev-openspec-review`, `apb-sec-owasp` |
+| 6 | Documentation Agent | Documentación de evidencias | `apb-gov-evidence`, `apb-gov-jira-evidence` |
+| 7 | Governance Agent | Validación de cumplimiento | `apb-gov-compliance` |
+| 8 | Release Manager Agent | Decisión de release | `apb-qa-release-ready` |
 
 ## 📡 Contratos de Output Inter-Agente
 
 | Agente Origen | Agente Destino | Artefacto entregado | Formato |
 |---------------|----------------|---------------------|---------|
+| `apb-agent-qa-test-plan-v1.0` | `apb-agent-qa-auto-v1.0` | Plan de pruebas ya aprobado (`test_plan_ref`), solo tras resolverse H1 — nunca antes | HTML (+ Markdown fuente) |
 | `apb-agent-qa-auto-v1.0` | `apb-agent-documentation-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-documentation-v1.0` | `apb-agent-governance-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-governance-v1.0` | `apb-agent-release-manager-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
@@ -87,63 +92,68 @@ graph TD
 - Descubrir suites por categoría y comprobar disponibilidad/autorización de herramientas y entornos antes de ejecutar.
 - Mantener las seis categorías canónicas en el alcance aunque el preflight no encuentre una suite; marcar casos afectados `blocked/not_run` con motivo, sin omitirlos.
 
-### Fase 1: Planificación QA
-- Generación de plan de pruebas desde especificaciones
-- Definición de estrategia de testing
-- Preparación de datos de prueba anonimizados
+### Fase 1: Planificación QA (QA Test Plan Agent, step de orquestador separado)
+- Detecta si ya existe un plan previo en el repo destino (`app_repo`) y, si lo hay, actualiza **incrementalmente** desde su fecha — nunca regenera desde cero ni renumera casos existentes.
+- Genera/actualiza el plan de pruebas (`test-plan.html`, Markdown + HTML corporativo) desde especificaciones, incorporando la estrategia de testing como su propia sección «Estrategia» (no como entregable separado).
+- Enumeración priorizada de preguntas abiertas, con respuesta solicitada e IDs canónicos afectados.
+- **H1 — aprobación humana explícita de `test-plan.html`** (`ApprovalKind.Artifact`): obligatoria antes de que Mother cree el siguiente step de orquestador (Fase 2). Mientras esté pendiente o sea denegada, el step de ejecución no existe todavía — no es posible que ninguna suite se ejecute antes de esta aprobación, porque son steps de orquestador distintos, no sub-pasos de un mismo step batched.
+
+### Fase 2: Selección de modo y orquestación (QA Automation Agent)
+- Mother traspasa el plan ya aprobado como `test_plan_ref`, input del nuevo step — el usuario no descarga ni vuelve a subir nada.
+- Pre-vuelo de vigencia de `test_plan_ref` (mismo patrón que `apb-qa-exploratory-nav-v1.0` ya aplica sobre `apb-qa-test-plan-v1.0`): si el plan no viene de este mismo workflow (p. ej. se aportó por el usuario/repo), se avisa si parece desactualizado, sin bloquear por sí solo.
+- Preparación de datos de prueba anonimizados.
 - `qa_mode` tiene dos opciones exclusivas (`plan_only`, `plan_and_execute`) y default `plan_and_execute`; Mother entrega el valor efectivo y el agente no lo infiere ni sustituye.
 - `test_types` es un multi-select dinámico: `unit`, `integration`, `e2e`, `security`, `performance`, `accessibility` y `Todas` (default y exclusiva). Las descripciones visibles se definen en el contrato del agente QA.
-- Enumeración priorizada de preguntas abiertas, con respuesta solicitada e IDs canónicos afectados
-- La aprobación humana explícita del artefacto `test-plan.md` sigue siendo obligatoria y precede a cualquier ejecución.
 
-### Fase 2: Suites unitarias e integración (`plan_and_execute`)
+### Fase 3: Suites unitarias e integración (`plan_and_execute`)
 - Generación de tests unitarios; cobertura solo se mide con un resultado real de runner
 - Mother comprueba el runner y selecciona suites a partir de todos los repos/ref y el `test_types` aprobado; no se solicita `source_code_path`.
 - Mother orquesta el runner y captura pass/fail/skipped/duración/errores y artefacto de resultados.
 - Reporte de fallos y trazabilidad
 - En `plan_only`, no se llama al runner y cada caso queda explícitamente `not_run (modo plan_only)`
 
-### Fase 3: Testing E2E (`plan_and_execute`)
+### Fase 4: Testing E2E (`plan_and_execute`)
 - Automatización de flujos funcionales críticos
 - Ejecutar en `local` contra app/stack local aislado; tras despliegue, seleccionar runtime y target QA de Azure previamente comprobados
 - Generación de evidencias visuales
 - Si no hay runtime autorizado disponible, E2E queda `blocked/not_run`; no se sustituye por scripts generados
 
-### Fase 4: Seguridad, rendimiento y accesibilidad (`plan_and_execute`)
+### Fase 5: Seguridad, rendimiento y accesibilidad (`plan_and_execute`)
 - Mother orquesta las suites de seguridad, rendimiento y accesibilidad incluidas en `test_types` y autorizadas por el preflight.
 - Análisis estático con SonarQube y escaneo dinámico con OWASP ZAP cuando estén disponibles/autorizados.
 - Rendimiento local permitido solo contra app/stack local aislado y con topes de VUs/duración/recursos impuestos por el runner; una vez desplegada en Azure, ejecutar allí con sus límites. Nunca lanzar carga desde local contra PRE/PRO compartido. Accesibilidad requiere un target local/QA permitido.
 - Validación de vulnerabilidades
 - Diferenciar el Quality Gate/análisis estático de Sonar de tests funcionales realmente ejecutados
 
-### Fase 5: Documentación de Evidencias
+### Fase 6: Documentación de Evidencias
 - Consolidación de resultados de testing
 - En `plan_and_execute`, incluir `qa-execution-report.md` con resultados reales y todos los casos `not_run/blocked`
 - En `plan_only`, no emitir informe de resultados ejecutados; los casos llevan estado `not_run (modo plan_only)`
 - Registro de evidencias en Jira
 - Generación de informe de calidad
 
-### Fase 6: Validación de Gobierno
+### Fase 7: Validación de Gobierno
 - Validación de cumplimiento arquitectónico
 - Verificación de estándares corporativos
 
-### Fase 7: Decisión de Release
+### Fase 8: Decisión de Release
 - Evaluación de readiness para release
 - Decisión de go/no-go
 
 ## 📥 Input Inicial
 
-- Especificaciones funcionales y técnicas
+- Especificaciones funcionales y técnicas (input de la Fase 1, QA Test Plan Agent)
 - `github_repositories`: repositorios GitHub requeridos, uno por línea (`owner/repo` o URL; ` | ref` opcional). Mother reutiliza la identidad GitHub configurada y registra un SHA por repo.
 - Ambientes de prueba disponibles
-- `qa_mode`: `plan_only` o `plan_and_execute` (default `plan_and_execute`)
+- `qa_mode`: `plan_only` o `plan_and_execute` (default `plan_and_execute`) — input de la Fase 2, QA Automation Agent
 - `test_types`: multi-select dinámico, default `Todas` (exclusiva), con las seis categorías anteriores
+- `test_plan_ref`: traspasado automáticamente de la Fase 1 a la Fase 2 dentro de este workflow — el usuario no lo aporta cuando ambas fases se ejecutan juntas
 - `comentario`: respuesta nueva a una pregunta abierta, si aplica; Mother mantiene el histórico de comentarios
 - Credenciales de test (AKV reference)
 
 ## 📤 Output Final
 
-- Plan de pruebas y estrategia
+- Plan de pruebas (`test-plan.html`), ya aprobado antes de que exista cualquier ejecución
 - Suite de tests automatizados/propuestos; la ejecución se declara por separado
 - `qa-execution-report.md` siempre en `plan_and_execute` (incluye `blocked/not_run` si falla el arranque); métricas/resultados solo cuando existe evidencia real
 - Evidencias de testing registradas en Jira
@@ -183,12 +193,13 @@ graph TD
 | Fase | Fallo posible | ¿Bloqueante? | Acción del agente | Decisor |
 |------|---------------|-------------|-------------------|---------|
 | Fase 1: Planificación QA | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 2: Testing Unitario | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 3: Testing E2E | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 4: Testing de Seguridad | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 5: Documentación de Evidencias | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 6: Validación de Gobierno | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
-| Fase 7: Decisión de Release | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 2: Selección de modo y orquestación | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 3: Testing Unitario | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 4: Testing E2E | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 5: Testing de Seguridad | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 6: Documentación de Evidencias | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 7: Validación de Gobierno | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
+| Fase 8: Decisión de Release | Error técnico o datos insuficientes | Según severidad | Notificar al operador y documentar el estado alcanzado | Humano |
 
 > **Principio general:** ante cualquier fallo no contemplado, el workflow se detiene, conserva el estado alcanzado y notifica al responsable humano con el contexto completo. Nunca continúa asumiendo que el fallo se resolverá solo.
 
@@ -249,6 +260,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.2.0 | 2026-12-05 | APB AI Framework | Hace vinculante `qa_mode`, exige evidencia real del runner, gestiona preguntas abiertas con pausas acotadas y diferencia finalización de orquestación del gate QA. |
 | 1.3.0 | 2026-12-06 | APB AI Framework | Define repo/ref GitHub, defaults y categorías de QA; asigna preflight y orquestación deterministas a Mother y conserva aprobación humana del plan. |
 | 1.4.0 | 2026-12-07 | APB AI Framework | Admite múltiples repos requeridos por ejecución, credencial GitHub compartida y ejecución local aislada/Azure con targets autorizados. |
+| 1.5.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Separa planificación de ejecución en dos steps de orquestador distintos.** Nueva Fase 1 (QA Test Plan Agent, nuevo agente `apb-agent-qa-test-plan-v1.0`) genera/actualiza `test-plan.html` con su propio gate H1; la antigua Fase 1 (hoy Fase 2 en adelante) pasa a ser QA Automation Agent, que arranca como step de orquestador separado solo tras resolverse esa aprobación — nunca antes, porque ya no son sub-pasos de un mismo step batched. Añadida fila en «Contratos de Output Inter-Agente» (Plan → Ejecución, `test_plan_ref`). Renumera Fases 2-7 → 3-8 y la tabla de «Manejo de Fallos» en consonancia. Causa raíz: las suites podían ejecutarse antes de que existiera ninguna aprobación real, y el documento que se pedía aprobar no seguía el formato HTML corporativo — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
