@@ -378,7 +378,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 | Agente | Contexto de uso |
 |--------|-----------------|
-| `apb-agent-qa-auto-v1.0` | Generación de planes de prueba para sprints/releases |
+| `apb-agent-qa-test-plan-v1.0` | Generación de planes de prueba para sprints/releases (desde 2026-12-08, separado de la ejecución — ver `apb-agent-qa-auto-v1.0`) |
 | `apb-agent-spec-engineer-v1.0` | Validación de cobertura de specs |
 | Workflow `apb-wf-qa-evidence-v1.0` | Generación de evidencias de testing |
 | `apb-qa-exploratory-nav-v1.0` | Invoca esta skill en **modo verificación** (sin regenerar) como pre-vuelo antes de ejecutar un `test_plan_ref` existente — confirma que no está desactualizado respecto a la app real |

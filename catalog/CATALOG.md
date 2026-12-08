@@ -5,7 +5,7 @@
 > Para añadir o modificar un componente, edite su archivo y vuelva a ejecutar el script.
 
 ## Overview
-- **Total Components**: 376
+- **Total Components**: 377
 
 ## Component Breakdown
 
@@ -261,7 +261,7 @@
 | `third-superclaude-framework-v1.0` | https://github.com/SuperClaude-Org/SuperClaude_Framework | MIT | approved | `skills/third_party/superclaude/third-superclaude-framework-v1.0.md` |
 | `third-trailofbits-risk-analysis-v1.0` | https://github.com/trailofbits/skills | MIT | approved | `skills/third_party/trailofbits/third-trailofbits-risk-analysis-v1.0.md` |
 
-### Agentes (42 total)
+### Agentes (43 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -295,6 +295,7 @@
 | `apb-agent-pm-v1.0` | Project Management Agent | draft | `agents/apb-agent-pm-v1.0.md` |
 | `apb-agent-problem-manager-v1.0` | Problem Manager | draft | `agents/apb-agent-problem-manager-v1.0.md` |
 | `apb-agent-qa-auto-v1.0` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.0.md` |
+| `apb-agent-qa-test-plan-v1.0` | QA Test Plan Agent | draft | `agents/apb-agent-qa-test-plan-v1.0.md` |
 | `apb-agent-quality-compliance-v1.0` | Quality Compliance Agent | draft | `agents/apb-agent-quality-compliance-v1.0.md` |
 | `apb-agent-release-manager-v1.0` | Release Manager Agent | draft | `agents/apb-agent-release-manager-v1.0.md` |
 | `apb-agent-risk-exception-v1.0` | Risk & Exception Agent | draft | `agents/apb-agent-risk-exception-v1.0.md` |
