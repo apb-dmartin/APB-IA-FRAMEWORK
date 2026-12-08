@@ -33,6 +33,18 @@ review_date: "{review_date}"
 |-------|--------|-----|-------------------|
 {agents_table}
 
+## 🔌 Capacidades externas por fase
+
+Aplicar `context/apb/SCHEMA.md` §3.4.1: identificar por fase y agente los
+providers realmente necesarios, su finalidad, si son imprescindibles u
+opcionales, el acceso mínimo y la alternativa o bloqueo ante su ausencia.
+Las dependencias se declaran en los componentes que las usan; este inventario
+no concede permisos ni implica que el runtime filtre herramientas por fase.
+
+| Fase | Agente | Provider | Finalidad | Necesidad | Acceso mínimo | Si falta |
+|------|--------|----------|-----------|-----------|---------------|----------|
+| {fase} | {agente} | {provider} | {finalidad} | Imprescindible / Opcional | Lectura / Escritura | {bloqueo / alternativa} |
+
 ## 📡 Contratos de Output Inter-Agente
 
 > Obligatorio para workflows con ≥3 agentes. Documenta qué entrega exactamente cada agente al siguiente.

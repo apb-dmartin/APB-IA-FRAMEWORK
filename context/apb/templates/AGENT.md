@@ -27,6 +27,12 @@ review_date: "YYYY-MM-DD"
 
 # {Nombre legible del agente}
 
+> **Herramientas MCP:** aplicar `context/apb/SCHEMA.md` §3.4.1. Declarar los
+> providers directamente necesarios en `depends_on`, revisar los transitivos
+> de las skills y documentar finalidad, necesidad y acceso mínimo. No añadir
+> servidores por disponibilidad ni asumir que la declaración filtra tools
+> o concede permisos en el runtime.
+
 ---
 
 ## 🎯 Propósito

@@ -100,6 +100,30 @@ de este repositorio.
 | `human_checkpoints` | list[string] | Sí | Puntos de control humano. |
 | `agent_dependencies` | map[string, string] | No | De qué otro(s) agente(s) depende cada agente (IDs separados por coma). Sin declarar, cada agente depende solo del anterior en `agents:` (secuencia lineal, comportamiento histórico). Varios agentes con la misma dependencia se ejecutan en **paralelo** (fan-out/fan-in real en Mother, vía `Microsoft.Agents.AI.Workflows`); un agente con varias dependencias espera a que **todas** terminen antes de arrancar (fan-in). Ver `workflows/apb-wf-qa-evidence-v1.0.md` como primer caso de uso real.|
 
+### 3.4.1 Dependencias de herramientas MCP: mínimo necesario
+
+Al crear o revisar agentes, skills y workflows, identificar por tarea o fase las
+capacidades externas realmente necesarias y declarar en el componente que las
+usa los IDs de provider correspondientes en `depends_on`. Conservar las
+dependencias corporativas obligatorias; no añadir providers de forma preventiva
+solo porque estén disponibles. Revisar también las dependencias transitivas de
+las skills y eliminar las que ya no se usan.
+
+Documentar para cada capacidad su finalidad, si es imprescindible u opcional y
+el acceso mínimo necesario (lectura o escritura). Una dependencia imprescindible
+ausente debe bloquear la tarea o fase afectada; una opcional debe tener una
+alternativa o limitación explícita. Los workflows documentan estas necesidades
+por fase y agente, sin asumir que todos los pasos necesitan todos los MCP.
+La declaración de metadatos no concede permisos: la configuración y las
+políticas del runtime deciden qué servidores y herramientas se exponen.
+
+Antes de aprobar cambios, contrastar las declaraciones con las herramientas
+realmente ofrecidas y usadas, y verificar que no falten capacidades necesarias
+ni se expongan herramientas ajenas a la tarea. Medir, cuando sea posible, el
+impacto en calidad, éxito y consumo. Este criterio no implica que cada runtime
+ya filtre automáticamente por herramienta individual o interprete todos los
+campos: verificar y corregir esa integración por separado.
+
 ### 3.5 Provider
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|

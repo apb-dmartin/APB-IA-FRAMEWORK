@@ -78,6 +78,15 @@ Formato: `[tipo]: descripción corta`
 - Si el commit incluye artefacto generado por IA: añadir prefijo `[ai-gen]`
   y línea `Co-Authored-By: APB AI Framework <framework@portdebarcelona.cat>`
 
+### 6.1 Ramas y worktrees locales
+
+- Usa un checkout canónico por repositorio como opción predeterminada; crea worktrees adicionales solo cuando el trabajo en paralelo sea necesario.
+- Antes de integrar una rama, compara su diff con la base y comprueba si el cambio ya está presente por ascendencia o equivalencia de patch. No fusiones ramas antiguas y divergentes en bloque si pueden reintroducir eliminaciones o configuración obsoleta.
+- Integra un cambio acotado cada vez y ejecuta las pruebas pertinentes antes de continuar.
+- Conserva los cambios sin commit, archivos no rastreados, datos ignorados y configuración local. No uses `git clean -fdx` ni borrados forzados para limpiar.
+- Retira worktrees solo después de clasificar sus datos locales y confirmar que están limpios; usa comandos Git. Si Windows/OneDrive deniega la operación, detente y resuelve el permiso antes de volver a intentarlo.
+- Trata `origin/*` como referencias en caché hasta que se autorice un `fetch`; no publiques cambios sin petición explícita.
+
 ---
 
 ## Vistas por herramienta que derivan de este fichero
