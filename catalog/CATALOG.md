@@ -5,7 +5,7 @@
 > Para añadir o modificar un componente, edite su archivo y vuelva a ejecutar el script.
 
 ## Overview
-- **Total Components**: 375
+- **Total Components**: 376
 
 ## Component Breakdown
 
@@ -371,7 +371,7 @@
 | `apb-wf-spec-from-legacy-v1.0` | Spec Generation from Legacy | draft | `workflows/apb-wf-spec-from-legacy-v1.0.md` |
 | `apb-wf-vendor-procurement-v1.0` | Vendor Procurement LCSP | draft | `workflows/apb-wf-vendor-procurement-v1.0.md` |
 
-### Providers (27 total)
+### Providers (28 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -398,6 +398,7 @@
 | `prov-ms365-v1.0` | Provider: Microsoft 365 (Graph API) | draft | `providers/prov-ms365-v1.0.md` |
 | `prov-otel-v1.0` | Provider: OpenTelemetry (instrumentación y telemetría) | draft | `providers/prov-otel-v1.0.md` |
 | `prov-playwright-v1.0` | Provider: Playwright MCP | draft | `providers/prov-playwright-v1.0.md` |
+| `prov-qa-sandbox-runner-v1.0` | Provider: QA Sandbox Runner (BuiltInTool de Mother) | draft | `providers/prov-qa-sandbox-runner-v1.0.md` |
 | `prov-sentinel-v1.0` | Provider: Microsoft Sentinel | draft | `providers/prov-sentinel-v1.0.md` |
 | `prov-sonar-v1.0` | Provider: SonarQube (MCP oficial SonarSource) | candidate | `providers/prov-sonar-v1.0.md` |
 | `prov-sql-readonly-v1.0` | Provider: Consulta SQL de Solo Lectura (BuiltInTool de Mother) | draft | `providers/prov-sql-readonly-v1.0.md` |

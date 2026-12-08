@@ -1,5 +1,7 @@
 # APB AI Framework — Documentación técnica (handover)
 
+> ⚠️ **Borrador actualizado por IA** (APB AI Framework — `apb-agent-qa-auto-v1.0`) — pendiente validación humana. No distribuir sin revisión previa.
+
 ## 1. Estructura del repositorio
 | Carpeta | Contenido |
 |---|---|
@@ -67,3 +69,18 @@ Mother lee el framework en disco (`Framework:RepositoryPath`), parsea frontmatte
 - No hay tests de comportamiento de agentes; `tests/` cubre validación estructural.
 - Telemetría: retrofit a componentes existentes pendiente (Fase #43).
 - Operaciones git sobre OneDrive son lentas; preferible clonar fuera de OneDrive.
+
+## 10. Ejecución y evidencia QA en Mother
+
+> **Nota (2026-12-08):** esta sección es un snapshot histórico; `source_code_path` ya no existe (sustituido
+> por `github_repositories`), y `qa_sandbox_runner`/`prov-qa-sandbox-runner-v1.0` ya conecta cada suite del
+> manifiesto `.mother-qa.json` con un runner aislado Docker. Ver `docs/qa/EJECUCION_LOCAL.md` §7 para el
+> estado actual; no actualizar esta sección retroactivamente, es historial de handover.
+
+- `apb-agent-qa-auto-v1.0` recibe `qa_mode` (`plan_only`/`plan_and_execute`) y `source_code_path`. El modo es obligatorio y no se infiere. El agente y la skill de automatización declaran `prov-dotnet-test-runner-v1.0`; Mother lo mapea a la BuiltInTool `dotnet-test-runner`.
+- El runner de Mother solo acepta soluciones/proyectos locales bajo `Integrations:DotnetTestRunner:AllowedRoots`; recibe una ruta relativa, no comandos libres ni URLs de GitHub. La configuración por defecto es relativa al checkout de Mother y debe revisarse para el despliegue local. No se usa para producción.
+- En `plan_only`, no hay invocación de runners ni resultados medidos; cada caso debe declararse `not_run (modo plan_only)`. En `plan_and_execute`, QA usa la respuesta real del runner para pass/fail/skipped y adjunta artefactos identificados por execution ID. Si el runner no está registrado, habilitado, la ruta no existe/no es permitida o la prueba falla, se declara `blocked/not_run` o `failed`; nunca se deduce éxito de que el paso del agente terminó.
+- Para E2E Mother solo puede iniciar un CI runner existente autorizado o el job Azure QA si está desplegado y comprobado. `prov-azure-qa-runtime-v1.0` está en draft; que exista su contrato no significa que Azure tenga recursos desplegados.
+- Preguntas abiertas se priorizan por ID canónico. En `plan_and_execute` el agente completa primero lotes independientes y bloquea los dependientes con el protocolo `BLOCKED:` para que el usuario responda en `comentario`. El historial append-only de cada respuesta se conserva en `RequestJson`/ejecución y se muestra en `ExecutionInfoTab`; en filas históricas donde no haya cronología solo debe mostrarse el último valor conocido sin inventar autor/fecha.
+- El informe `qa-execution-report.md` se emite solo en `plan_and_execute` y separa resultados reales, evidencia adjunta y lista exhaustiva de casos no ejecutados. Sonar Quality Gate/coverage son análisis estáticos distintos. El estado genérico `ExecutionStatus.Completed` solo indica que acabó la orquestación; el gate QA debe exponerse aparte.
+- El modo de ejecución no habilita escrituras automáticas: Jira/GitHub requieren aprobación, el agente no modifica código de producción ni mergea, y cualquier release permanece sujeto a aprobación humana.

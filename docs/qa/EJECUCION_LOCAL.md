@@ -159,8 +159,88 @@ sus primeros 4 bytes son la cabecera EBML `1A 45 DF A3` (formato WebM válido).
 |---|---|
 | Regresión automática por cada PR | `ci-runner` (GitHub Actions / Azure DevOps) |
 | Carga/estrés k6 contra PRE/PRO | `azure-qa` (`prov-azure-qa-runtime-v1.0`) o `ci-runner` |
+| Carga k6 completa contra una copia local aislada | `local`, con límites de usuarios, duración y recursos aprobados |
 | "No quiero instalar nada" | `azure-qa` — job efímero con todo pre-instalado |
-| Ejecución completa (funcional + rendimiento + seguridad) | `azure-qa` |
+| Suite completa contra app/stack local aislado (cuando Mother disponga del dispatcher) | `local` |
+| Suite completa contra app desplegada en Azure | `azure-qa` |
+
+## 7. QA por repositorios GitHub y estado del runtime Mother
+
+En QA Automation, aporta `github_repositories` (uno o varios repos requeridos, uno por línea como
+`owner/repo`; añade ` | ref` si quieres fijar una rama, tag o SHA por repo), selecciona `qa_mode` y
+define `test_types`. Mother reutiliza la identidad GitHub configurada en el MCP: no hace falta otro token ni
+una allowlist QA duplicada por repo. `qa_mode` ofrece solo
+`plan_only` y `plan_and_execute`; el valor predeterminado es `plan_and_execute`. `test_types` permite
+seleccionar `unit`, `integration`, `e2e`, `security`, `performance`, `accessibility` o `Todas`
+(predeterminada y exclusiva). No se solicita `source_code_path` ni una ruta de checkout local.
+
+El contrato requiere que Mother realice el preflight determinista del repositorio/ref, resuelva el
+SHA analizado, descubra las suites y las orqueste dentro del alcance seleccionado. Los resultados deben
+proceder de runners y adjuntar evidencia real; el texto del agente o la existencia de archivos de test no
+demuestra ejecución. La aprobación humana explícita de `test-plan.md` sigue siendo un gate anterior a cualquier ejecución. En
+`plan_only` no se ejecuta ningún runner. Si el repositorio/ref, una suite o un runtime no está
+disponible o autorizado, se registra cada caso afectado como `blocked/not_run` con su motivo; no se
+reduce el alcance silenciosamente ni se afirma que las pruebas pasaron.
+
+**Estado del runtime Mother (2026-12-08):** la credencial compartida con el MCP GitHub y el checkout de
+uno o varios repos fijados a SHA están implementados. `QaSuiteDispatcher` conecta cada suite declarada en
+`.mother-qa.json` con un runner aislado por Docker (uno por categoría: .NET, Playwright+axe, k6, security con
+`sonar-scanner` corporativo + auditoría de dependencias + `gitleaks`) y `QaSuiteEvidenceBuilder` persiste el
+artefacto real (TRX/JSON) como evidencia — nunca afirma PASS sin él. La herramienta `qa_sandbox_runner`
+(`prov-qa-sandbox-runner-v1.0`) es el puente que de verdad invoca el agente durante una ejecución; el preflight
+consulta el dispatcher por suite y solo bloquea aquella cuya imagen no esté configurada en
+`Integrations:QaSandbox:Images` o que el repositorio no declare en su manifiesto — ya no bloquea las seis
+categorías de forma incondicional. La carga k6 completa queda permitida como política solo contra una copia
+local aislada, con límites de VUs/duración impuestos por Mother (no por el script del repo). Tras desplegar la
+app en Azure, la ejecución debe seleccionar ese entorno autorizado; nunca dirigir carga local a PRE/PRO
+compartido.
+
+La herramienta real por suite:
+
+| Suite | Tool | Runner aislado |
+|---|---|---|
+| `unit` / `integration` | `qa_sandbox_runner` (o `dotnet_test_runner` como alternativa legada en el host) | Contenedor .NET, red Bridge solo para NuGet, clasifica unit/integration vía `TestCategory` |
+| `e2e` | `qa_sandbox_runner` | Contenedor Playwright (versión por defecto o construida a demanda si el repo declara otra en su `package.json`) |
+| `accessibility` | `qa_sandbox_runner` | Mismo contenedor Playwright + axe-core inyectado |
+| `security` | `qa_sandbox_runner` | Contenedor con `sonar-scanner` contra el Sonar corporativo, auditoría de dependencias y `gitleaks` |
+| `performance` | `qa_sandbox_runner` | Contenedor k6, VUs/duración acotados por Mother |
+
+Una suite sin imagen Docker configurada o sin entrada en el manifiesto del repo queda `Blocked`/`NotRun`
+explícito — Mother no ejecuta un subconjunto silencioso ni afirma PASS por omisión. Si la suite requiere
+autenticarse en la app bajo prueba y no hay credencial configurada (`Integrations:QaCredentials`), queda
+`Blocked` pidiendo que se introduzca directamente en el target levantado para la ejecución.
+
+La cobertura de Sonar no es cobertura medida por la ejecución de una suite y no acredita que pase.
+E2E puede apuntar a una copia local aislada o, después del despliegue, al target Azure autorizado; nunca a PRO
+ni se aprovisiona infraestructura desde este flujo.
+
+### Manifiesto declarativo `.mother-qa.json`
+
+Cuando Mother no pueda deducir la suite desde los archivos estándar, cada repo puede incluir un manifiesto en
+su raíz. Es solo datos: no admite comandos, secretos, paths absolutos ni targets externos. Los paths son
+relativos al checkout fijado a SHA.
+
+```json
+{
+  "schemaVersion": 1,
+  "suites": {
+    "unit": { "projects": ["test/API.Tests.csproj"], "testCategory": "unit" },
+    "integration": { "projects": ["test/API.Integration.Tests.csproj"], "testCategory": "integration" },
+    "e2e": { "projects": ["app"], "specs": ["app/e2e"], "targetUrl": "http://localhost:5080" },
+    "security": { "sonarProjectKey": "APB.TRU.API", "dependencyManifests": ["src/API.csproj"] },
+    "performance": { "k6Script": "qa/performance/local.js", "targetUrl": "http://localhost:5080", "maxVus": 8, "maxDurationSeconds": 240 },
+    "accessibility": { "targetUrl": "http://localhost:5080", "routes": ["/", "/help"] }
+  }
+}
+```
+
+Los targets se limitan a loopback (`localhost`, `127.0.0.1`, `::1`) o `host.docker.internal`; Azure deberá
+resolverse mediante un perfil QA autorizado, no una URL libre. El parser de Mother ya valida el tamaño,
+schema, paths, targets locales y límites superiores k6. El manifiesto admite además `requiresAuthentication`
+(booleano) por suite, para la suite que necesite login en la app bajo prueba. **Estado (2026-12-08):** el
+dispatcher que ejecuta estas entradas ya existe y está integrado — `QaSuiteDispatcher` + `qa_sandbox_runner`
+(ver tabla arriba); el manifiesto sigue siendo solo datos, nunca autoriza él mismo una ejecución fuera del
+contenedor aislado que decide Mother.
 
 ---
 
