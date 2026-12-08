@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.0"
 name: "QA Test Plan Agent"
 description: "Agente especializado en planificación de pruebas: genera el plan de pruebas corporativo (Markdown + HTML) que Funcional debe revisar y aprobar, detectando y actualizando incrementalmente un plan previo cuando existe. No ejecuta ninguna suite — esa responsabilidad es de QA Automation Agent (apb-agent-qa-auto-v1.0), tras la aprobación de este plan."
-version: "1.0.0"
+version: "1.0.1"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -98,8 +98,7 @@ estructural, no solo una instrucción de prompt.
   posterior): repositorio GitHub de la aplicación bajo prueba, mismo valor que
   `github_repositories` recibirá después `apb-agent-qa-auto-v1.0` — permite detectar plan previo y
   resolver dónde queda disponible `test_plan_ref` para el siguiente agente.
-- `test_types` (opcional): tipos de prueba a cubrir en el plan; si no se indica, cubre las seis
-  categorías canónicas (unit/integration/e2e/security/performance/accessibility)
+- `test_types` (opcional, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes o servicios;e2e|End-to-end|Validan flujos completos de usuario o sistema;security|Seguridad|Ejecutan análisis y comprobaciones de seguridad disponibles para el repo;performance|Rendimiento|Miden tiempos, capacidad y comportamiento bajo carga;accessibility|Accesibilidad|Comprueban criterios automatizables de accesibilidad]): tipos de prueba a cubrir en el plan; si no se indica, cubre las seis categorías canónicas. **Mismo tipo y mismas seis opciones que `apb-agent-qa-auto-v1.0` declara para esta misma clave** — `FormSchemaGenerator.ForWorkflow` (Mother) solo conserva la definición del PRIMER agente del workflow que use esta clave (este agente, ahora en cabeza), así que si difiriera aquí el formulario del workflow perdería el selector multicheck real y solo vería el texto plano (bug ya observado y corregido en 2026-12-08, ver Historial de Cambios).
 - `comentario` (opcional, tipo: texto-largo): respuesta nueva del usuario a preguntas abiertas de
   planificación; en una reanudación es la nueva respuesta, no el histórico completo
 
@@ -176,8 +175,8 @@ ni decides qué suite correr — eso es responsabilidad exclusiva de QA Automati
 - `previous_plan` (opcional): si no se aporta, intenta detectarlo tú mismo leyendo `app_repo`
   antes de asumir que no existe ninguno
 - `app_repo`: repositorio de la aplicación bajo prueba
-- `test_types` (opcional): categorías a cubrir en el plan; si no se indica, cubre las seis
-  categorías canónicas
+- `test_types` (opcional, tipo: dynamic-multiselect, mismas seis opciones que `apb-agent-qa-auto-v1.0`):
+  categorías a cubrir en el plan; si no se indica, cubre las seis categorías canónicas
 - `comentario` (opcional): respuesta nueva del usuario a una pregunta abierta
 
 ## Detección de plan previo (obligatoria antes de generar)
@@ -233,6 +232,7 @@ bloqueo y qué haría falta para desbloquearlo — nunca omitas la sección ente
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Creación inicial: separa la generación del plan de pruebas (HTML corporativo a aprobar por Funcional) de la ejecución de suites, que queda en exclusiva para `apb-agent-qa-auto-v1.0`. Antes de esta separación, ambos pasos vivían en el mismo step de orquestador batched y las suites podían ejecutarse antes de que existiera ninguna aprobación real del plan; además, el documento que se pedía aprobar no seguía el formato corporativo que ya define `apb-qa-test-plan-v1.0` (HTML, ID canónico, `generate_test_plan_html.py`), sino texto de ejecución mal encauzado — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). Absorbe `apb-qa-test-strategy-v1.0` como sección «Estrategia» del propio plan, no como entregable `test-strategy.md` independiente, para no duplicar el mismo contenido en dos documentos. |
+| 1.0.1 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige regresión real, detectada al lanzar por primera vez `apb-wf-qa-evidence-v1.0` contra Truck Center tras el 1.0.0:** `test_types` se había declarado aquí como texto plano opcional, sin el `tipo: dynamic-multiselect[...]` que sí declara `apb-agent-qa-auto-v1.0` para la misma clave. Como este agente pasa a ser el PRIMERO del workflow, `FormSchemaGenerator.ForWorkflow` (Mother) se queda con ESTA definición para el campo compartido `test_types` y descarta la de `apb-agent-qa-auto-v1.0` — el formulario del workflow perdía el selector multicheck real (casilla "Todas" permanentemente sin efecto, 0 opciones). Corregido declarando aquí el mismo tipo y las mismas seis opciones, palabra por palabra, que `apb-agent-qa-auto-v1.0`. No afecta a ningún agente invocado en solitario (fuera de un workflow, cada uno sigue usando su propia definición). |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
