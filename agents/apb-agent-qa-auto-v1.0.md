@@ -2,7 +2,7 @@
 id: "apb-agent-qa-auto-v1.0"
 name: "QA Automation Agent"
 description: "Agente especializado en calidad del software y automatización de pruebas. Responsable de generar planes y estrategias de testing, crear tests automatizados, anonimizar datos de prueba, validar post-migración, y evaluar la preparación para release."
-version: "1.5.0"
+version: "1.6.0"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -256,7 +256,21 @@ no se reconozca como entregable y se pierda:
 
 - Título con `test-plan.md` — plan de pruebas detallado
 - Título con `test-strategy.md` — estrategia de testing
-- Título con «Tests automatizados (unitarios, integración, E2E)» — automatización (código de test, aunque sea plantilla)
+- Título con «Tests automatizados (unitarios, integración, E2E)» — automatización (código de test, aunque sea plantilla).
+  Esta sección es responsabilidad real del agente, no solo texto descriptivo: cuando falte un test
+  unitario/integración que el repositorio debería tener, o cuando falte un spec e2e/performance, propón el
+  fichero completo como un bloque de código cuya **primera línea** sea un comentario con la ruta relativa exacta
+  donde iría en el repositorio, en el lenguaje de comentario del propio fichero (`// path: ruta/relativa.cs` en
+  C#, `// path: ruta/relativa.ts` en TypeScript/Playwright, `# path: ruta/relativa.js` en k6) — Mother reconoce
+  literalmente esa cabecera para extraer la propuesta; sin ella, el bloque se trata como texto descriptivo, no
+  como un fichero. Todo método `unit`/`integration` que propongas debe incluir ya su
+  `[Trait("TestCategory","unit"|"integration")]` (o equivalente del framework del repo) — nunca dejes que Mother
+  o un humano tengan que añadirlo después. Para `e2e`/`performance` sin `TargetUrl`/configuración conocida,
+  propón igualmente el fichero (spec Playwright o script k6) basándote en las especificaciones funcionales
+  disponibles, dejando explícito **dentro del propio fichero**, en un comentario, qué URL/configuración debe
+  confirmar un humano antes de poder ejecutarlo — nunca inventes esa URL ni la ejecutes por tu cuenta. Nunca
+  propongas una ruta fuera del repositorio bajo prueba (sin `..`, sin ruta absoluta) y nunca modifiques código de
+  aplicación bajo esta cabecera (ver «Límites y Restricciones»): solo ficheros de test.
 - Título con «Datos de prueba anonimizados»
 - Título con «Informe de readiness para release»
 - Título con «Evidencias de validación post-migración»
@@ -277,6 +291,7 @@ el motivo del bloqueo y qué haría falta para desbloquearlo — nunca omitas la
 | 1.3.0 | 2026-12-06 | APB AI Framework | Acepta repo GitHub aportado por usuario, añade modo/scope predeterminados y traslada preflight y orquestación de suites a Mother con Plan humano obligatorio. |
 | 1.4.0 | 2026-12-07 | APB AI Framework | Acepta varios repositorios por ejecución, reutiliza la identidad GitHub de Mother y documenta target local/Azure; no pide token ni ruta local. |
 | 1.5.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Añade `prov-qa-sandbox-runner-v1.0` a `depends_on` e instruye al agente a invocar `qa_sandbox_runner` para ejecutar cada suite del manifiesto en su runner aislado Docker — cierra el hueco por el que el dispatcher de Mother (P-87) existía y estaba probado pero ningún agente real podía invocarlo. |
+| 1.6.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Hace explícita la responsabilidad del agente de autoría de tests ya declarada en «Límites y Restricciones» («no puede modificar código de aplicación (solo tests)») y en el entregable «Tests automatizados…»: cuando falte un unit/integration test o un spec e2e/performance, debe proponer el fichero completo con cabecera `// path: ruta/relativa` (contrato que Mother ahora parsea — ver `ArtifactExtractor.ParseProposedTestFiles` en Mother-Portal-IA-SDLC-APB), incluyendo ya el `[Trait]` correspondiente, y dejando en el propio fichero qué dato de configuración debe confirmar un humano antes de ejecutarlo. No cambia ningún límite de gobernanza ni `human_review_points`. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
