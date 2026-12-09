@@ -2,7 +2,7 @@
 id: "apb-agent-qa-auto-v1.0"
 name: "QA Automation Agent"
 description: "Agente especializado en calidad del software y automatización de pruebas. Responsable de ejecutar el plan de pruebas ya aprobado (apb-agent-qa-test-plan-v1.0), crear tests automatizados, anonimizar datos de prueba, validar post-migración, y evaluar la preparación para release. No genera ni aprueba el plan de pruebas — esa responsabilidad es del QA Test Plan Agent."
-version: "1.9.0"
+version: "1.10.0"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -53,6 +53,12 @@ depends_on:
   - "prov-dotnet-test-runner-v1.0"  # Ejecución real de unitarias/integración en Mother (modo legado, en el host)
   - "prov-qa-sandbox-runner-v1.0"  # Ejecución real de cualquier suite del manifiesto .mother-qa.json en runner aislado Docker
   - "apb-agent-qa-test-plan-v1.0"  # Plan de pruebas aprobado (test_plan_ref), generado y aprobado por separado
+# Traspaso automático de artefactos entre pasos (Mother-Portal-IA-SDLC-APB, WorkflowOrchestrator.PrepareStepAsync):
+# declara qué artefacto YA PRODUCIDO por un paso anterior de la MISMA ejecución satisface cada input. Sin esto,
+# el texto de "Input Esperado" de abajo prometía el traspaso automático pero ningún código lo leía — el agente
+# bloqueaba siempre pidiendo test_plan_ref aunque Mother ya lo tuviera (ejecución real 4c0dc225504c4a1b95ddf10599d07dee).
+inputs:
+  test_plan_ref: "test-plan.html"
 
 ---
 
@@ -301,6 +307,7 @@ el motivo del bloqueo y qué haría falta para desbloquearlo — nunca omitas la
 | 1.7.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Prohíbe explícitamente que el agente repita por su cuenta, con la herramienta `github` (MCP), la verificación de acceso de lectura/árbol/`.mother-qa.json`/SHA que Mother ya resuelve de forma determinista antes de invocarlo (`GitHubQaRepositoryCheckout`/`QaRepositoryManifest` en Mother-Portal-IA-SDLC-APB). Causa raíz real observada (ejecución `cf8cb3c3...`, 2026-12-08): el agente se autobloqueó en un sub-paso de "verificación" que no es parte de su contrato, usando `server-github` (que solo navega ramas por defecto en varias operaciones, p. ej. búsqueda de código) en vez de confiar en el preflight de Mother. No cambia ningún límite de gobernanza ni `human_review_points`. |
 | 1.8.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Distingue explícitamente el proceso interno «Razonar → Plan → Aceptación → Ejecutar» del Estándar de Prompting (razonamiento propio del agente) del entregable `test-plan.md` y su aprobación (`ApprovalKind.Artifact` en Mother, que se crea automáticamente tras entregar el artefacto, nunca algo que el agente deba consultar o esperar). Causa raíz real observada (ejecución `a4557da6...`, relanzamiento de `cf8cb3c3...`, 2026-12-08): el checklist de ejecución por lotes de la Fase 1 trataba "esperar la aprobación del plan" como su propio sub-paso `BLOCKED:` (convención reservada a preguntas abiertas del usuario) **antes** de generar `test-plan.md`, dejando el step sin ningún entregable real y un bloqueo sin sentido (la aprobación nunca pudo pedirse porque el artefacto que la dispara nunca existió). Exige generar siempre los seis entregables base, incluido `test-plan.md`, con independencia del estado de cualquier aprobación. No cambia ningún límite de gobernanza ni `human_review_points`. |
 | 1.9.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Separa planificación de ejecución.** Retira `apb-qa-test-plan-v1.0`/`apb-qa-test-strategy-v1.0` de `skills` y los entregables `test-plan.md`/`test-strategy.md` de «Output Generado» — esa responsabilidad pasa íntegra al nuevo agente `apb-agent-qa-test-plan-v1.0`. Añade input obligatorio `test_plan_ref` (el plan ya aprobado, traspasado automáticamente dentro de `apb-wf-qa-evidence-v1.0` o aportado por el usuario/repo fuera de ese workflow) y una verificación pre-vuelo de su vigencia (mismo patrón que `apb-qa-exploratory-nav-v1.0` ya aplica sobre esta misma skill). Retira el antiguo `human_review_point` de aprobación del plan (ya no se genera aquí). Causa raíz de este rediseño: las suites podían llegar a ejecutarse antes de que existiera ninguna aprobación real (mismo step de orquestador batched para plan y ejecución) y el documento que se pedía aprobar no seguía el formato HTML corporativo que ya define `apb-qa-test-plan-v1.0` — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). |
+| 1.10.0 | 2026-12-09 | Claude (Anthropic), a petición de Débora | Añade frontmatter `inputs: { test_plan_ref: "test-plan.html" }` — la 1.9.0 ya prometía en prosa («Mother lo traspasa automáticamente») que `test_plan_ref` llegaría solo, pero ningún código leía esa promesa: Mother solo propagaba texto libre del paso anterior como contexto de conversación, nunca un input con nombre. El agente bloqueaba siempre pidiendo `test_plan_ref`, incluso con `apb-agent-qa-test-plan-v1.0` ya aprobado en el mismo workflow — confirmado en real en la ejecución `4c0dc225504c4a1b95ddf10599d07dee`. Este campo lo lee `AgentDefinition.InputArtifactBindings` en Mother (`MarkdownAgentParser`/`WorkflowOrchestrator.PrepareStepAsync`, Mother-Portal-IA-SDLC-APB PR #90): si un paso anterior de la misma ejecución ya produjo un artefacto llamado `test-plan.html`, su contenido se inyecta solo bajo esta clave. No cambia ningún límite de gobernanza ni `human_review_points`. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
