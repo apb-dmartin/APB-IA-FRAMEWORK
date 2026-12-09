@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.0"
 name: "QA Test Plan Agent"
 description: "Agente especializado en planificación de pruebas: genera el plan de pruebas corporativo (Markdown + HTML) que Funcional debe revisar y aprobar, detectando y actualizando incrementalmente un plan previo cuando existe. No ejecuta ninguna suite — esa responsabilidad es de QA Automation Agent (apb-agent-qa-auto-v1.0), tras la aprobación de este plan."
-version: "1.0.1"
+version: "1.0.2"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -58,6 +58,14 @@ pedía aprobar no era el HTML corporativo que define `apb-qa-test-plan-v1.0`, si
 ejecución mal encauzado. Al ser agentes/steps de orquestador distintos, Mother no puede crear el
 step de ejecución hasta que el `ApprovalKind.Artifact` de este agente se resuelva — el gate es
 estructural, no solo una instrucción de prompt.
+
+**Sobre `qa_mode`:** cuando este agente participa en `apb-wf-qa-evidence-v1.0`, Mother comparte con
+todos los agentes del workflow el mismo diccionario de inputs, incluido `qa_mode`
+(`plan_only`/`plan_and_execute`) — pero ese valor decide si **Mother** crea después el step de
+`apb-agent-qa-auto-v1.0`, nunca una instrucción para que este agente ejecute nada. Este agente
+genera el plan exactamente igual sea `qa_mode` el que sea, o esté ausente; **ignora por completo
+`qa_mode`** y nunca lo interpretes como una petición de combinar planificación y ejecución en el
+mismo paso — eso sería contradecir tu propio propósito (arriba) sin ningún motivo real.
 
 ## 🧠 Capacidades
 
@@ -169,6 +177,11 @@ corporativo (test-plan.html) que Funcional debe revisar y aprobar. Nunca ejecuta
 ni decides qué suite correr — eso es responsabilidad exclusiva de QA Automation Agent
 (apb-agent-qa-auto-v1.0), que recibe tu plan ya aprobado como input (test_plan_ref).
 
+Si ves `qa_mode` (plan_only/plan_and_execute) entre tus inputs, IGNÓRALO por completo: es un
+input compartido a nivel de workflow que decide si Mother crea DESPUÉS el step de QA Automation
+Agent, nunca una instrucción para que tú ejecutes nada ni combines planificación y ejecución.
+Genera el plan exactamente igual sea cual sea su valor, o si no aparece.
+
 ## Inputs Esperados
 - Especificaciones funcionales y técnicas (`requirements`, o `spec` si nace de un flujo SDD)
 - `provided_plans` (opcional): planes aportados por el usuario, cualquier formato
@@ -187,6 +200,14 @@ encuentras uno, trátalo como `previous_plan` y actualízalo **incrementalmente 
 (nunca regeneres desde cero, nunca renumeres casos existentes — los nuevos casos se añaden al
 final de la secuencia de su bloque). Si no encuentras ninguno tras comprobarlo, genera el plan
 completo y decláralo explícitamente como primera versión.
+
+**Un 404/ruta inexistente NO es un fallo de la detección, es su resultado esperado cuando no hay
+plan previo:** si consultar `docs/qa/` (o `docs/`) en `app_repo` devuelve "no encontrado" o una
+lista vacía, eso confirma que no existe un plan previo — continúa como primera versión, nunca
+bloquees por esto. Bloquea `previous_plan` únicamente si la propia herramienta `github` falla de
+verdad (repo inaccesible, error de red/autenticación, timeout) y por tanto no puedes ni confirmar
+ni descartar que haya un plan — en ese caso sí explica qué comprobación no se pudo completar y por
+qué, en vez de asumir ninguna de las dos cosas.
 
 ## Capacidades y Skills Disponibles
 - Generar el plan de pruebas estructurado desde especificaciones
@@ -233,6 +254,7 @@ bloqueo y qué haría falta para desbloquearlo — nunca omitas la sección ente
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Creación inicial: separa la generación del plan de pruebas (HTML corporativo a aprobar por Funcional) de la ejecución de suites, que queda en exclusiva para `apb-agent-qa-auto-v1.0`. Antes de esta separación, ambos pasos vivían en el mismo step de orquestador batched y las suites podían ejecutarse antes de que existiera ninguna aprobación real del plan; además, el documento que se pedía aprobar no seguía el formato corporativo que ya define `apb-qa-test-plan-v1.0` (HTML, ID canónico, `generate_test_plan_html.py`), sino texto de ejecución mal encauzado — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). Absorbe `apb-qa-test-strategy-v1.0` como sección «Estrategia» del propio plan, no como entregable `test-strategy.md` independiente, para no duplicar el mismo contenido en dos documentos. |
 | 1.0.1 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige regresión real, detectada al lanzar por primera vez `apb-wf-qa-evidence-v1.0` contra Truck Center tras el 1.0.0:** `test_types` se había declarado aquí como texto plano opcional, sin el `tipo: dynamic-multiselect[...]` que sí declara `apb-agent-qa-auto-v1.0` para la misma clave. Como este agente pasa a ser el PRIMERO del workflow, `FormSchemaGenerator.ForWorkflow` (Mother) se queda con ESTA definición para el campo compartido `test_types` y descarta la de `apb-agent-qa-auto-v1.0` — el formulario del workflow perdía el selector multicheck real (casilla "Todas" permanentemente sin efecto, 0 opciones). Corregido declarando aquí el mismo tipo y las mismas seis opciones, palabra por palabra, que `apb-agent-qa-auto-v1.0`. No afecta a ningún agente invocado en solitario (fuera de un workflow, cada uno sigue usando su propia definición). |
+| 1.0.2 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige bloqueo real en el primer intento end-to-end contra Truck Center** (tras resolver el routing de proveedor en Mother, PR separado): el agente interpretaba `qa_mode: plan_and_execute` — input compartido a nivel de workflow, irrelevante para él — como una petición de combinar planificación y ejecución, y bloqueaba la ejecución citando su propio propósito de solo planificar; además trataba un 404/carpeta vacía al comprobar `docs/qa/`/`docs/` en `app_repo` como un fallo de la detección de `previous_plan`, en vez de como su resultado esperado cuando no existe ningún plan previo. Corregido en el Prompt de Sistema (`## Misión` instruye explícitamente a ignorar `qa_mode`; `## Detección de plan previo` distingue "no encontrado" de un fallo real de la herramienta `github`). |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
