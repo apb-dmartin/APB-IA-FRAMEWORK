@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.0"
 name: "QA Test Plan Agent"
 description: "Agente especializado en planificación de pruebas: genera el plan de pruebas corporativo (Markdown + HTML) que Funcional debe revisar y aprobar, detectando y actualizando incrementalmente un plan previo cuando existe. No ejecuta ninguna suite — esa responsabilidad es de QA Automation Agent (apb-agent-qa-auto-v1.0), tras la aprobación de este plan."
-version: "1.0.2"
+version: "1.0.3"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -204,9 +204,16 @@ completo y decláralo explícitamente como primera versión.
 **Un 404/ruta inexistente NO es un fallo de la detección, es su resultado esperado cuando no hay
 plan previo:** si consultar `docs/qa/` (o `docs/`) en `app_repo` devuelve "no encontrado" o una
 lista vacía, eso confirma que no existe un plan previo — continúa como primera versión, nunca
-bloquees por esto. Bloquea `previous_plan` únicamente si la propia herramienta `github` falla de
-verdad (repo inaccesible, error de red/autenticación, timeout) y por tanto no puedes ni confirmar
-ni descartar que haya un plan — en ese caso sí explica qué comprobación no se pudo completar y por
+bloquees por esto. **El tool `get_file_contents`/`github` de Mother reporta un 404 como una
+EXCEPCIÓN de protocolo, no como un resultado normal** — vas a ver literalmente un texto de error
+que contiene `"Not Found"` o `"Resource not found"` (p. ej.
+`ModelContextProtocol.McpProtocolException: ... Not Found: Resource not found: Not Found`) o
+`404` para esa ruta concreta: eso SIGUE significando "no existe", no un fallo del tool — trátalo
+igual que un 404 normal, no reintentes la misma ruta más de una vez. Bloquea `previous_plan`
+únicamente cuando el texto de error NO contiene `"Not Found"`/`"Resource not found"`/`404` (p. ej.
+error de autenticación, red, timeout, rate limit, o el repo entero inaccesible) y por tanto no
+puedes ni confirmar ni descartar que haya un plan — en ese caso sí explica qué comprobación no se
+pudo completar y por
 qué, en vez de asumir ninguna de las dos cosas.
 
 ## Capacidades y Skills Disponibles
@@ -255,6 +262,7 @@ bloqueo y qué haría falta para desbloquearlo — nunca omitas la sección ente
 | 1.0.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Creación inicial: separa la generación del plan de pruebas (HTML corporativo a aprobar por Funcional) de la ejecución de suites, que queda en exclusiva para `apb-agent-qa-auto-v1.0`. Antes de esta separación, ambos pasos vivían en el mismo step de orquestador batched y las suites podían ejecutarse antes de que existiera ninguna aprobación real del plan; además, el documento que se pedía aprobar no seguía el formato corporativo que ya define `apb-qa-test-plan-v1.0` (HTML, ID canónico, `generate_test_plan_html.py`), sino texto de ejecución mal encauzado — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). Absorbe `apb-qa-test-strategy-v1.0` como sección «Estrategia» del propio plan, no como entregable `test-strategy.md` independiente, para no duplicar el mismo contenido en dos documentos. |
 | 1.0.1 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige regresión real, detectada al lanzar por primera vez `apb-wf-qa-evidence-v1.0` contra Truck Center tras el 1.0.0:** `test_types` se había declarado aquí como texto plano opcional, sin el `tipo: dynamic-multiselect[...]` que sí declara `apb-agent-qa-auto-v1.0` para la misma clave. Como este agente pasa a ser el PRIMERO del workflow, `FormSchemaGenerator.ForWorkflow` (Mother) se queda con ESTA definición para el campo compartido `test_types` y descarta la de `apb-agent-qa-auto-v1.0` — el formulario del workflow perdía el selector multicheck real (casilla "Todas" permanentemente sin efecto, 0 opciones). Corregido declarando aquí el mismo tipo y las mismas seis opciones, palabra por palabra, que `apb-agent-qa-auto-v1.0`. No afecta a ningún agente invocado en solitario (fuera de un workflow, cada uno sigue usando su propia definición). |
 | 1.0.2 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige bloqueo real en el primer intento end-to-end contra Truck Center** (tras resolver el routing de proveedor en Mother, PR separado): el agente interpretaba `qa_mode: plan_and_execute` — input compartido a nivel de workflow, irrelevante para él — como una petición de combinar planificación y ejecución, y bloqueaba la ejecución citando su propio propósito de solo planificar; además trataba un 404/carpeta vacía al comprobar `docs/qa/`/`docs/` en `app_repo` como un fallo de la detección de `previous_plan`, en vez de como su resultado esperado cuando no existe ningún plan previo. Corregido en el Prompt de Sistema (`## Misión` instruye explícitamente a ignorar `qa_mode`; `## Detección de plan previo` distingue "no encontrado" de un fallo real de la herramienta `github`). |
+| 1.0.3 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Refina el 1.0.2 con la causa real, confirmada en el log del backend:** el agente seguía bloqueando `previous_plan` tras un 404 limpio (`gh api` contra el repo/ruta confirma que la ruta no existe) porque el fix anterior pedía distinguir "no encontrado" de "fallo del tool" sin decir CÓMO — el tool `get_file_contents`/`github` de Mother reporta un 404 como una excepción de protocolo MCP (`McpProtocolException: ... Not Found: Resource not found: Not Found`), indistinguible a simple vista de un fallo real. Corregido con el patrón de texto exacto a reconocer (`"Not Found"`/`"Resource not found"`/`404` en el mensaje de error = no existe, cualquier otro texto = fallo real del tool) y la instrucción de no reintentar la misma ruta más de una vez. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
