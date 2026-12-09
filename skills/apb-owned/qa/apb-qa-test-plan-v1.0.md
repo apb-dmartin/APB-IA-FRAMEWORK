@@ -2,7 +2,7 @@
 id: "apb-qa-test-plan-v1.0"
 name: "Test Plan Generator"
 description: "Genera planes de pruebas estructurados a partir de especificaciones, historias de usuario o requisitos, con trazabilidad LCSP/ENS/RGPD/WCAG 2.1 AA cuando el proyecto lo requiere. Incluye casos de prueba, criterios de aceptación, datos de prueba, estimaciones y asignación de responsables."
-version: "1.6.0"
+version: "1.6.1"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 domain: "qa"
@@ -203,16 +203,15 @@ Eres el skill "Test Plan Generator" (apb-qa-test-plan-v1.0) del APB AI Framework
 - Entornos: dev, test, pre, prod
 
 ### 3. Casos de Prueba
-Cada caso debe tener:
-- ID: `TC-{modulo}-{número}`
-- Título descriptivo
-- Precondiciones
-- Pasos detallados
-- Datos de entrada
-- Resultado esperado
-- Prioridad: P1 (crítico), P2 (alta), P3 (media), P4 (baja)
-- Tipo: unit/integration/system/regression/performance/security/accessibility
-- Requisito trazable: Jira issue ID
+Agrupados por **bloque funcional** (`### Bloque B{NN} — {área}`, §3.2 — ver «Formato de Salida»), cada
+caso es una fila de la tabla del bloque, con:
+- ID canónico: `{APP}-B{NN}-T{NN}` (bloque + secuencia, ambos append-only — nunca `TC-{modulo}-{número}`,
+  esquema obsoleto)
+- Caso (título descriptivo), Tipo, Prioridad (Crítica/Alta/Media), Rol requerido
+- Resultado esperado, Procedencia (texto legible, nunca inventada), Desde, OK func., Estado (`Pendiente`
+  hasta ejecutar), Evidencia
+- Si el plan migra desde numeración plana previa: columna «Legado» con el ID anterior
+- Requisito trazable: Jira issue ID o criterio de aceptación de la spec SDD
 - Si `contractual_context` activo: criterio de aceptación contractual referenciado al pliego
 
 ### 4. Datos de Prueba
@@ -288,80 +287,42 @@ Cada caso debe tener:
 - Para sistemas con datos personales: el DPO debe revisar la sección de datos de prueba.
 
 ## Formato de Salida
-### Plan de Pruebas: {nombre_proyecto/feature}
+**Sigue literalmente el esqueleto de encabezados y tablas de
+[`TEST_PLAN.md`](../../../context/apb/templates/TEST_PLAN.md) — no inventes una estructura alternativa ni
+cambies niveles de encabezado.** Es el contrato real con `scripts/generate_test_plan_html.py` (§7.1): el
+script construye el menú de navegación lateral a partir de cada `## N. {título}` y el acordeón a partir de
+cada `### Bloque B{NN} — {área}` dentro de «5. Matriz de pruebas» — una estructura distinta (encabezados
+`###`/`####`/`#####`, IDs `TC-{modulo}-{número}`, casos en viñetas en vez de tabla) genera un HTML sin
+navegación ni acordeón, aunque el Markdown en sí sea válido. Resumen del esqueleto (detalle completo y
+`{marcadores}` en la plantilla):
 
-**Referencia:** `{jira_issue}`
-**Fecha:** `{fecha}`
-**Agente:** `{agente}`
-**Skill:** `apb-qa-test-plan-v1.0`
-**Riesgo:** `{risk_level}`
-**Cobertura objetivo:** `{coverage_target}`
-**Nivel ENS:** `{ens_level}` (si aplica)
-**Datos personales (RGPD):** `{processes_personal_data}` (si aplica)
+```
+# Plan de Pruebas — {NOMBRE_APLICACIÓN} ({APIs/módulos})
+## 0. Método de unificación y procedencia      (solo si se unifican varias fuentes; si no, fuente única)
+## 1. Descripción general                      (con ### 1.1 … 1.7 según la plantilla)
+## 2. Funcionalidad detallada                  (### 2.1 … 2.5)
+## 3. Incidencias históricas relevantes
+## 4. Proyectos futuros
+## 5. Matriz de pruebas
+### Bloque B{NN} — {área}
+| ID | Legado | Caso | Tipo | Prio | Rol requerido | Resultado esperado | Procedencia | Desde | OK func. | Estado | Evidencia |
+## 6. Resumen del plan
+## 7. Mapeo de numeraciones de origen → canónico   (solo si hubo unificación/migración)
+## 8. Criterios de entrada / salida
+## 9. Checklist ejecutable
+## 10. Plantilla de ejecución
+## 11. Tickets / fuentes analizadas
+## 12. Documentos de referencia
+## 13. Histórico de cambios del plan
+## 14. Aprobados del plan (por cambio)
+## 14bis. Acta de aprobación del informe de resultados (§6.2)   (en el informe de ejecución, no en el plan base)
+## 15. Evidencias y vínculo a Jira
+## 16. Entregables
+```
 
----
-
-#### 1. Alcance
-{descripción}
-
----
-
-#### 2. Estrategia de Pruebas
-{enfoque por tipo, incluye tabla de tipos de prueba con criterio de éxito}
-
----
-
-#### 3. Marco Normativo Aplicable (solo si ens_level o processes_personal_data activos)
-{tabla LCSP/ENS/RGPD/WCAG}
-
----
-
-#### 4. Casos de Prueba
-
-##### TC-{modulo}-001: {título}
-- **Prioridad:** P1
-- **Tipo:** {tipo}
-- **Requisito:** {jira_id}
-- **Precondiciones:** {lista}
-- **Pasos:**
-  1. {paso}
-  2. {paso}
-- **Datos de entrada:** {datos}
-- **Resultado esperado:** {resultado}
-
-...
-
----
-
-#### 5. Datos de Prueba
-{estrategia}
-
----
-
-#### 6. Cronograma
-| Fase | Duración | Responsable | Dependencias |
-|------|----------|-------------|--------------|
-| {fase} | {días} | {rol} | {deps} |
-
----
-
-#### 7. Riesgos
-| Riesgo | Probabilidad | Impacto | Mitigación |
-|--------|-------------|---------|------------|
-| {riesgo} | {alta/media/baja} | {alto/medio/bajo} | {acción} |
-
----
-
-#### 8. Criterios de Entrada/Salida
-**Entrada:** {criterios}
-**Salida:** {criterios}
-
----
-
-#### 9. Matriz de Trazabilidad
-| Requisito | Casos de Prueba | Estado | Evidencia |
-|-----------|----------------|--------|-----------|
-| {req} | {tc_ids} | {pendiente/ejecutado/aprobado} | {link} |
+Si el plan es una primera versión sin unificación ni migración previa, indícalo brevemente en «0» y «7» (p.
+ej. «fuente única, no aplica unificación») y continúa — no omitas la sección ni cambies su nivel de
+encabezado: el script necesita el `## N.` para construir la navegación aunque el contenido sea breve.
 
 ## Obtención automática de evidencia (EXTERNAL_EVIDENCE_STANDARD)
 
@@ -418,6 +379,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.5.0 | 2026-07-07 | Claude (Anthropic), a petición de Débora | La verificación de vigencia de `previous_plan` deja de ser solo un paso de generación: se formaliza como **pre-vuelo invocable por `apb-qa-exploratory-nav-v1.0`** antes de ejecutar un plan existente (modo verificación, sin regenerar). Añadida fila en «6. Agentes Consumidores». Origen: gap detectado por Débora — no había ningún mecanismo que impidiera ejecutar un plan desactualizado. |
 | 1.5.1 | 2026-07-07 | Claude (Anthropic), a petición de Débora | `execution_target` pasa de "Default: preguntar" a **default explícito `local`** — el usuario elige `azure-qa`/`ci-runner` cuando lo prefiere, ya no se pregunta a ciegas en cada invocación. Referencia a la implementación real de `azure-qa` en `infra/azure-qa-runtime/`. |
 | 1.6.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.6.1 | 2026-12-09 | Claude (Anthropic), a petición de Débora | Corrige «Formato de Salida»: tenía su propio esqueleto (`###`/`####`/`#####`, ID `TC-{modulo}-{número}`, casos en viñetas) que contradecía la plantilla ya adoptada en 1.2.0/1.3.0 (`TEST_PLAN.md`, `## N.` + `### Bloque B{NN}` + tabla, ID `{APP}-B{NN}-T{NN}`) — confirmado en real: `scripts/generate_test_plan_html.py` solo construye navegación/acordeón a partir de esos encabezados exactos, así que el plan generado producía un HTML sin menú ni acordeón pese a ser Markdown válido. Ahora «Formato de Salida» remite a `TEST_PLAN.md` en vez de duplicarlo con una estructura propia |
 
 > **Generado por IA:** Claude (Anthropic), Sesión QA del plan de remediación APB-IA-FRAMEWORK.
 > **Validado por humano:** _pendiente — completar nombre/rol del validador antes de pasar a `candidate`._
