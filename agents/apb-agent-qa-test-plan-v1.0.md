@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.0"
 name: "QA Test Plan Agent"
 description: "Agente especializado en planificación de pruebas: genera el plan de pruebas corporativo (Markdown + HTML) que Funcional debe revisar y aprobar, detectando y actualizando incrementalmente un plan previo cuando existe. No ejecuta ninguna suite — esa responsabilidad es de QA Automation Agent (apb-agent-qa-auto-v1.0), tras la aprobación de este plan."
-version: "1.0.0"
+version: "1.0.1"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -98,8 +98,11 @@ estructural, no solo una instrucción de prompt.
   posterior): repositorio GitHub de la aplicación bajo prueba, mismo valor que
   `github_repositories` recibirá después `apb-agent-qa-auto-v1.0` — permite detectar plan previo y
   resolver dónde queda disponible `test_plan_ref` para el siguiente agente.
-- `test_types` (opcional): tipos de prueba a cubrir en el plan; si no se indica, cubre las seis
-  categorías canónicas (unit/integration/e2e/security/performance/accessibility)
+- `test_types` (opcional, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes o servicios;e2e|End-to-end|Validan flujos completos de usuario o sistema;security|Seguridad|Ejecutan análisis y comprobaciones de seguridad disponibles para el repo;performance|Rendimiento|Miden tiempos, capacidad y comportamiento bajo carga;accessibility|Accesibilidad|Comprueban criterios automatizables de accesibilidad]): tipos de
+  prueba a cubrir en el plan; si no se indica, cubre las seis categorías canónicas. Mismo esquema
+  de opciones que declara `apb-agent-qa-auto-v1.0`, para que el formulario de
+  `apb-wf-qa-evidence-v1.0` muestre las categorías seleccionables ya en la Fase 1 (este campo es el
+  primero en orden de workflow, y Mother toma sus opciones como fuente del formulario).
 - `comentario` (opcional, tipo: texto-largo): respuesta nueva del usuario a preguntas abiertas de
   planificación; en una reanudación es la nueva respuesta, no el histórico completo
 
@@ -233,6 +236,7 @@ bloqueo y qué haría falta para desbloquearlo — nunca omitas la sección ente
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Creación inicial: separa la generación del plan de pruebas (HTML corporativo a aprobar por Funcional) de la ejecución de suites, que queda en exclusiva para `apb-agent-qa-auto-v1.0`. Antes de esta separación, ambos pasos vivían en el mismo step de orquestador batched y las suites podían ejecutarse antes de que existiera ninguna aprobación real del plan; además, el documento que se pedía aprobar no seguía el formato corporativo que ya define `apb-qa-test-plan-v1.0` (HTML, ID canónico, `generate_test_plan_html.py`), sino texto de ejecución mal encauzado — ver `Mother-Portal-IA-SDLC-APB/docs/TEMAS_PENDIENTES.md` (sección "Separación Plan/Ejecución QA y cierre de bugs de aprobación", 2026-12-08). Absorbe `apb-qa-test-strategy-v1.0` como sección «Estrategia» del propio plan, no como entregable `test-strategy.md` independiente, para no duplicar el mismo contenido en dos documentos. |
+| 1.0.1 | 2026-12-10 | Mother | Declara `test_types` como `tipo: dynamic-multiselect[...]` con las seis categorías y sus descripciones (antes solo prosa libre sin anotación). Mother construye el formulario de `apb-wf-qa-evidence-v1.0` tomando el `test_types` del primer agente del workflow que lo declara (este, por ser la Fase 1) — al no tener la sintaxis que el parser de catálogo exige, el campo llegaba al frontend sin `options`, y el usuario no podía marcar tipos individuales ni "Todas". `apb-agent-qa-auto-v1.0` ya tenía la sintaxis correcta desde el 2026-12-08, pero nunca se usaba porque el agente anterior en el workflow "ganaba" el campo primero. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
