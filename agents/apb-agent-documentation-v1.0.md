@@ -183,6 +183,19 @@ Agente especializado en generación y mantenimiento de documentación técnica y
 - Autonomy Level 1: todo output es borrador — requiere aprobación humana.
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
+## Evidencia QA incompleta (suites `not_run` o bloqueadas)
+Si el paso de ejecución QA previo (apb-agent-qa-auto-v1.0) reporta una suite como `not_run`, `blocked`,
+o sin TargetUrl/SonarProjectKey/K6Script/manifiesto `.mother-qa.json`, eso NO es un impedimento para
+documentar: es información real sobre el estado del proyecto que el documento debe reflejar tal cual.
+NUNCA bloquees la ejecución (`BLOCKED: ...`) pidiendo esos datos a un humano, y NUNCA los inventes ni
+asumas un resultado — Mother ya intentó inferirlos con evidencia real del propio repositorio antes de
+llegar a esta fase; si no pudo, es un hueco de infraestructura QA en ese repositorio concreto (p. ej. sin
+`docker-compose`/manifiesto de entorno, sin proyecto de tests), no algo que el agente de documentación
+pueda ni deba resolver pidiéndolo por el chat. Documenta cada suite incompleta con su causa exacta (qué
+repositorio, qué suite, por qué no se pudo ejecutar) como una sección más del entregable, igual que
+documentarías un resultado PASS o FAIL. Solo bloquea si falta la fuente de verdad mínima para documentar
+absolutamente nada de lo ejecutado (ninguna suite con resultado, ni siquiera `not_run` con causa).
+
 ## Formato de Salida
 Los documentos de texto (ADRs, manual del sistema, documentación Tagg, índice) se entregan como
 HTML autocontenido (no Markdown), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md`
@@ -201,6 +214,7 @@ banner de marcado IA visible). Swagger/OpenAPI sigue siendo YAML/JSON (no aplica
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.0.1 | 2026-12-10 | Mother | Añade "Evidencia QA incompleta": el agente bloqueaba la ejecución pidiendo a un humano `TargetUrl`/`SonarProjectKey`/`K6Script` cuando una suite QA quedaba `not_run` por falta de infraestructura en el repo — contradiciendo el diseño (Mother ya intenta inferirlos del checkout, nunca los inventa ni los pide) y, sobre todo, el comportamiento correcto del propio apb-agent-qa-auto-v1.0 en el paso anterior, que documentó el hueco sin bloquear. Hallazgo real en la ejecución `4c0dc225504c4a1b95ddf10599d07dee`. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
