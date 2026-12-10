@@ -5,7 +5,7 @@
 > Para añadir o modificar un componente, edite su archivo y vuelva a ejecutar el script.
 
 ## Overview
-- **Total Components**: 377
+- **Total Components**: 379
 
 ## Component Breakdown
 
@@ -261,7 +261,7 @@
 | `third-superclaude-framework-v1.0` | https://github.com/SuperClaude-Org/SuperClaude_Framework | MIT | approved | `skills/third_party/superclaude/third-superclaude-framework-v1.0.md` |
 | `third-trailofbits-risk-analysis-v1.0` | https://github.com/trailofbits/skills | MIT | approved | `skills/third_party/trailofbits/third-trailofbits-risk-analysis-v1.0.md` |
 
-### Agentes (43 total)
+### Agentes (44 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -295,6 +295,7 @@
 | `apb-agent-pm-v1.0` | Project Management Agent | draft | `agents/apb-agent-pm-v1.0.md` |
 | `apb-agent-problem-manager-v1.0` | Problem Manager | draft | `agents/apb-agent-problem-manager-v1.0.md` |
 | `apb-agent-qa-auto-v1.0` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.0.md` |
+| `apb-agent-qa-test-author-v1.0` | QA Test Author Agent | draft | `agents/apb-agent-qa-test-author-v1.0.md` |
 | `apb-agent-qa-test-plan-v1.0` | QA Test Plan Agent | draft | `agents/apb-agent-qa-test-plan-v1.0.md` |
 | `apb-agent-quality-compliance-v1.0` | Quality Compliance Agent | draft | `agents/apb-agent-quality-compliance-v1.0.md` |
 | `apb-agent-release-manager-v1.0` | Release Manager Agent | draft | `agents/apb-agent-release-manager-v1.0.md` |
@@ -372,7 +373,7 @@
 | `apb-wf-spec-from-legacy-v1.0` | Spec Generation from Legacy | draft | `workflows/apb-wf-spec-from-legacy-v1.0.md` |
 | `apb-wf-vendor-procurement-v1.0` | Vendor Procurement LCSP | draft | `workflows/apb-wf-vendor-procurement-v1.0.md` |
 
-### Providers (28 total)
+### Providers (29 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -400,6 +401,7 @@
 | `prov-otel-v1.0` | Provider: OpenTelemetry (instrumentación y telemetría) | draft | `providers/prov-otel-v1.0.md` |
 | `prov-playwright-v1.0` | Provider: Playwright MCP | draft | `providers/prov-playwright-v1.0.md` |
 | `prov-qa-sandbox-runner-v1.0` | Provider: QA Sandbox Runner (BuiltInTool de Mother) | draft | `providers/prov-qa-sandbox-runner-v1.0.md` |
+| `prov-qa-test-authoring-v1.0` | Provider: QA Test Authoring (BuiltInTool de Mother) | draft | `providers/prov-qa-test-authoring-v1.0.md` |
 | `prov-sentinel-v1.0` | Provider: Microsoft Sentinel | draft | `providers/prov-sentinel-v1.0.md` |
 | `prov-sonar-v1.0` | Provider: SonarQube (MCP oficial SonarSource) | candidate | `providers/prov-sonar-v1.0.md` |
 | `prov-sql-readonly-v1.0` | Provider: Consulta SQL de Solo Lectura (BuiltInTool de Mother) | draft | `providers/prov-sql-readonly-v1.0.md` |

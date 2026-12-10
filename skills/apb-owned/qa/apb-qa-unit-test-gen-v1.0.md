@@ -2,7 +2,7 @@
 id: "apb-qa-unit-test-gen-v1.0"
 name: "Generación de Pruebas Unitarias (mínimo 80%)"
 description: "Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScript/TypeScript (Vitest/Jest), alcanzando como mínimo el 80% de cobertura de código. Incluye casos de éxito, error, edge cases y eventos, con fixtures anonimizados RGPD."
-version: "1.4.0"
+version: "1.5.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -13,6 +13,7 @@ depends_on:
   - "prov-apb-knowledge-v1.0"  # Contexto corporativo APB
   - "prov-github-v1.0"  # GitHub (evidencia automática)
   - "prov-dotnet-test-runner-v1.0"  # Resultados reales de unitarias .NET en Mother
+  - "prov-qa-test-authoring-v1.0"  # list_untested_classes/stage_new_test_file/publish_staged_tests — generación real de tests NUEVOS, asignada ahora a apb-agent-qa-test-author-v1.0
 
 ---
 
@@ -22,6 +23,12 @@ depends_on:
 > de tests para arquitectura orientada a eventos, y la convención de nomenclatura de
 > archivos. Decisión de Debora: fusionar e incorporar a `APB-IA-FRAMEWORK`, sin mantener
 > duplicado en el repo de origen.
+
+> **Reasignación (2026-12-10):** esta skill pasa de `apb-agent-qa-auto-v1.0` a
+> `apb-agent-qa-test-author-v1.0` — nuevo agente de primer nivel responsable en exclusiva de generar
+> tests **nuevos** (código sin cobertura). `apb-agent-qa-auto-v1.0` sigue ejecutando lo que ya exista
+> en el repo real, sin cambios funcionales. Ver `prov-qa-test-authoring-v1.0` para la herramienta
+> real que por fin respalda el proceso descrito abajo.
 
 # Generación de Pruebas Unitarias (mínimo 80%)
 
@@ -89,6 +96,23 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 10. **Iteración**: Si cobertura < 80%, identificar ramas no cubiertas y generar tests adicionales.
 
 Aplica el `qa_mode` y el alcance heredados del QA Automation Agent. En `plan_only`, genera propuestas pero no ejecutes: los casos son `not_run (modo plan_only)`. En `plan_and_execute`, Mother hace el preflight del repo/ref y orquesta las suites .NET seleccionadas tras la aprobación humana del plan. Esta skill no solicita rutas locales ni invoca directamente `dotnet_test_runner`; basa cualquier informe de pass/fail/cobertura exclusivamente en resultados estructurados adjuntados por Mother. Si falta runner o resultado, decláralo `blocked/not_run` o `failed`; nunca simules ejecución.
+
+### Generación real de tests NUEVOS (apb-agent-qa-test-author-v1.0)
+
+Cuando esta skill se invoca desde `apb-agent-qa-test-author-v1.0` (generación de tests para código
+sin cobertura, nunca para modificar tests existentes), los pasos 1-8 de arriba se ejecutan igual,
+pero el resultado real se produce así, con `prov-qa-test-authoring-v1.0`:
+
+1. Llama a `list_untested_classes` para obtener las clases candidatas sin test correspondiente
+   (heurística por nombre de fichero — repásala con criterio antes de generar nada).
+2. Para cada clase que decidas cubrir, registra el fichero completo con `stage_new_test_file`
+   (ruta relativa dentro de un proyecto de test ya descubierto, contenido, motivo).
+3. Al terminar, llama una sola vez a `publish_staged_tests`, documentando en
+   `pendingImprovementsSummary` cualquier mejora pendiente detectada en tests ya existentes (sin
+   tocarlos — esa acción queda fuera de alcance de esta versión).
+
+Ninguna de estas tres acciones escribe en el repositorio real ni abre PR — Mother solo deja el
+contenido listo como artefacto descargable.
 
 ## Ejecución y evidencia
 
@@ -319,6 +343,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.3.0 | 2026-12-05 | APB AI Framework | Hereda `qa_mode`, requiere `dotnet_test_runner` para afirmar ejecución/cobertura y alinea autonomía al nivel 1. |
 | 1.4.0 | 2026-12-06 | APB AI Framework | Hereda repo/ref y alcance; asigna preflight y ejecución del runner a Mother. |
+| 1.5.0 | 2026-12-10 | Claude (Anthropic), a petición de Débora | Reasigna la skill de `apb-agent-qa-auto-v1.0` al nuevo `apb-agent-qa-test-author-v1.0`; añade `prov-qa-test-authoring-v1.0` a `depends_on` y la sección «Generación real de tests NUEVOS» con la invocación explícita de `list_untested_classes`/`stage_new_test_file`/`publish_staged_tests` — antes la skill describía el proceso sin que existiera ninguna herramienta real que lo respaldara. |
 
 ---
 
