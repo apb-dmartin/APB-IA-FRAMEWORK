@@ -2,7 +2,7 @@
 id: "apb-sub-qa-unit-v1.0"
 name: "Unit Testing Subagent"
 description: "Subagent especializado en generación y ejecución de tests unitarios. Responsable de crear tests con xUnit/NUnit, aplicar mocking con Moq, y asegurar cobertura mínima del 80% en código .NET."
-version: "1.3.0"
+version: "1.4.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -143,6 +143,7 @@ inputs:
 | 1.1.0 | 2026-12-05 | APB AI Framework | Hereda `qa_mode`, exige evidencia real del runner y alinea autonomía al nivel 1. |
 | 1.2.0 | 2026-12-06 | APB AI Framework | Traslada a Mother el preflight/orquestación y elimina la entrada local `source_code_path`. |
 | 1.3.0 | 2026-12-08 | Claude (Anthropic), a petición de Débora | Añade `prov-qa-sandbox-runner-v1.0`: la suite unit/integration con manifiesto e imagen Docker disponibles se ejecuta aislada vía `qa_sandbox_runner`; `dotnet_test_runner` queda como alternativa legada en el host. |
+| 1.4.0 | 2026-12-10 | Claude (Anthropic), a petición de Débora | **Superseded en la práctica** (sin cambiar `status` a `deprecated`: ese valor exige `parent_agent` por el esquema de tipo `subagent` y a la vez dispara el check #25 de `validate_repo.py` si el agente padre sigue cableándolo en `subagents:` — conflicto estructural del validador para este caso concreto, no una omisión). El rol de generación real de tests que este documento describía se promueve a agente de primer nivel, `apb-agent-qa-test-author-v1.0`, con su propio paso de orquestador en `apb-wf-qa-evidence-v1.0` — mismo razonamiento que ya motivó separar planificación de ejecución QA (ver changelog 1.5.0/1.9.0 de `apb-agent-qa-auto-v1.0.md`). Como "subagente", este rol nunca tuvo un step propio en el orquestador de Mother ni ninguna herramienta real detrás; se conserva este documento como historial, no se borra, y `apb-agent-qa-auto-v1.0` sigue listándolo en `subagents:` por consistencia de wiring bidireccional. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
