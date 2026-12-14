@@ -11,7 +11,7 @@
 | ID | Nombre | Skills | Color |
 |----|--------|--------|-------|
 | `dev` | Development | 28 | 🔵 |
-| `qa` | Quality Assurance | 20 | 🟢 |
+| `qa` | Quality Assurance | 21 | 🟢 |
 | `arch` | Architecture | 16 | 🟣 |
 | `disc` | Discovery | 16 | 🟡 |
 | `plat` | Platform | 21 | 🟠 |

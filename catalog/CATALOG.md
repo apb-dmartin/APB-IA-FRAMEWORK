@@ -5,11 +5,11 @@
 > Para añadir o modificar un componente, edite su archivo y vuelva a ejecutar el script.
 
 ## Overview
-- **Total Components**: 379
+- **Total Components**: 385
 
 ## Component Breakdown
 
-### Skills APB-Owned (185 total)
+### Skills APB-Owned (186 total)
 
 | ID | Dominio | Estado | Archivo |
 |---|---|---|---|
@@ -172,6 +172,7 @@
 | `apb-qa-e2e-patterns-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-e2e-patterns-v1.0.md` |
 | `apb-qa-exploratory-nav-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-exploratory-nav-v1.0.md` |
 | `apb-qa-framework-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-framework-v1.0.md` |
+| `apb-qa-functional-e2e-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-functional-e2e-v1.0.md` |
 | `apb-qa-markdown-validate-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-markdown-validate-v1.0.md` |
 | `apb-qa-performance-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-performance-v1.0.md` |
 | `apb-qa-pipeline-v1.0` | qa | draft | `skills/apb-owned/qa/apb-qa-pipeline-v1.0.md` |
@@ -261,7 +262,7 @@
 | `third-superclaude-framework-v1.0` | https://github.com/SuperClaude-Org/SuperClaude_Framework | MIT | approved | `skills/third_party/superclaude/third-superclaude-framework-v1.0.md` |
 | `third-trailofbits-risk-analysis-v1.0` | https://github.com/trailofbits/skills | MIT | approved | `skills/third_party/trailofbits/third-trailofbits-risk-analysis-v1.0.md` |
 
-### Agentes (44 total)
+### Agentes (48 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -295,9 +296,13 @@
 | `apb-agent-pm-v1.0` | Project Management Agent | draft | `agents/apb-agent-pm-v1.0.md` |
 | `apb-agent-problem-manager-v1.0` | Problem Manager | draft | `agents/apb-agent-problem-manager-v1.0.md` |
 | `apb-agent-qa-auto-v1.0` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.0.md` |
+| `apb-agent-qa-auto-v1.1` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.1.md` |
 | `apb-agent-qa-test-author-v1.0` | QA Test Author Agent | draft | `agents/apb-agent-qa-test-author-v1.0.md` |
+| `apb-agent-qa-test-author-v1.1` | QA Test Author Agent | draft | `agents/apb-agent-qa-test-author-v1.1.md` |
 | `apb-agent-qa-test-plan-v1.0` | QA Test Plan Agent | draft | `agents/apb-agent-qa-test-plan-v1.0.md` |
+| `apb-agent-qa-test-plan-v1.1` | QA Test Plan Agent | draft | `agents/apb-agent-qa-test-plan-v1.1.md` |
 | `apb-agent-quality-compliance-v1.0` | Quality Compliance Agent | draft | `agents/apb-agent-quality-compliance-v1.0.md` |
+| `apb-agent-quality-compliance-v1.1` | Quality Compliance Agent | draft | `agents/apb-agent-quality-compliance-v1.1.md` |
 | `apb-agent-release-manager-v1.0` | Release Manager Agent | draft | `agents/apb-agent-release-manager-v1.0.md` |
 | `apb-agent-risk-exception-v1.0` | Risk & Exception Agent | draft | `agents/apb-agent-risk-exception-v1.0.md` |
 | `apb-agent-security-architect-v1.0` | Security Architect Agent | draft | `agents/apb-agent-security-architect-v1.0.md` |
@@ -351,7 +356,7 @@
 | `apb-sub-sec-ens-v1.0` | ENS Compliance Subagent | draft | `subagents/apb-sub-sec-ens-v1.0.md` |
 | `apb-sub-sec-sast-v1.0` | SAST Security Subagent | draft | `subagents/apb-sub-sec-sast-v1.0.md` |
 
-### Workflows (17 total)
+### Workflows (18 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -367,6 +372,7 @@
 | `apb-wf-legacy-onboarding-v1.0` | Legacy Onboarding | draft | `workflows/apb-wf-legacy-onboarding-v1.0.md` |
 | `apb-wf-problem-management-v1.0` | Problem Management | draft | `workflows/apb-wf-problem-management-v1.0.md` |
 | `apb-wf-qa-evidence-v1.0` | QA & Evidence | draft | `workflows/apb-wf-qa-evidence-v1.0.md` |
+| `apb-wf-qa-evidence-v1.1` | QA & Evidence | draft | `workflows/apb-wf-qa-evidence-v1.1.md` |
 | `apb-wf-risk-exception-v1.0` | Risk & Exception | draft | `workflows/apb-wf-risk-exception-v1.0.md` |
 | `apb-wf-sdd-full-v1.0` | Spec Driven Development | draft | `workflows/apb-wf-sdd-full-v1.0.md` |
 | `apb-wf-security-patch-v1.0` | Security Patch Management | draft | `workflows/apb-wf-security-patch-v1.0.md` |
