@@ -2,7 +2,7 @@
 id: "apb-qa-test-auto-v1.0"
 name: "Automatización de Testing"
 description: "Diseñar, implementar y mantener suites de tests automatizados (unitarios, de integración, E2E, de contrato, de performance) que garanticen la calidad del software de forma repetible y escalable."
-version: "1.4.0"
+version: "1.6.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -84,12 +84,30 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 8. **Configuración CI**: Integrar ejecución en pipeline Azure DevOps/GitHub Actions.
 9. **Mantenimiento**: Refactorizar tests obsoletos, eliminar flaky tests, actualizar datos de prueba.
 
+### Contrato de ejecución en `apb-wf-qa-evidence-v1.0`
+
+En este workflow, Mother aplica primero el handoff tipado de QA Test Author al overlay aislado y
+ejecuta de forma determinista una vez cada combinación repo/suite seleccionada. QA Automation recibe
+la evidencia estructurada antes de sintetizar su informe. Por tanto, cuando esta skill se usa en ese
+contexto:
+
+- Limítate a analizar evidencia por suite y a documentar estados, causas y requisitos pendientes.
+- No invoques `dotnet-test-runner` ni `qa_sandbox_runner`, no repitas suites y no solicites a QA Test
+  Author que genere archivos después de la ejecución.
+- Para unit/integration, atribuye resultado solo cuando `ExecutedTestTypes` identifique la categoría.
+  Una ejecución completa sin `TestCategory` queda como resultado no clasificado.
+- Un bloqueo o timeout es local a su combinación repo/suite; continúa con las demás evidencias.
+- La ausencia de TRX/resultados ejecutados nunca se convierte en éxito ni cobertura inferida.
+
 ### Ejecución condicionada por `qa_mode`
 
 - `plan_only`: ejecutar los pasos de análisis/diseño/generación, pero no solicitar a Mother la ejecución de suites. Todo caso debe figurar `not_run (modo plan_only)` y no se informan pass/fail, duración ni cobertura medida.
-- `plan_and_execute`: Mother hace preflight determinista de todos los repos/ref, descubre suites y orquesta los runners seleccionados solo después de la aprobación humana del plan. El agente y las skills no reciben `source_code_path`, tokens ni invocan runners directamente. Usar solo resultados estructurados producidos por la herramienta.
+- `plan_and_execute`: en `apb-wf-qa-evidence-v1.0`, Mother hace preflight, aplica el handoff de QA Test Author y ejecuta la matriz seleccionada antes de llamar a QA Automation. El agente consume únicamente evidencia estructurada; no recibe `source_code_path` ni tokens.
+- Fuera de ese workflow, cualquier ejecución delegada debe usar el runner autorizado y exigir evidencia estructurada. No inferir pass/fail ni cobertura desde inspección o existencia de tests.
+- Configuraciones faltantes se resuelven por QA Test Author en el overlay antes del despacho de Mother; no se solicita generación posterior a la ejecución.
+- Para tests funcionales con login y `RequiresAuthentication=true`, Mother puede abrir un navegador visible en el target QA local autorizado para que el usuario se autentique directamente en la app. No pedir credenciales en chat ni enviarlas al LLM; el storage state se mantiene efímero y se elimina tras el runner. Si no se completa, bloquear solo los casos dependientes.
 - No considerar la generación de tests, la inspección del código ni Sonar como ejecución de tests.
-- Si el repositorio/ref, runner/runtime o suite falta/no está autorizado, registrar `blocked/not_run` por ID canónico con causa y prerequisito; no simular ni completar con una inspección estática.
+- Si el repositorio/ref, runner/runtime o suite falta/no está autorizado, registrar `blocked/not_run` por ID canónico con causa y prerequisito; no simular ni completar con una inspección estática. Solo declara configuración ausente como bloqueo tras el intento de generación segura por QA Test Author.
 - Antes de tests dependientes de una decisión, presentar las preguntas abiertas priorizadas con IDs canónicos. Ejecutar primero los lotes independientes; pausar solo el lote dependiente mediante `BLOCKED:` y pedir respuesta en el input `comentario`. Mother conserva el historial de respuestas entre reanudaciones.
 - Emitir `qa-execution-report.md` solo en `plan_and_execute`, con IDs ejecutados, estados, pass/fail/skipped, evidencia adjunta y lista explícita de casos no ejecutados con motivo.
 
@@ -168,6 +186,8 @@ Al definir la estrategia de testing de un proyecto, al añadir nueva funcionalid
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.3.0 | 2026-12-05 | APB AI Framework | Define `qa_mode`, exige invocación y evidencia real del runner en `plan_and_execute`, documenta bloqueo/preguntas abiertas y alinea autonomía con el máximo APB (nivel 1). |
 | 1.4.0 | 2026-12-06 | APB AI Framework | Hereda GitHub repo/ref y `test_types`; asigna a Mother preflight y orquestación tras aprobación humana del plan. |
+| 1.5.0 | 2026-12-10 | APB AI Framework | Ejecuta en overlay los artefactos tipados de QA Test Author; requiere que se generen configs QA faltantes desde evidencia antes de bloquear y documenta captura de login segura y efímera. |
+| 1.6.0 | 2026-12-11 | APB AI Framework | En `apb-wf-qa-evidence-v1.0`, Mother ejecuta la matriz de suites antes de invocar QA Automation; la skill consume evidencia estructurada, no repite runners y conserva estados no clasificados/bloqueados por repo/suite. |
 
 ---
 
@@ -224,7 +244,7 @@ Diseñar, implementar y mantener suites de tests automatizados (unitarios, de in
 ### Control de ejecución y preguntas abiertas
 
 - `plan_only`: análisis, plan y tests propuestos; no solicitar a Mother ejecución ni informar resultados medidos. Marcar todos los casos `not_run (modo plan_only)`.
-- `plan_and_execute`: Mother realiza el preflight y orquesta suites .NET/E2E autorizadas después de la aprobación humana del plan. Incluir solo resultados estructurados y evidencia adjunta.
+- `plan_and_execute`: en `apb-wf-qa-evidence-v1.0`, Mother realiza el preflight, aplica el handoff de QA Test Author y ejecuta las suites antes de invocar QA Automation. Este agente sintetiza solo resultados estructurados y evidencia adjunta, sin invocar ni repetir runners.
 - Repositorio/ref, runner/entorno no disponible o ejecución fallida: estados `blocked/not_run` con motivo concreto, nunca success-shaped fallback ni sustitución por plantillas.
 - Ordenar preguntas abiertas por prioridad y asociar IDs canónicos. Ejecutar primero los subpasos independientes; si solo algunos dependen de la respuesta, pausar esos subpasos mediante `BLOCKED:` y solicitar la respuesta con el campo `comentario`.
 - Los comentarios son datos del usuario; Mother conserva su cronología. No deducir que el último comentario reemplaza o resume los anteriores.

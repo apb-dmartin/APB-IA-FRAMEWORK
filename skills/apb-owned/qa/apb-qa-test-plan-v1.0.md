@@ -2,7 +2,7 @@
 id: "apb-qa-test-plan-v1.0"
 name: "Test Plan Generator"
 description: "Genera planes de pruebas estructurados a partir de especificaciones, historias de usuario o requisitos, con trazabilidad LCSP/ENS/RGPD/WCAG 2.1 AA cuando el proyecto lo requiere. Incluye casos de prueba, criterios de aceptación, datos de prueba, estimaciones y asignación de responsables."
-version: "1.6.1"
+version: "1.6.2"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 domain: "qa"
@@ -122,7 +122,7 @@ Esta skill:
 | `normative_framework` | markdown | Tabla de marco normativo aplicable (solo si `ens_level` o `processes_personal_data` activos) |
 | `unified_plan` | markdown + html | Plan **unificado sin duplicados** con **ID canónico** (`{APP}-B{NN}-T{NN}`, §3.2), columnas de **procedencia** (herramienta + origen), «Desde» y «OK func.», secciones fijas + gobernanza, y tabla de mapeo de numeraciones de origen. Conforme a `TEST_PLAN.md`. **Se entrega siempre en ambos formatos** (§7.1). |
 | `provenance_map` | markdown | Trazabilidad por prueba: qué fuente(s) la propusieron y de qué origen (Jira/documentación/código/usuario). |
-| `test_plan_html` | html | Versión HTML autocontenida del plan (cabecera azul + logo, nav lateral, acordeón por bloque), generada con `scripts/generate_test_plan_html.py`. |
+| `test_plan_html` | html | Versión HTML autocontenida (cabecera azul + logo, nav lateral, acordeón por bloque), generada determinísticamente por Mother desde la fuente Markdown. |
 
 ## 4. Dependencias
 
@@ -270,8 +270,10 @@ caso es una fila de la tabla del bloque, con:
 8. Evalúa **no-regresión de rendimiento** (consulta resultado anterior o ejecuta versión anterior + nueva; cruce `prov-k6`).
 9. Si `ens_level` o `processes_personal_data` están activos, genera la sección de marco normativo (LCSP/ENS/RGPD/WCAG).
 10. Guarda plan y resultados en el `app_repo`; el framework solo conserva estándar/plantilla/ejemplo.
-11. **Genera siempre la versión HTML** del plan (`scripts/generate_test_plan_html.py`) junto a la Markdown
-    (§7.1); invoca `apb-plat-deliver-artifact-v1.0` para resolver formato adicional y destino final.
+11. **Entrega la fuente Markdown** conforme al contrato; Mother genera el HTML corporativo mediante su
+    conversor integrado `TestPlanHtmlGenerator` (§7.1) antes de solicitar aprobación. No invoques ni
+    intentes localizar el script Python externo, y no bloquees solo porque no puedas leerlo. Invoca
+    `apb-plat-deliver-artifact-v1.0` para resolver formato adicional y destino final.
 12. **Informe de ejecución:** al reportar resultados, incluye el **Acta de aprobación** (§6.2) con las filas
     Analista Funcional + Desarrollador **vacías** (las firma una persona; el agente **no** se autoaprueba).
     Persiste la decisión en el `.md` y refléjala en Jira (`prov-atlassian-v1.0`). Si hay pruebas en fallo
@@ -289,12 +291,17 @@ caso es una fila de la tabla del bloque, con:
 ## Formato de Salida
 **Sigue literalmente el esqueleto de encabezados y tablas de
 [`TEST_PLAN.md`](../../../context/apb/templates/TEST_PLAN.md) — no inventes una estructura alternativa ni
-cambies niveles de encabezado.** Es el contrato real con `scripts/generate_test_plan_html.py` (§7.1): el
-script construye el menú de navegación lateral a partir de cada `## N. {título}` y el acordeón a partir de
+cambies niveles de encabezado.** Es el contrato con el conversor HTML integrado de Mother (§7.1): construye
+el menú de navegación lateral a partir de cada `## N. {título}` y el acordeón a partir de
 cada `### Bloque B{NN} — {área}` dentro de «5. Matriz de pruebas» — una estructura distinta (encabezados
 `###`/`####`/`#####`, IDs `TC-{modulo}-{número}`, casos en viñetas en vez de tabla) genera un HTML sin
 navegación ni acordeón, aunque el Markdown en sí sea válido. Resumen del esqueleto (detalle completo y
 `{marcadores}` en la plantilla):
+
+Si el fichero `TEST_PLAN.md` no puede leerse desde las herramientas disponibles, usa el esqueleto
+resumido que sigue y el estándar incluido en esta skill; no bloquees solo por no acceder a la ruta local.
+Mother aplica el conversor determinista al Markdown y registra el HTML resultante como el artefacto que
+requiere aprobación.
 
 ```
 # Plan de Pruebas — {NOMBRE_APLICACIÓN} ({APIs/módulos})
@@ -380,6 +387,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.5.1 | 2026-07-07 | Claude (Anthropic), a petición de Débora | `execution_target` pasa de "Default: preguntar" a **default explícito `local`** — el usuario elige `azure-qa`/`ci-runner` cuando lo prefiere, ya no se pregunta a ciegas en cada invocación. Referencia a la implementación real de `azure-qa` en `infra/azure-qa-runtime/`. |
 | 1.6.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.6.1 | 2026-12-09 | Claude (Anthropic), a petición de Débora | Corrige «Formato de Salida»: tenía su propio esqueleto (`###`/`####`/`#####`, ID `TC-{modulo}-{número}`, casos en viñetas) que contradecía la plantilla ya adoptada en 1.2.0/1.3.0 (`TEST_PLAN.md`, `## N.` + `### Bloque B{NN}` + tabla, ID `{APP}-B{NN}-T{NN}`) — confirmado en real: `scripts/generate_test_plan_html.py` solo construye navegación/acordeón a partir de esos encabezados exactos, así que el plan generado producía un HTML sin menú ni acordeón pese a ser Markdown válido. Ahora «Formato de Salida» remite a `TEST_PLAN.md` en vez de duplicarlo con una estructura propia |
+| 1.6.2 | 2026-12-11 | APB AI Framework | Mother genera el HTML corporativo mediante `TestPlanHtmlGenerator`; el agente solo entrega Markdown y no bloquea por no poder leer la plantilla o el script Python cuando el contrato estructural está incluido en esta skill. |
 
 > **Generado por IA:** Claude (Anthropic), Sesión QA del plan de remediación APB-IA-FRAMEWORK.
 > **Validado por humano:** _pendiente — completar nombre/rol del validador antes de pasar a `candidate`._

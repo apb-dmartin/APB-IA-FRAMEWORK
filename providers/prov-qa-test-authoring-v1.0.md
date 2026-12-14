@@ -1,8 +1,8 @@
 ---
 id: "prov-qa-test-authoring-v1.0"
 name: "Provider: QA Test Authoring (BuiltInTool de Mother)"
-description: "Proveedor de acción que detecta clases sin test correspondiente (heurística por nombre), acumula ficheros de test nuevos generados por el agente dentro de un paso, y los publica como artefactos descargables. v1 nunca escribe en el repositorio real ni abre PR — Mother solo deja el contenido listo para que un humano decida si lo lleva como PR."
-version: "1.0.0"
+description: "Proveedor de acción para inspeccionar el snapshot QA fijado, crear o actualizar tests con procedencia y hash verificables, y dejar un handoff ejecutable para QA Automation solo en overlay. Mother ofrece publicación PR tras revisión y confirmación humana."
+version: "1.3.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
@@ -23,12 +23,14 @@ depends_on:
 
 ## Descripción
 
-Tres acciones que, juntas, permiten al `apb-agent-qa-test-author-v1.0` generar tests **nuevos** para
-código sin cobertura, nunca para modificar tests ya existentes: detectar huecos por heurística de
-nombre, acumular ficheros de test generados dentro de un mismo paso, y publicarlos todos juntos como
-artefactos descargables. **v1 nunca escribe en el repositorio real ni abre PR** — Mother deja el
-contenido listo para descargar y es un humano quien decide si lo lleva como PR al repo bajo prueba,
-mismo patrón de cautela que ya usa `QaManifestAuthor` para el manifiesto `.mother-qa.json` inferido.
+Este provider permite al `apb-agent-qa-test-author-v1.0` inspeccionar código y tests del snapshot
+QA exacto, detectar candidatos, registrar tests/configuración/specs/scripts nuevos con su repo/ref/SHA
+y ruta, y pasarlos a QA Automation para validación y ejecución aislada. La heurística de nombres solo
+propone candidatos; el agente debe leer el código. Las configuraciones `.mother-qa.json`, specs E2E,
+referencias de dependency manifests y scripts k6 faltantes se crean en el overlay cuando se pueden
+derivar de evidencia real. Los artefactos conservan metadatos para selección posterior. **Durante la
+ejecución no se modifica GitHub**; al completarse, Mother puede ofrecer una PR opcional de selección
+múltiple, tras diff y confirmación explícita del usuario.
 
 Antes de este provider, la capacidad de "crear tests automatizados" que `apb-agent-qa-auto-v1.0`
 declaraba en su propósito no tenía ninguna herramienta real detrás — solo podía ejecutar tests ya
@@ -39,15 +41,20 @@ escritura (acotada a artefactos descargables) de esa capacidad.
 
 | Acción | Descripción | Gate humano |
 |--------|-------------|--------------|
-| `list_untested_classes` | Lista clases de producción sin test correspondiente (heurística por nombre de fichero) en el/los repositorio(s) QA ya preparados por Mother | Ninguno — es solo lectura, igual que una consulta SQL de solo lectura |
-| `stage_new_test_file` | Acumula un fichero de test nuevo generado por el agente, validando ruta/extensión y anteponiendo la cabecera `[IA-GEN]` si falta | Ninguno bloqueante en v1 — el contenido no se publica hasta `publish_staged_tests` |
-| `publish_staged_tests` | Cierra el conjunto de ficheros staged en el paso y los publica como artefactos descargables, junto con el resumen de mejoras pendientes a tests existentes | Ninguno bloqueante en v1 — el artefacto resultante es descargable, no se escribe nada real; la revisión humana es antes de llevarlo como PR |
+| `list_untested_classes` | Lista candidatos por heurística de nombre dentro de los repositorios QA preparados por Mother | Ninguno — lectura del snapshot |
+| `inspect_qa_snapshot` | Devuelve solo el SUT y paths/tamaños compactos de tests existentes; nunca volca todos los contenidos en una respuesta | Ninguno — rutas validadas por Mother |
+| `inspect_qa_test_file` | Devuelve un único test candidato de hasta 128 KB ligado al SUT inspeccionado; bloquea secretos/PII o tamaño excesivo | Ninguno — path descubierto por Mother |
+| `stage_new_test_file` | Valida y acumula un test nuevo dentro del proyecto de tests o scaffold autorizado | No publica ni escribe en GitHub |
+| `stage_updated_test_file` | Actualiza un test candidato existente tras inspección individual y coincidencia SHA-256 del original; el cambio se aplica solo al overlay | Revisión posterior; nunca modifica el snapshot |
+| Staging de configuración QA | Valida manifests/specs/scripts QA en el overlay, conservando repo/ref/SHA/ruta; rechaza traversal y rutas fuera del snapshot | No publica ni escribe en GitHub |
+| Handoff de ejecución | Entrega a QA Automation el conjunto validado asociado al snapshot para ejecutar en el runner aislado | No equivale a PASS; se exige evidencia real del runner |
+| `publish_staged_tests` | Registra los ficheros generados como artefactos descargables con procedencia/ruta, y mejoras pendientes a tests existentes | No crea PR. Entregables puede ofrecer PR opcional tras diff/confirmación humana |
 
 ## Mecanismo real
 
-**No es un servidor MCP** — es un `BuiltInTool` de Mother (`list-untested-classes` /
-`stage-new-test-file` / `publish-staged-tests`, mismo patrón que `dotnet-test-runner`/
-`qa-sandbox-runner`): tres métodos C# de una misma clase (`QaTestAuthoringTool`,
+**No es un servidor MCP** — es un conjunto de `BuiltInTool` de Mother (`list-untested-classes` /
+`inspect-qa-snapshot` / `inspect-qa-test-file` / `stage-new-test-file` / `stage-updated-test-file` / `publish-staged-tests`, mismo patrón que `dotnet-test-runner`/
+`qa-sandbox-runner`): métodos C# de una misma clase (`QaTestAuthoringTool`,
 `Core.Agents/Integrations/QaTestAuthoringTool.cs` en Mother-Portal-IA-SDLC-APB) expuestos
 directamente al agente. Lee el mismo contexto de ejecución `AsyncLocal`
 (`DotnetTestRunnerExecutionContextAccessor`) que ya usa `prov-dotnet-test-runner-v1.0` — instalado por
@@ -61,14 +68,17 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
    deliberadamente simple en v1 — no mide cobertura real de línea (no existe hoy una API de
    cobertura por fichero/método en `ISonarClient`); puede incluir falsos positivos (DTOs sin lógica)
    o dejar huecos reales sin detectar.
-2. `stage_new_test_file`: valida que la ruta propuesta no sea absoluta ni contenga `..`, que caiga
-   dentro de un proyecto de test ya descubierto o de una carpeta `tests`/`test` convencional, y que
-   la extensión sea `.cs` (único lenguaje soportado en v1). Antepone la cabecera `[IA-GEN]` si el
-   contenido no la incluye ya. Acumula en memoria, aislado por ejecución/paso — nunca escribe en
-   disco ni en el repositorio real.
-3. `publish_staged_tests`: vuelca cada fichero acumulado como un `ArtifactRecord` (`Stored`,
-   `OutputKind.File`) asociado al paso actual, y exige que el agente documente — en texto libre,
-   nunca aplicado — cualquier mejora pendiente detectada en tests ya existentes.
+2. `inspect_qa_snapshot` valida la ruta contra el SHA fijado y devuelve únicamente el contenido de ese
+   SUT, más un índice de paths/tamaños (sin contenido de tests) para evitar truncamiento de contexto.
+3. `inspect_qa_test_file` lee un solo candidato por llamada, con límite 128 KB y redacción de secretos/PII.
+   Mother vincula esa inspección al SUT y bloquea el staging si falta leer un test existente de nombre coincidente.
+4. El staging conserva repo/ref/SHA y ruta. Los tests nuevos no colisionan con el snapshot. Un test
+   existente se puede sustituir solo en el overlay, tras inspección individual y si coincide el SHA-256
+   original. Configuración/scripts/specs también se aplican exclusivamente al overlay temporal.
+5. El handoff se vincula a la invocación de QA Automation por Mother; el LLM no propone rutas locales
+   ni puede cambiar el SHA. Los runners ejecutan en contenedor aislado y generan evidencia auténtica.
+6. `publish_staged_tests` registra los archivos como `ArtifactRecord` y documenta mejoras pendientes
+   únicamente en tests existentes que no se actualizaron en este paso.
 
 ## Configuración
 
@@ -77,8 +87,8 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
   "provider_id": "prov-qa-test-authoring-v1.0",
   "type": "action",
   "mechanism": "builtin_tool",
-  "builtin_tool_names": ["list-untested-classes", "stage-new-test-file", "publish-staged-tests"],
-  "write_scope": "staging en memoria del paso actual + artefactos descargables de la ejecución Mother — nunca el repositorio real"
+  "builtin_tool_names": ["list-untested-classes", "inspect-qa-snapshot", "inspect-qa-test-file", "stage-new-test-file", "stage-updated-test-file", "publish-staged-tests"],
+  "write_scope": "overlay temporal ligado al SHA autorizado + artefactos descargables de la ejecución Mother — nunca GitHub durante el workflow"
 }
 ```
 
@@ -86,19 +96,23 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
 
 - `list_untested_classes`: ninguno — opera sobre el/los repositorio(s) QA ya preparados por Mother
   para la ejecución/paso actual.
-- `stage_new_test_file`: `relativePath` (ruta relativa dentro del repo bajo prueba), `content`
-  (fichero de test completo en C#), `rationale` (motivo breve del hueco cubierto).
-- `publish_staged_tests`: `pendingImprovementsSummary` (texto libre; mejoras detectadas en tests ya
-  existentes, sin tocarlos — "ninguna" si no se detectó ninguna).
+- `inspect_qa_snapshot`: ruta de producción relativa + repo opcional; devuelve el SUT y un índice compacto de paths/tamaños de tests, nunca su contenido.
+- `inspect_qa_test_file`: source path inspeccionado + ruta de test candidato + repo opcional; devuelve un solo fichero exacto hasta 128 KB.
+- `stage_updated_test_file`: SUT inspeccionado, ruta candidata leída, contenido completo, motivo y repo opcional; exige que el SHA-256 original siga coincidiendo con el snapshot.
+- staging QA: repo, ref, SHA, ruta relativa, contenido completo y motivo; admite los formatos
+  explícitamente permitidos por Mother para tests, specs y configuración/scripting QA.
+- `publish_staged_tests`: `pendingImprovementsSummary` (texto libre; mejoras en tests existentes que
+  no se actualizaron — "ninguna" si no hay).
 
 ## Outputs
 
 - `list_untested_classes`: lista en texto de candidatos `{repositorio}: {ruta relativa}`, o el motivo
   por el que no hay ninguno/no hay repositorio preparado.
-- `stage_new_test_file`: confirmación de registro (ruta normalizada, tamaño) o un error explícito si
-  la ruta/extensión no se acepta — nunca falla en silencio.
+- staging QA: confirmación de registro con procedencia/ruta/tipo o error explícito ante ruta inválida,
+  colisión, snapshot incorrecto o formato no soportado — nunca falla en silencio.
 - `publish_staged_tests`: resumen con el número de artefactos generados y sus IDs, mensaje recordando
-  que Mother nunca los publica por su cuenta, y el resumen de mejoras pendientes documentadas.
+  que Mother nunca los publica por su cuenta, y el resumen de mejoras pendientes documentadas. Si no
+  hubo ficheros staged, devuelve estado vacío/no generado; no debe presentarse como publicación de tests.
 
 ## Dependencias
 
@@ -108,17 +122,15 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
 
 ## Restricciones
 
-- v1 nunca escribe en el repositorio real ni abre PR — ninguna de las tres acciones invoca
-  `ICodeHostClient`/`GitHubCodeHostClient` ni ninguna otra API de escritura de GitHub. La apertura de
-  PR es la extensión natural de fase 2 (lista blanca por repositorio en
-  `Integrations:QaWriteActions`, vacía por defecto, mismo patrón que ya existe para la creación de
-  proyectos Sonar) — no construida en v1.
-- `stage_new_test_file` nunca modifica un fichero ya existente — solo acepta rutas nuevas dentro de
-  proyectos de test conocidos o carpetas convencionales; no hay ninguna acción de "editar test
-  existente" en v1.
+- No se escribe en GitHub en el workflow ni por iniciativa del agente. La opción posterior de PR se
+  presenta en Entregables para todas las ejecuciones con ficheros generados y requiere selección,
+  diff revisable y confirmación explícita; agrupa archivos en una PR por repo, no fusiona.
+- `stage_new_test_file` nunca modifica ficheros existentes. `stage_updated_test_file` solo modifica
+  tests inspeccionados con hash exacto, y únicamente dentro del overlay temporal; nunca el checkout original.
 - `list_untested_classes` es una heurística por nombre, no una medición de cobertura — documentarlo
   explícitamente en cualquier informe que la use, nunca presentarla como lista exhaustiva.
-- Solo `.cs` soportado en v1 (xUnit/NUnit/MSTest); otros lenguajes quedan fuera de alcance.
+- Solo formatos/extensiones QA permitidos por el runtime; las dependencias de testing no se inventan
+  y el scaffold solo se crea cuando TFM/stack se pueden inferir con seguridad.
 - Sin credenciales ni variables secretas en ningún fichero de test generado.
 
 ## Marcado IA obligatorio (POLICY_AI_USAGE §6)
@@ -150,6 +162,9 @@ pendingImprovementsSummary: "ninguna"
 
 | Versión | Fecha | Autor | Cambio |
 |---|---|---|---|
+| 1.2.0 | 2026-12-10 | APB AI Framework | Evita truncación al inspeccionar suites grandes: paths/tamaños en bloque y tests leídos uno por uno; Mother bloquea staging si no se inspeccionaron los tests de nombre coincidente. |
+| 1.3.0 | 2026-12-13 | APB AI Framework | Añade actualización segura de tests existentes en el overlay tras inspección individual y verificación SHA-256 del original. |
+| 1.1.0 | 2026-12-10 | APB AI Framework | Amplía el contrato a lectura segura del snapshot y handoff tipado de tests/config/specs/scripts al runner aislado; conserva repo/ref/SHA/ruta; PR posterior opcional desde Entregables tras revisión y confirmación humana. |
 | 1.0.0 | 2026-12-10 | Claude (Anthropic), a petición de Débora | Creación: primera herramienta de escritura (acotada a artefactos descargables) para la capacidad de "crear tests automatizados" que `apb-agent-qa-auto-v1.0` declaraba sin tenerla nunca implementada. |
 
 ---
