@@ -98,7 +98,7 @@ servicios críticos.
 - Azure SQL Query Store / Execution Plans
 - PostgreSQL/PostGIS: `EXPLAIN ANALYZE`, `pg_stat_statements`
 - Application Insights, Azure Monitor
-- .NET 8/EF Core profiling, Django Debug Toolbar / `django-silk`
+- .NET 10/EF Core profiling, Django Debug Toolbar / `django-silk`
 
 ---
 

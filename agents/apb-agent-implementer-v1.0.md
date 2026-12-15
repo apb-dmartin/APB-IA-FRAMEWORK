@@ -227,7 +227,7 @@ agent: apb-agent-implementer-v1.0
 inputs:
   spec_reference: "APB-EXP-001"
   tech_stack:
-    - ".NET 8"
+    - ".NET 10"
     - "Azure SQL"
     - "DevExtreme JS"
   output_format: "pr-ready"

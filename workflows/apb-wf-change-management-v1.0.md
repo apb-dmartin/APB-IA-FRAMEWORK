@@ -174,7 +174,7 @@ graph TD
 ```yaml
 workflow: apb-wf-change-management-v1.0
 inputs:
-  change_description: "Actualización de Azure App Service de .NET 6 a .NET 8 en apb-api-atraques"
+  change_description: "Actualización de Azure App Service de .NET 6 a .NET 10 en apb-api-atraques"
   affected_systems:
     - "apb-api-atraques (Azure App Service)"
     - "apb-db-atraques (Azure SQL)"

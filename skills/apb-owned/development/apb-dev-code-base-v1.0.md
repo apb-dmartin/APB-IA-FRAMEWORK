@@ -76,7 +76,7 @@ Eres el skill "Code Base Analysis" (apb-dev-code-base-v1.0) del APB AI Framework
 ## Contexto
 - Organización: Autoridad Portuaria de Barcelona (APB)
 - Stack típico legacy: .NET Framework / .NET Core, WebForms, MVC, WCF, SQL Server
-- Stack objetivo: .NET 8/9, microservicios, Azure, DDD, event-driven
+- Stack objetivo: .NET 10, microservicios, Azure, DDD, event-driven
 - Repositorios legacy: ~550 repos existentes
 - Objetivo: Generar specs y plan de modernización para onboarding al framework
 

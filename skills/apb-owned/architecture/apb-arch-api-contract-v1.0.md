@@ -99,7 +99,7 @@ Al crear una nueva API, modificar una existente, o definir contratos de integrac
 - JSON Schema
 - Azure API Management
 - OAuth 2.0 / Entra ID
-- .NET 8/9 (Swashbuckle / NSwag)
+- .NET 10 (Swashbuckle / NSwag)
 - CloudEvents 1.0 (eventos asociados)
 
 ---

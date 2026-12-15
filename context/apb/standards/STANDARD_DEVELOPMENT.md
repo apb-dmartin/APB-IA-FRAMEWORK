@@ -1,7 +1,7 @@
 # Estándar de Desarrollo APB
 
 > **ID:** `apb-std-development-v1.0`
-> **Versión:** 1.0.0
+> **Versión:** 1.1.0
 > **Estado:** draft
 
 ---
@@ -16,7 +16,9 @@
 ## 💻 Stack
 
 ### Backend
-- .NET (C#), ASP.NET Core, EF Core
+- .NET 10 (LTS) y C# 14, ASP.NET Core, EF Core — alineado con `APB_KNOWLEDGE_BASE.md` §3.1
+- Mapeo: **Mapperly** (no AutoMapper en código nuevo)
+- JSON: **System.Text.Json** (no Newtonsoft.Json en código nuevo)
 - Django/GeoDjango (solo geoespacial)
 - Inyección de dependencias obligatoria
 

@@ -215,7 +215,7 @@ inputs:
       - "Product Owner"
       - "Tech Lead"
     tech_stack:
-      - ".NET 8"
+      - ".NET 10"
       - "Azure Service Bus"
       - "Azure SQL"
       - "DevExtreme JS"

@@ -153,7 +153,7 @@ Pipeline YAML listo para usar + checklist de gates en formato Markdown + runbook
 ## Ejemplo de Uso
 
 ```
-Genera el pipeline de promoción para el sistema GISPEM (API .NET 8 + Django backend, desplegado en AKS).
+Genera el pipeline de promoción para el sistema GISPEM (API .NET 10 + Django backend, desplegado en AKS).
 Queremos usar GitHub Actions. 
 Actualmente no tenemos ningún pipeline y hacemos despliegues manuales.
 ```

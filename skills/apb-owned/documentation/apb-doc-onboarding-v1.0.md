@@ -67,7 +67,7 @@ Checklist para el primer día:
 
 ```markdown
 ## Herramientas necesarias
-- .NET 8 SDK: [instrucciones]
+- .NET 10 SDK: [instrucciones]
 - Node.js 20 LTS: [instrucciones]
 - Docker Desktop: [instrucciones]
 - Azure CLI: [instrucciones]
@@ -141,7 +141,7 @@ dotnet run --project src/Api
 
 ```
 Genera la guía de onboarding para el proyecto GISPEM-API.
-Stack: .NET 8, Entity Framework, Azure SQL, Azure Service Bus.
+Stack: .NET 10, Entity Framework, Azure SQL, Azure Service Bus.
 Repositorio con estructura: src/Api, src/Domain, src/Infrastructure, tests/.
 Necesito que cubra desde la configuración local hasta el proceso de PR.
 ```

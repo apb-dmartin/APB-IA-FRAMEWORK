@@ -92,7 +92,7 @@ Al inicio de un nuevo proyecto, durante la modernización de legacy, o cuando su
 - DDD táctico y estratégico
 - Event Storming (workshop)
 - Mermaid / PlantUML (diagramas)
-- .NET 8/9 (implementación)
+- .NET 10 (implementación)
 - Entity Framework Core (persistencia de aggregates)
 - Azure Service Bus (domain events entre contexts)
 

@@ -105,9 +105,9 @@ Mantener actualizado el repositorio de estándares corporativos de APB (arquitec
 ```
 Revisa los estándares de desarrollo de APB:
 - Scope: development
-- Trigger: technology_change (migración a .NET 8)
+- Trigger: technology_change (migración a .NET 10)
 - Estándares actuales: STD-DEV-001 a STD-DEV-024
-- Nuevas tecnologías: .NET 8, Minimal APIs, Native AOT
+- Nuevas tecnologías: .NET 10, Minimal APIs, Native AOT
 - Hallazgos de auditoría: STD-DEV-012 requiere actualización por obsolescencia de .NET Framework 4.8
 ```
 
