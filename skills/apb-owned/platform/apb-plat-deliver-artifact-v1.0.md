@@ -2,7 +2,7 @@
 id: "apb-plat-deliver-artifact-v1.0"
 name: "Artifact Delivery Skill"
 description: "Skill transversal de plataforma para la entrega de cualquier artefacto generado por el framework (specs, informes, mockups, documentación, informes de riesgo, planes, código). Implementa el flujo estándar de entrega: (1) presenta el artefacto en el chat en formato nativo para revisión del usuario, (2) solicita aprobación antes de cualquier envío externo, (3) pregunta el formato de exportación deseado (Word, HTML, PDF, ZIP), (4) pregunta el destino de entrega (Jira, Confluence, SharePoint, correo, descarga directa). Todos los agentes que generan entregables finales invocan esta skill como último paso antes de cerrar su ciclo."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
@@ -87,11 +87,21 @@ te invocan como último paso antes de cerrar su ciclo.
 5. Pregunta el destino: Jira | Confluence | SharePoint | correo | descarga directa.
 6. Entrega al destino usando los providers correspondientes (prov-ms365-v1.0, prov-atlassian-v1.0).
 7. Confirma la entrega con URLs, IDs y destinatarios.
+8. Si Mother identifica ficheros generados con repo, base SHA y ruta relativa verificables, muestra
+   en Entregables una opción **opcional** para proponer PR. El usuario puede seleccionar todos o parte
+   de esos ficheros; Mother los agrupa por repo, presenta el diff consolidado y solo tras confirmación
+   explícita crea una rama nueva y una PR multiarchivo por repo. Los artefactos no seleccionados siguen
+   disponibles para descarga. Esta opción es posterior a la ejecución y no es una publicación
+   automática del agente.
 
 ## Restricciones
 - Nunca envíes externamente sin aprobación humana explícita.
 - Autonomía nivel 1: todas las acciones de entrega requieren confirmación del usuario.
 - No generes el contenido del artefacto: eres el paso de entrega, no de generación.
+- La publicación en GitHub se realiza solo como PR, nunca escribiendo en la rama base ni haciendo
+  merge automáticamente. Antes de crearla, valida repo/ruta, base/ref, colisiones, secretos y diff;
+  pide un destino si el artefacto no lleva una ruta fiable. No incluyas informes internos, credenciales
+  ni evidencia de ejecución por defecto.
 
 ## Declaración estática para Mother (obligatoria si `human_review_required=true`)
 
@@ -214,6 +224,7 @@ En Confluence: en el bloque de aviso de la página.
 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
+| 1.1.0 | 2026-12-10 | APB AI Framework | Entregables puede proponer PR multiarchivo opcional para todo o una selección de ficheros generados, agrupados por repositorio y confirmados por el usuario tras revisar el diff. |
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación — patrón de entrega transversal unificado para todos los agentes del framework |
 
 ---

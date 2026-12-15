@@ -3,7 +3,7 @@
 > **ID:** `apb-index-v1.0`
 > **Versión:** 1.0.0
 > **Estado:** draft
-> **Fecha de actualización:** 2026-12-10
+> **Fecha de actualización:** 2026-12-15
 > **Framework:** APB AI v1.0.0-draft
 
 ---
@@ -18,15 +18,15 @@
 
 | Métrica | Valor |
 |---------|-------|
-| Skills APB | 185 / 185 |
+| Skills APB | 186 / 186 |
 | Skills terceros | 57 / 57 |
-| Agentes | 44 / 44 |
+| Agentes | 48 / 48 |
 | Subagentes | 36 / 36 |
-| Workflows | 17 / 17 |
+| Workflows | 18 / 18 |
 | Providers | 29 / 29 |
 | Wrappers | 7 / 7 |
 | Adaptadores | 4 / 4 |
-| **Total** | **379** |
+| **Total** | **385** |
 
 ---
 
@@ -52,11 +52,11 @@ APB-IA-FRAMEWORK/
 ├── README.md, SYSTEM.md, GOVERNANCE.md, CONTRIBUTING.md, LICENSE.md
 ├── INDEX.md
 ├── DOMAIN_REGISTRY.md
-├── agents/                     # 44 agentes
+├── agents/                     # 48 agentes
 ├── subagents/                  # 36 subagentes
-├── workflows/                  # 17 workflows
+├── workflows/                  # 18 workflows
 ├── skills/
-│   ├── apb-owned/             # 185 skills
+│   ├── apb-owned/             # 186 skills
 │   └── third-party/           # 57 skills
 ├── providers/                  # 29 providers
 ├── wrappers/                   # 7 wrappers
@@ -90,15 +90,15 @@ APB-IA-FRAMEWORK/
 
 ---
 
-## ✅ Skills APB por Dominio (185)
+## ✅ Skills APB por Dominio (186)
 
 | Dominio | Cantidad | Patrón ID |
 |---------|----------|-----------|
 | development | 28 | `apb-dev-*` |
 | platform | 21 | `apb-plat-*` |
+| qa | 21 | `apb-qa-*` |
 | governance | 20 | `apb-gov-*` |
 | operation | 20 | `apb-ops-*` |
-| qa | 20 | `apb-qa-*` |
 | architecture | 16 | `apb-arch-*` |
 | discovery | 16 | `apb-disc-*` |
 | pm | 13 | `apb-pm-*` |
@@ -109,15 +109,15 @@ APB-IA-FRAMEWORK/
 
 ---
 
-## ✅ Agentes (44)
+## ✅ Agentes (48)
 
-`apb-agent-accessibility-auditor`, `apb-agent-apb-stack-expert`, `apb-agent-api-product-manager`, `apb-agent-business-analyst`, `apb-agent-catalog-manager`, `apb-agent-change-manager`, `apb-agent-cloud-architect`, `apb-agent-code-reviewer`, `apb-agent-compliance-audit`, `apb-agent-data-governance`, `apb-agent-db`, `apb-agent-ddd`, `apb-agent-design-compliance`, `apb-agent-documentation`, `apb-agent-domain-architect`, `apb-agent-finops`, `apb-agent-functional-technical-support`, `apb-agent-governance`, `apb-agent-implementer`, `apb-agent-incident-support`, `apb-agent-knowledge-manager`, `apb-agent-log-analyst`, `apb-agent-meta-builder`, `apb-agent-modernization`, `apb-agent-mother-framework-expert`, `apb-agent-observability`, `apb-agent-platform-engineer`, `apb-agent-pm`, `apb-agent-problem-manager`, `apb-agent-qa-auto`, `apb-agent-qa-test-author`, `apb-agent-qa-test-plan`, `apb-agent-quality-compliance`, `apb-agent-release-manager`, `apb-agent-risk-exception`, `apb-agent-security-architect`, `apb-agent-spec-engineer`, `apb-agent-sre`, `apb-agent-tech-debt`, `apb-agent-tech-discovery`, `apb-agent-technical-architect`, `apb-agent-ux-mockup`, `apb-agent-valoracion-tecnica`, `apb-agent-vendor-manager`
+`apb-agent-accessibility-auditor`, `apb-agent-apb-stack-expert`, `apb-agent-api-product-manager`, `apb-agent-business-analyst`, `apb-agent-catalog-manager`, `apb-agent-change-manager`, `apb-agent-cloud-architect`, `apb-agent-code-reviewer`, `apb-agent-compliance-audit`, `apb-agent-data-governance`, `apb-agent-db`, `apb-agent-ddd`, `apb-agent-design-compliance`, `apb-agent-documentation`, `apb-agent-domain-architect`, `apb-agent-finops`, `apb-agent-functional-technical-support`, `apb-agent-governance`, `apb-agent-implementer`, `apb-agent-incident-support`, `apb-agent-knowledge-manager`, `apb-agent-log-analyst`, `apb-agent-meta-builder`, `apb-agent-modernization`, `apb-agent-mother-framework-expert`, `apb-agent-observability`, `apb-agent-platform-engineer`, `apb-agent-pm`, `apb-agent-problem-manager`, `apb-agent-qa-auto`, `apb-agent-qa-auto`, `apb-agent-qa-test-author`, `apb-agent-qa-test-author`, `apb-agent-qa-test-plan`, `apb-agent-qa-test-plan`, `apb-agent-quality-compliance`, `apb-agent-quality-compliance`, `apb-agent-release-manager`, `apb-agent-risk-exception`, `apb-agent-security-architect`, `apb-agent-spec-engineer`, `apb-agent-sre`, `apb-agent-tech-debt`, `apb-agent-tech-discovery`, `apb-agent-technical-architect`, `apb-agent-ux-mockup`, `apb-agent-valoracion-tecnica`, `apb-agent-vendor-manager`
 
 ---
 
-## ✅ Workflows (17)
+## ✅ Workflows (18)
 
-`apb-wf-accessibility-audit-v1.0`, `apb-wf-api-lifecycle-v1.0`, `apb-wf-change-management-v1.0`, `apb-wf-cloud-migration-v1.0`, `apb-wf-code-review-v1.0`, `apb-wf-data-governance-v1.0`, `apb-wf-finops-review-v1.0`, `apb-wf-incident-l1-v1.0`, `apb-wf-incident-l2-v1.0`, `apb-wf-legacy-onboarding-v1.0`, `apb-wf-problem-management-v1.0`, `apb-wf-qa-evidence-v1.0`, `apb-wf-risk-exception-v1.0`, `apb-wf-sdd-full-v1.0`, `apb-wf-security-patch-v1.0`, `apb-wf-spec-from-legacy-v1.0`, `apb-wf-vendor-procurement-v1.0`
+`apb-wf-accessibility-audit-v1.0`, `apb-wf-api-lifecycle-v1.0`, `apb-wf-change-management-v1.0`, `apb-wf-cloud-migration-v1.0`, `apb-wf-code-review-v1.0`, `apb-wf-data-governance-v1.0`, `apb-wf-finops-review-v1.0`, `apb-wf-incident-l1-v1.0`, `apb-wf-incident-l2-v1.0`, `apb-wf-legacy-onboarding-v1.0`, `apb-wf-problem-management-v1.0`, `apb-wf-qa-evidence-v1.0`, `apb-wf-qa-evidence-v1.1`, `apb-wf-risk-exception-v1.0`, `apb-wf-sdd-full-v1.0`, `apb-wf-security-patch-v1.0`, `apb-wf-spec-from-legacy-v1.0`, `apb-wf-vendor-procurement-v1.0`
 
 ---
 

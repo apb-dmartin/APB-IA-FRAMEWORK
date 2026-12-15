@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.0"
 name: "QA Test Plan Agent"
 description: "Agente especializado en planificación de pruebas: genera el plan de pruebas corporativo (Markdown + HTML) que Funcional debe revisar y aprobar, detectando y actualizando incrementalmente un plan previo cuando existe. No ejecuta ninguna suite — esa responsabilidad es de QA Automation Agent (apb-agent-qa-auto-v1.0), tras la aprobación de este plan."
-version: "1.0.3"
+version: "1.3.0"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -50,6 +50,11 @@ en el repo de la aplicación. **No ejecuta ninguna suite de pruebas** — esa re
 de decidir qué ejecutar, pertenece en exclusiva a `apb-agent-qa-auto-v1.0` (QA Automation Agent),
 que recibe este plan ya aprobado como input (`test_plan_ref`) cuando ambos agentes participan en
 el mismo workflow (`apb-wf-qa-evidence-v1.0`).
+
+**Runner no es precondición de planificación:** la ausencia de Docker, CI, comandos o herramientas
+de ejecución nunca justifica bloquear este agente. Aunque el usuario solicite el workflow completo,
+esta fase debe entregar el plan; Mother valida runners y ejecuta o bloquea cada suite después de la
+aprobación humana del plan.
 
 Esta separación existe porque, antes de ella, `apb-agent-qa-auto-v1.0` generaba plan y ejecución
 en el mismo paso de orquestador batched: las suites podían llegar a ejecutarse (sub-pasos de un
@@ -102,8 +107,7 @@ mismo paso — eso sería contradecir tu propio propósito (arriba) sin ningún 
   Si no se aporta explícitamente, **este agente debe intentar detectarlo él mismo** leyendo el
   `app_repo` indicado (ubicación convencional del plan en ese repo) antes de asumir que no existe
   — nunca regenerar desde cero sin haber comprobado primero si ya hay un plan que actualizar.
-- `app_repo` (obligatorio si el plan se va a entregar dentro de un workflow con ejecución
-  posterior): repositorio GitHub de la aplicación bajo prueba, mismo valor que
+- `app_repo` (obligatorio en workflow, opcional en ejecución individual): repositorio GitHub de la aplicación bajo prueba, mismo valor que
   `github_repositories` recibirá después `apb-agent-qa-auto-v1.0` — permite detectar plan previo y
   resolver dónde queda disponible `test_plan_ref` para el siguiente agente.
 - `test_types` (opcional, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes o servicios;e2e|End-to-end|Validan flujos completos de usuario o sistema;security|Seguridad|Ejecutan análisis y comprobaciones de seguridad disponibles para el repo;performance|Rendimiento|Miden tiempos, capacidad y comportamiento bajo carga;accessibility|Accesibilidad|Comprueban criterios automatizables de accesibilidad]): tipos de prueba a cubrir en el plan; si no se indica, cubre las seis categorías canónicas. **Mismo tipo y mismas seis opciones que `apb-agent-qa-auto-v1.0` declara para esta misma clave** — `FormSchemaGenerator.ForWorkflow` (Mother) solo conserva la definición del PRIMER agente del workflow que use esta clave (este agente, ahora en cabeza), así que si difiriera aquí el formulario del workflow perdería el selector multicheck real y solo vería el texto plano (bug ya observado y corregido en 2026-12-08, ver Historial de Cambios).
@@ -129,6 +133,8 @@ mismo paso — eso sería contradecir tu propio propósito (arriba) sin ningún 
 
 - NO ejecuta ninguna suite de pruebas ni invoca ningún runner (no tiene acceso a
   `qa_sandbox_runner`/`dotnet_test_runner`) — solo planifica
+- La disponibilidad de runners/CI/Docker no es precondición del plan y nunca justifica `BLOCKED`;
+  Mother los verifica y ejecuta después del gate humano del entregable.
 - NO puede aprobar su propio plan; la aprobación es siempre humana
 - Todo output es borrador y requiere revisión humana antes de uso
 - No puede modificar código de aplicación ni ficheros de test (esa responsabilidad es de
@@ -182,6 +188,9 @@ input compartido a nivel de workflow que decide si Mother crea DESPUÉS el step 
 Agent, nunca una instrucción para que tú ejecutes nada ni combines planificación y ejecución.
 Genera el plan exactamente igual sea cual sea su valor, o si no aparece.
 
+No pidas acceso a runners ni a CI para crear el plan. La falta de runner se evalúa en fases
+posteriores y nunca es razón para responder `BLOCKED` aquí.
+
 ## Inputs Esperados
 - Especificaciones funcionales y técnicas (`requirements`, o `spec` si nace de un flujo SDD)
 - `provided_plans` (opcional): planes aportados por el usuario, cualquier formato
@@ -222,7 +231,7 @@ qué, en vez de asumir ninguna de las dos cosas.
 - Asignar ID canónico `{APP}-B{NN}-T{NN}` (append-only) a cada caso
 - Incorporar la estrategia de testing como sección del propio plan (apartado «Estrategia»), nunca
   como entregable Markdown separado — evita duplicar el mismo contenido en dos sitios
-- Entregar siempre en Markdown + HTML corporativo (`scripts/generate_test_plan_html.py`)
+- Entregar la fuente Markdown corporativa; Mother genera el HTML con su conversor determinista registrado para `test-plan.md`
 - Incorporar marco normativo (LCSP/ENS/RGPD/WCAG) cuando el proyecto lo requiera
 
 ## Restricciones
@@ -245,10 +254,12 @@ sección no se reconozca como entregable y se pierda.
 
 Dentro de esa sección, sigue la estructura completa de `apb-qa-test-plan-v1.0` §«Formato de
 Salida» (Alcance, Estrategia, Marco Normativo si aplica, Casos de Prueba con ID canónico, Datos de
-Prueba, Cronograma, Riesgos, Criterios de Entrada/Salida, Matriz de Trazabilidad). Genera también
-la versión HTML con `scripts/generate_test_plan_html.py` tal y como exige esa skill — es
-`test-plan.html`, no `test-plan.md`, el entregable real que Mother marca `requiere-aprobacion`
-(ver «📤 Output Generado»).
+Prueba, Cronograma, Riesgos, Criterios de Entrada/Salida, Matriz de Trazabilidad). Entrega la fuente
+Markdown; Mother genera `test-plan.html` de forma determinista con su conversor corporativo integrado
+antes de solicitar aprobación (`ApprovalKind.Artifact`). No intentes invocar ni localizar el script
+Python externo y no bloquees el plan solo porque ese archivo de implementación no esté disponible
+en el contexto del modelo. Si no puedes leer el archivo de plantilla, utiliza el contrato de formato
+incluido en la skill; bloquea únicamente si faltan requisitos funcionales indispensables.
 
 Si el plan queda bloqueado por falta de acceso o información (p. ej. no se pudo leer el repo),
 incluye igualmente la sección con el título exacto y explica ahí, brevemente, el motivo del
@@ -263,6 +274,9 @@ bloqueo y qué haría falta para desbloquearlo — nunca omitas la sección ente
 | 1.0.1 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige regresión real, detectada al lanzar por primera vez `apb-wf-qa-evidence-v1.0` contra Truck Center tras el 1.0.0:** `test_types` se había declarado aquí como texto plano opcional, sin el `tipo: dynamic-multiselect[...]` que sí declara `apb-agent-qa-auto-v1.0` para la misma clave. Como este agente pasa a ser el PRIMERO del workflow, `FormSchemaGenerator.ForWorkflow` (Mother) se queda con ESTA definición para el campo compartido `test_types` y descarta la de `apb-agent-qa-auto-v1.0` — el formulario del workflow perdía el selector multicheck real (casilla "Todas" permanentemente sin efecto, 0 opciones). Corregido declarando aquí el mismo tipo y las mismas seis opciones, palabra por palabra, que `apb-agent-qa-auto-v1.0`. No afecta a ningún agente invocado en solitario (fuera de un workflow, cada uno sigue usando su propia definición). |
 | 1.0.2 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Corrige bloqueo real en el primer intento end-to-end contra Truck Center** (tras resolver el routing de proveedor en Mother, PR separado): el agente interpretaba `qa_mode: plan_and_execute` — input compartido a nivel de workflow, irrelevante para él — como una petición de combinar planificación y ejecución, y bloqueaba la ejecución citando su propio propósito de solo planificar; además trataba un 404/carpeta vacía al comprobar `docs/qa/`/`docs/` en `app_repo` como un fallo de la detección de `previous_plan`, en vez de como su resultado esperado cuando no existe ningún plan previo. Corregido en el Prompt de Sistema (`## Misión` instruye explícitamente a ignorar `qa_mode`; `## Detección de plan previo` distingue "no encontrado" de un fallo real de la herramienta `github`). |
 | 1.0.3 | 2026-12-08 | Claude (Anthropic), a petición de Débora | **Refina el 1.0.2 con la causa real, confirmada en el log del backend:** el agente seguía bloqueando `previous_plan` tras un 404 limpio (`gh api` contra el repo/ruta confirma que la ruta no existe) porque el fix anterior pedía distinguir "no encontrado" de "fallo del tool" sin decir CÓMO — el tool `get_file_contents`/`github` de Mother reporta un 404 como una excepción de protocolo MCP (`McpProtocolException: ... Not Found: Resource not found: Not Found`), indistinguible a simple vista de un fallo real. Corregido con el patrón de texto exacto a reconocer (`"Not Found"`/`"Resource not found"`/`404` en el mensaje de error = no existe, cualquier otro texto = fallo real del tool) y la instrucción de no reintentar la misma ruta más de una vez. |
+| 1.1.0 | 2026-12-11 | APB AI Framework | Aclara que el agente entrega Markdown y Mother genera el HTML mediante `TestPlanHtmlGenerator`; no se debe bloquear por falta de acceso del LLM al script Python o a la plantilla si el contrato de formato está incluido en la skill. |
+| 1.2.0 | 2026-12-13 | APB AI Framework | Declara `app_repo` obligatorio solo en workflows y opcional en ejecución individual; Mother conserva la clave canónica y el requisito condicional en el formulario de QA. |
+| 1.3.0 | 2026-12-13 | APB AI Framework | Aclara que la ausencia de runners/CI/Docker no bloquea la planificación; Mother ejecuta o bloquea las suites en fases posteriores a la aprobación humana del plan. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

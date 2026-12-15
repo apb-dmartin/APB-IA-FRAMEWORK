@@ -1,7 +1,7 @@
 ---
 id: "std-test-plan-v1.0"
 name: "Estándar Corporativo de Planes de Pruebas"
-version: "1.9.0"
+version: "1.11.0"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 policy_ref: "STANDARD_QA (context/apb/standards/STANDARD_QA.md)"
@@ -337,6 +337,26 @@ Tanto el **plan** como el **informe de ejecución** se generan siempre en **dos 
   puesto de trabajo): desplegar `prov-azure-qa-runtime-v1.0` (ver `HANDOFF_TECNICOS.md` QA3-2) — mientras
   no esté desplegado, esta verificación manual es la única salvaguarda.
 
+### 7.3 Informe independiente por suite y resumen
+
+En una ejecución, cada suite solicitada produce un paquete independiente, también cuando queda
+`blocked`, `not_run` o `no_evaluable`. El paquete contiene su informe `.md` + `.html`, los IDs
+canónicos cubiertos/no ejecutados y sus motivos, repo/ref/SHA, entorno, fecha, versión de herramienta,
+resultado original del runner y enlaces a los artefactos originales. Mother conserva la procedencia
+de cada evidencia; los informes no reemplazan TRX/JSON/vídeo ni convierten el estado del workflow en
+un resultado de QA.
+
+Además se genera un resumen global `.md` + `.html` que enlaza todos los informes por suite y declara
+la completitud del alcance. El ZIP descargable agrupa el plan aprobado, cada informe de suite, el
+resumen y sus evidencias binarias; cualquier subida o comentario en Jira requiere confirmación humana.
+La evidencia visual WebM se almacena fuera del JSON de ejecución y se referencia por ID de artefacto;
+no se convierte a texto ni se omite silenciosamente cuando excede los límites del runner.
+
+**Seguridad de runners funcionales:** si el runner E2E tiene egress no restringido y puede leer
+`storageState`, el snapshot exacto del código debe tener autorización humana explícita antes de
+ejecutarlo. Una allowlist por SHA documenta esa confianza, pero no sustituye a un control técnico de
+egress; no procesar código/sesiones sensibles hasta que la red permita alcanzar solo el target QA.
+
 ---
 
 ## 8. No-regresión de rendimiento
@@ -549,6 +569,20 @@ Un plan de pruebas es conforme cuando:
       traza a su criterio de aceptación.
 - [ ] **Acta de aprobación del informe (§6.2):** el informe de ejecución incluye el acta (Funcional +
       Desarrollador), persistida en el `.md` y reflejada en Jira; el agente no se autoaprueba.
+- [ ] **Informes por suite (§7.3):** cada suite solicitada tiene su informe `.md` + `.html`, incluidos
+      `blocked/not_run`; existe además un resumen global `.md` + `.html` y los enlaces/artefactos quedan
+      relacionados con el plan aprobado.
+- [ ] **Sonar actual:** Quality Gate/issues se vinculan a la rama y SHA de la ejecución. Un análisis
+      anterior o sin SHA verificable queda `no_evaluable`; nunca se declara compliance a partir de un
+      resultado histórico no vinculado.
+- [ ] **POLICY_QA:** el checklist de controles refleja proyecto `Compliance`/`Legacy`, entorno
+      `TST`/`PRE`/`PRO`, los umbrales aplicables y las excepciones Jira vigentes. Desviaciones con
+      ticket o excepción ausentes requieren propuesta, no cierre silencioso.
+- [ ] **Egress de QA con red:** `TrustedNetworkedQaSnapshots` solo autoriza el SHA revisado y no es
+      firewall. Mother debe comprobar imagen `egress-proxy`, red Docker interna con gateway mode
+      `isolated` (sin IP gateway del host) y el probe en esa red: target permitido, origen externo
+      denegado, conexión directa a Internet y puerto host no allowlisted bloqueados. Si falta la imagen,
+      el probe falla o expira, marcar `blocked/not_run`; nunca degradar a `bridge` ni procesar sesiones sensibles.
 
 > **Generado por IA:** Claude (Anthropic), Sesión QA-2 del APB AI Framework.
 > **Validado por humano:** _pendiente — completar nombre/rol antes de pasar a `candidate`._
@@ -559,6 +593,8 @@ Un plan de pruebas es conforme cuando:
 
 | Versión | Fecha | Cambio |
 |---------|-------|--------|
+| 1.11.0 | 2026-12-13 | Sustituye el requisito genérico de aislamiento E2E por los gates ejecutables de red interna/gateway `isolated`, proxy allowlist y probe previo al runner, incluido el bloqueo de acceso directo al host; mantiene la autorización `owner/repo@SHA` como control humano separado. |
+| 1.10.0 | 2026-12-13 | **§7.3** exige un informe `.md`/`.html` independiente por suite más resumen global y paquete enlazado con plan/Jira; vídeo WebM persistido fuera del JSON de ejecución; E2E exige evidencia visual completa. Añade el control explícito del riesgo de egress de runners (`HostTargetOnly` bridge) y la autorización exacta de snapshot como gate humano, sin presentarla como firewall. |
 | 1.0.0 | 2026-07-02 | Creación del estándar (orden de fuentes, procedencia múltiple, unificación, secciones obligatorias, gobernanza, no-regresión). |
 | 1.1.0 | 2026-07-02 | **§3.1 Principio de conservación** (regla no negociable): unificar es un superconjunto — conserva pruebas **y** todo el contenido narrativo; la pérdida silenciosa es defecto bloqueante. Ítem añadido al checklist §10. Refuerza el check #21 del validador. Origen: feedback de Débora tras detectar pérdida de contenido (incidencias históricas) en el ejemplo unificado. |
 | 1.2.0 | 2026-07-03 | **§3.2 Identificador canónico y crecimiento** (`{APP}-B{NN}-T{NN}` append-only, migración con columna «Legado» — resuelve la ruptura de correlación plan↔informe al añadir pruebas a un bloque existente). **§6.1 Gobernanza por aplicación** (owner nombrado, cadencia por release, ciclo de vida `GOVERNANCE.md`). **§7.1 Entrega dual Markdown + HTML** obligatoria (cabecera azul + logo APB, nav lateral, acordeón nativo por bloque, sin DevExpress/CDN). 3 ítems añadidos al checklist §10. Origen: feedback de Débora. |

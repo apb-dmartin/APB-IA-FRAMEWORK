@@ -2,7 +2,7 @@
 id: "apb-qa-unit-test-gen-v1.0"
 name: "Generación de Pruebas Unitarias (mínimo 80%)"
 description: "Generar automáticamente tests unitarios para código .NET/C# (xUnit) y JavaScript/TypeScript (Vitest/Jest), alcanzando como mínimo el 80% de cobertura de código. Incluye casos de éxito, error, edge cases y eventos, con fixtures anonimizados RGPD."
-version: "1.5.0"
+version: "1.7.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -13,7 +13,7 @@ depends_on:
   - "prov-apb-knowledge-v1.0"  # Contexto corporativo APB
   - "prov-github-v1.0"  # GitHub (evidencia automática)
   - "prov-dotnet-test-runner-v1.0"  # Resultados reales de unitarias .NET en Mother
-  - "prov-qa-test-authoring-v1.0"  # list_untested_classes/stage_new_test_file/publish_staged_tests — generación real de tests NUEVOS, asignada ahora a apb-agent-qa-test-author-v1.0
+  - "prov-qa-test-authoring-v1.0"  # Inspección, staging de tests nuevos/actualizados y handoff aislado
 
 ---
 
@@ -25,8 +25,8 @@ depends_on:
 > duplicado en el repo de origen.
 
 > **Reasignación (2026-12-10):** esta skill pasa de `apb-agent-qa-auto-v1.0` a
-> `apb-agent-qa-test-author-v1.0` — nuevo agente de primer nivel responsable en exclusiva de generar
-> tests **nuevos** (código sin cobertura). `apb-agent-qa-auto-v1.0` sigue ejecutando lo que ya exista
+> `apb-agent-qa-test-author-v1.0` — agente de primer nivel responsable de crear y mantener tests
+> en overlay. `apb-agent-qa-auto-v1.0` sigue ejecutando lo que ya exista
 > en el repo real, sin cambios funcionales. Ver `prov-qa-test-authoring-v1.0` para la herramienta
 > real que por fin respalda el proceso descrito abajo.
 
@@ -97,22 +97,27 @@ Al crear nuevo código sin tests, al detectar baja cobertura en SonarQube, o com
 
 Aplica el `qa_mode` y el alcance heredados del QA Automation Agent. En `plan_only`, genera propuestas pero no ejecutes: los casos son `not_run (modo plan_only)`. En `plan_and_execute`, Mother hace el preflight del repo/ref y orquesta las suites .NET seleccionadas tras la aprobación humana del plan. Esta skill no solicita rutas locales ni invoca directamente `dotnet_test_runner`; basa cualquier informe de pass/fail/cobertura exclusivamente en resultados estructurados adjuntados por Mother. Si falta runner o resultado, decláralo `blocked/not_run` o `failed`; nunca simules ejecución.
 
-### Generación real de tests NUEVOS (apb-agent-qa-test-author-v1.0)
+### Autoría y mantenimiento real de tests (apb-agent-qa-test-author-v1.0)
 
-Cuando esta skill se invoca desde `apb-agent-qa-test-author-v1.0` (generación de tests para código
-sin cobertura, nunca para modificar tests existentes), los pasos 1-8 de arriba se ejecutan igual,
-pero el resultado real se produce así, con `prov-qa-test-authoring-v1.0`:
+Cuando se invoca desde `apb-agent-qa-test-author-v1.0`, crea tests para huecos detectados y puede
+actualizar tests existentes insuficientes cuando el plan lo justifique. Todo cambio se limita al
+overlay del SHA fijado, mediante `prov-qa-test-authoring-v1.0`:
 
-1. Llama a `list_untested_classes` para obtener las clases candidatas sin test correspondiente
-   (heurística por nombre de fichero — repásala con criterio antes de generar nada).
-2. Para cada clase que decidas cubrir, registra el fichero completo con `stage_new_test_file`
-   (ruta relativa dentro de un proyecto de test ya descubierto, contenido, motivo).
-3. Al terminar, llama una sola vez a `publish_staged_tests`, documentando en
-   `pendingImprovementsSummary` cualquier mejora pendiente detectada en tests ya existentes (sin
-   tocarlos — esa acción queda fuera de alcance de esta versión).
-
-Ninguna de estas tres acciones escribe en el repositorio real ni abre PR — Mother solo deja el
-contenido listo como artefacto descargable.
+1. Llama a `list_untested_classes` para obtener candidatos por heurística. Para cada clase, usa
+   `inspect_qa_snapshot` para recibir el SUT y solo la lista compacta de paths/tamaños de tests;
+   nunca solicites todos los contenidos de tests en una respuesta.
+2. Inspecciona los tests existentes relacionados, uno por uno mediante `inspect_qa_test_file` (máximo
+   128 KB cada uno). Si uno queda `blocked`, no lo actualices y deja el motivo.
+3. Usa `stage_new_test_file` para rutas nuevas o `stage_updated_test_file` para cambiar un test
+   candidato existente. Mother exige que el SHA-256 del fichero original siga coincidiendo antes de
+   reemplazarlo únicamente dentro del overlay. Si no existe proyecto de tests, crea uno solo en el
+   overlay cuando TFM/dependencias/convenciones se puedan inferir del repo aprobado.
+4. Publica el handoff para QA Automation, que compilará y ejecutará los tests en el runner aislado del
+   mismo snapshot. La cobertura/resultados solo se reportan a partir del TRX/coverage real.
+5. Documenta tests/casos no generados o no actualizados. Mother conserva los ficheros y cambios como
+   artefactos descargables; Entregables puede ofrecer publicar todo o una selección mediante PR, solo
+   con diff y confirmación explícita del usuario. No hay escritura en GitHub durante authoring/ejecución
+   ni merge automático.
 
 ## Ejecución y evidencia
 
@@ -338,6 +343,8 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
+| 1.7.0 | 2026-12-13 | APB AI Framework | Permite actualizar tests existentes solo tras inspección individual/hash SHA-256 y ejecución del cambio en overlay; conserva tests sintéticos, límites de privacidad y aprobación humana para publicar. |
+| 1.6.0 | 2026-12-10 | APB AI Framework | Añade lectura del snapshot exacto, scaffold condicional de proyecto en overlay, handoff obligatorio a ejecución aislada y publicación opcional posterior por PR desde Entregables. |
 | 1.0.0 | 2026-06-20 | QA APB | Creación inicial (alcance .NET/C#) |
 | 1.1.0 | 2026-06-24 | Arquitectura APB | Fusión con `apb-unit-test-generator` (apb-ai-skills): ampliado a JS/TS, ejemplos de código, eventos, vínculo RGPD |
 | 1.2.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
