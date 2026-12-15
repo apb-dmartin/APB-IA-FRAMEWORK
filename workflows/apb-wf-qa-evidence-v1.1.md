@@ -12,6 +12,7 @@ agents:
   - "apb-agent-qa-test-author-v1.1"
   - "apb-agent-qa-auto-v1.1"
   - "apb-agent-quality-compliance-v1.1"
+  - "apb-agent-qa-corrector-v1.0"
   - "apb-agent-documentation-v1.0"
   - "apb-agent-governance-v1.0"
   - "apb-agent-release-manager-v1.0"
@@ -21,7 +22,7 @@ skills:
   - "apb-qa-accessibility-v1.0"
 human_checkpoints:
   - "Aprobación humana del plan antes de crear/ejecutar tests"
-  - "Revisión humana de correcciones y de cualquier escritura Jira/GitHub"
+  - "Revisión humana del diff de las correcciones antes de abrir la PR en borrador, y de cualquier escritura Jira/GitHub"
   - "Decisión humana final de release"
 created_date: "2026-12-14"
 review_date: "2026-12-14"
@@ -47,7 +48,8 @@ Una ejecución produce un plan aprobado, tests implementados en overlay y result
 5. **Mother:** aplica artefactos al overlay fijado, genera scaffolds seguros cuando sea posible, prepara dependencias sin pasar secretos al runner y ejecuta todas las suites seleccionadas de forma independiente. Un fallo no impide intentar las demás.
 6. **QA Automation v1.1:** contrasta plan, IDs asociados, contadores reales, TRX/reportes y vídeos; cero tests ejecutados nunca es PASS.
 7. **Quality Compliance v1.1:** evalúa POLICY_QA con la evidencia local. Sonar/Jira ausentes quedan `no_evaluable`; no bloquean la elaboración de informes locales ni convierten esa falta en conformidad.
-8. **Documentación, gobernanza y release:** producen entregables separados por suite y un resumen. Los resultados incompletos se mantienen `NO-GO/no_evaluable`; la decisión de release es humana.
+8. **QA Corrector v1.0:** parte de la lista única de hallazgos (tests, vulnerabilidades, Sonar y POLICY_QA) y propone el código que los corrige, o el motivo por el que no puede. No escribe en GitHub: la persona revisa el diff y confirma la PR en borrador.
+9. **Documentación, gobernanza y release:** producen entregables separados por suite y un resumen. Los resultados incompletos se mantienen `NO-GO/no_evaluable`; la decisión de release es humana.
 
 ## 📡 Contratos de Output Inter-Agente
 
@@ -58,6 +60,8 @@ Una ejecución produce un plan aprobado, tests implementados en overlay y result
 | Autor v1.1 → Mother | Handoff tipado con paths, repo/ref/SHA y `CoveredTestCaseIds`; los specs Playwright se agregan a `Specs` y se ejecutan todos. |
 | Mother → QA Auto v1.1 | Evidencia real por repo/suite, IDs generados, estado, contadores, artefactos TRX/Playwright y vídeos disponibles. |
 | QA Auto → Compliance v1.1 | Informe, plan y resultados estructurados. Jira/Sonar pueden faltar y quedar no evaluables. |
+| Mother y Compliance v1.1 → Corrector v1.0 | `list_qa_findings`: origen, repo, commit, suite, caso, regla, severidad, fichero y línea. |
+| Corrector v1.0 → persona | Ficheros corregidos con hash del original y `qa-corrections.json`; sin ejecutar hasta que se validen en su rama. |
 
 ## Reglas de ejecución y evidencia
 

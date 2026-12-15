@@ -18,6 +18,9 @@ depends_on:
 
 # QA Policy Fix-Loop Subagent
 
+> **Alcance:** solo el workflow de code review (`apb-wf-code-review-v1.0`). En el workflow QA, las correcciones de
+> tests, Sonar y `POLICY_QA` las propone `apb-agent-qa-corrector-v1.0`; no uses este subagente allí.
+
 ---
 
 ## 🧠 Prompt de Sistema
