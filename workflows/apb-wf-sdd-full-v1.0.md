@@ -2,7 +2,7 @@
 id: "apb-wf-sdd-full-v1.0"
 name: "Spec Driven Development"
 description: "Ciclo completo de desarrollo dirigido por especificaciones, desde el descubrimiento de negocio hasta el release, integrando todos los agentes del framework APB."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -52,7 +52,8 @@ graph TD
     G --> H[Governance Agent]
     H --> I[Release Manager Agent]
     I --> J[Documentation Agent]
-    J --> K[Release]
+    J --> L[Change Manager]
+    L --> K[Release]
 ```
 
 ## 🎭 Agentes Participantes
@@ -69,6 +70,7 @@ graph TD
 | 8 | Governance Agent | Validación de gobierno | `apb-gov-compliance`, `apb-gov-standards`, `apb-gov-policy-check` |
 | 9 | Release Manager Agent | Coordinación de release | `apb-qa-release-ready` |
 | 10 | Documentation Agent | Documentación final | `apb-doc-adr`, `apb-doc-swagger`, `apb-doc-manual` |
+| 11 | Change Manager | RFC y aprobación CAB del cambio a producción | `apb-ops-change-management` |
 
 ## 📡 Contratos de Output Inter-Agente
 
@@ -83,6 +85,7 @@ graph TD
 | `apb-agent-qa-auto-v1.0` | `apb-agent-governance-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-governance-v1.0` | `apb-agent-release-manager-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-release-manager-v1.0` | `apb-agent-documentation-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
+| `apb-agent-documentation-v1.0` | `apb-agent-change-manager-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 
 ## 📋 Fases del Workflow
 
@@ -135,6 +138,10 @@ graph TD
 - Documentación Swagger/OpenAPI
 - Manual del sistema
 - Registro de evidencias
+
+### Fase 9: Gestión del Cambio (Change Manager)
+- RFC del cambio a producción con plan de rollback
+- Preparación de la evaluación para el CAB (la aprobación la da el CAB, no el agente)
 
 ## 📥 Input Inicial
 
@@ -224,6 +231,7 @@ inputs:
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Documentado el paso 11 (Change Manager), que ya estaba en `agents:` sin fila en la tabla ni fase (revisión F-02) |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
