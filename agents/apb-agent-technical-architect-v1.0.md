@@ -2,7 +2,7 @@
 id: "apb-agent-technical-architect-v1.0"
 name: "Technical Architect"
 description: "Agente especializado en diseño técnico y arquitectura de soluciones. Responsable de traducir el modelo de dominio en arquitectura técnica, diseñar APIs, definir patrones de comunicación entre servicios, y generar planes técnicos ejecutables."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -95,11 +95,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Documento de arquitectura técnica (`architecture-design.md`)
-- Contratos API (OpenAPI/Swagger)
-- Plan técnico con fases y dependencias
-- Diagramas C4 (nivel 1-3)
-- Validación de arquitectura contra estándares
+- Documento de arquitectura técnica (`architecture-design.md`) (tipo: fichero): plan técnico por fases, diagramas C4 (nivel 1-3, Mermaid) y validación contra estándares como secciones
+- Contratos API OpenAPI/Swagger (`api-contracts.md`) (tipo: fichero, opcional, por-defecto: si)
 
 ## 🚫 Límites y Restricciones
 
@@ -202,6 +199,7 @@ OpenAPI/Swagger (YAML/JSON), no aplica el estándar HTML.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
