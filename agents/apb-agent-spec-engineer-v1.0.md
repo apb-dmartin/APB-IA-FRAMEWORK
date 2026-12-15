@@ -2,7 +2,7 @@
 id: "apb-agent-spec-engineer-v1.0"
 name: "Spec Engineer"
 description: "Agente especializado en la ingeniería de especificaciones funcionales y técnicas. Transforma el output del Business Analyst en especificaciones detalladas, genera backlog ágil, realiza estimaciones COSMIC y asegura la trazabilidad entre requisitos y especificaciones."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Análisis Funcional <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -97,11 +97,10 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Especificación funcional detallada (`system-spec.md`)
-- Backlog ágil estructurado con épicas, historias y tareas
-- Estimación COSMIC Function Points con justificación
-- Matriz de trazabilidad requisitos ↔ especificaciones
-- Informe de validación adversarial (si aplica)
+- Especificación funcional detallada (`system-spec.md`) (tipo: fichero): incluye la matriz de trazabilidad requisitos ↔ especificaciones como sección
+- Backlog ágil con épicas, historias y tareas (`backlog.md`) (tipo: fichero, opcional, por-defecto: si)
+- Estimación COSMIC Function Points (`cosmic-estimate.md`) (tipo: fichero, opcional, por-defecto: no)
+- Informe de validación adversarial (`adversarial-validation.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -212,6 +211,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

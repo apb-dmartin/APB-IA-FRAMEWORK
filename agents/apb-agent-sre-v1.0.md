@@ -2,7 +2,7 @@
 id: "apb-agent-sre-v1.0"
 name: "SRE Agent"
 description: "Agente especializado en fiabilidad del sistema, observabilidad y operaciones de producción. Responsable de diseñar SLOs y error budgets, definir estrategias de observabilidad, realizar Production Readiness Reviews, analizar root causes, y generar runbooks operacionales."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "SRE <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,10 @@ Agente especializado en fiabilidad del sistema, observabilidad y operaciones de 
 
 ## 📤 Output Generado
 
-- Definición de SLOs, SLIs y error budgets
-- Diseño de observabilidad (`observability-design.md`)
-- Informe de PRR con findings y recomendaciones
-- Análisis RCA con acciones preventivas
-- Runbooks operacionales para servicios críticos
+- Informe SRE (`sre-report.md`) (tipo: fichero): SLOs, SLIs, error budgets y diseño de observabilidad como secciones
+- Informe de PRR con findings (`prr-report.md`) (tipo: fichero, opcional, por-defecto: no)
+- Análisis RCA con acciones preventivas (`rca.md`) (tipo: fichero, opcional, por-defecto: no)
+- Runbooks operacionales (`runbooks.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -190,6 +189,7 @@ Agente especializado en fiabilidad del sistema, observabilidad y operaciones de 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

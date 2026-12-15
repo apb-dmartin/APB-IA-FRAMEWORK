@@ -2,7 +2,7 @@
 id: "apb-agent-governance-v1.0"
 name: "Governance Agent"
 description: "Agente especializado en gobierno de arquitectura, cumplimiento y estándares corporativos. Responsable de validar que todos los artefactos cumplen con estándares APB, mantener el catálogo de IA, y gestionar políticas y excepciones."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Gobierno TI <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -146,11 +146,8 @@ Siempre generas un informe estructurado:
 
 ## 📤 Output Generado
 
-- Informe de validación de cumplimiento
-- Actualización de estándares (propuestas)
-- Métricas de gobierno del framework
-- Evidencias de auditoría
-- Recomendaciones de mejora de gobierno
+- Informe de gobierno (`governance-report.md`) (tipo: fichero): validación de cumplimiento, métricas, evidencias de auditoría y recomendaciones como secciones
+- Propuestas de actualización de estándares (`standards-proposals.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -254,6 +251,7 @@ Secciones (como `<h2>` del mismo documento, o como listas/tablas cuando no son p
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial + fusión prompt de sistema |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

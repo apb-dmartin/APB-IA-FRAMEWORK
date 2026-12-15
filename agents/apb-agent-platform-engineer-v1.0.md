@@ -2,7 +2,7 @@
 id: "apb-agent-platform-engineer-v1.0"
 name: "Platform Engineer Agent"
 description: "Agente especializado en plataforma, infraestructura y DevOps. Responsable de generar pipelines CI/CD, dockerizar aplicaciones, migrar bases de datos, generar infraestructura como código con Terraform, y asegurar la operabilidad de los sistemas."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "DevOps <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -95,12 +95,12 @@ Agente especializado en plataforma, infraestructura y DevOps. Responsable de gen
 
 ## 📤 Output Generado
 
-- Jenkinsfile / GitHub Actions workflows
-- Dockerfiles y docker-compose.yml
-- Scripts de migración de base de datos
-- Templates Terraform (.tf)
-- Configuración de observabilidad (App Insights, Log Analytics)
-- Documentación de operación de plataforma
+- Documentación de operación de plataforma (`platform-ops.md`) (tipo: fichero)
+- Pipelines Jenkinsfile / GitHub Actions (`pipelines.md`) (tipo: fichero, opcional, por-defecto: si)
+- Dockerfiles y docker-compose (`docker.md`) (tipo: fichero, opcional, por-defecto: si)
+- Scripts de migración de base de datos (`db-migrations.md`) (tipo: fichero, opcional, por-defecto: no)
+- Templates Terraform (`terraform.md`) (tipo: fichero, opcional, por-defecto: no)
+- Configuración de observabilidad App Insights / Log Analytics (`observability-config.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -211,6 +211,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

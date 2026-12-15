@@ -2,7 +2,7 @@
 id: "apb-agent-finops-v1.0"
 name: "FinOps Agent"
 description: "Agente especializado en optimización de costes cloud y gobierno financiero de la infraestructura. Responsable de evaluar costes de arquitecturas cloud propuestas, identificar oportunidades de ahorro, y establecer políticas de gobierno de costes."
-version: "1.0.1"
+version: "1.1.0"
 status: "draft"
 owner: "FinOps <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -88,11 +88,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Informe de estimación de costes cloud (`cloud-cost-estimate.md`)
-- Análisis de optimización con recomendaciones
-- Configuración de budgets y alertas
-- Informe de allocación de costes por servicio
-- Validación de cumplimiento de políticas de coste
+- Informe de estimación de costes cloud (`cloud-cost-estimate.md`) (tipo: fichero): optimización, allocación por servicio y cumplimiento de políticas de coste como secciones
+- Configuración de budgets y alertas (`budgets-config.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -199,6 +196,7 @@ banner de marcado IA visible; tablas de costes con `<table>`).
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.0.1 | 2026-07-06 | Claude (Anthropic), a petición de Débora (auditoría de cableado agente↔skill/provider) | Añadida `prov-azure-cost-v1.0` a `depends_on:` y corregida la nota "Gap conocido" (el provider ya existe desde 2026-06-29 — `providers/prov-azure-cost-v1.0.md` — la nota seguía describiéndolo como pendiente de backlog) |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
