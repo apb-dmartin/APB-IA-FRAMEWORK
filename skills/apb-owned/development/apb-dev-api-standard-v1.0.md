@@ -52,7 +52,7 @@ Esta skill:
 |------|-----|-------------|
 | skill | `apb-arch-api-contract-v1.0` | Principios de diseño de APIs |
 | skill | `apb-sec-owasp-v1.0` | Reglas de seguridad para APIs |
-| context | `context/apb/standards/api-standards.md` | Estándares de APIs APB |
+| context | `context/apb/standards/STANDARD_ARCHITECTURE.md` | Estándares de APIs APB |
 
 ## 5. Prompt del Sistema
 

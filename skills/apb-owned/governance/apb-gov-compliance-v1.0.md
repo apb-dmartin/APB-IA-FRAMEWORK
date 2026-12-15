@@ -89,7 +89,7 @@ Validar que diseños de arquitectura, decisiones técnicas y especificaciones cu
 - [ ] No se incluyen secretos ni datos sensibles del sistema evaluado.
 
 ## Stack y Tecnologías
-- Arquitectura de referencia: `context/apb/standards/architecture-ref.md`
+- Arquitectura de referencia: `context/apb/standards/STANDARD_ARCHITECTURE.md`
 - Estándares: `context/apb/standards/`
 - Parseo: Markdown AST, diagramas Mermaid/PlantUML
 - Formatos: Markdown, Excel para matriz detallada

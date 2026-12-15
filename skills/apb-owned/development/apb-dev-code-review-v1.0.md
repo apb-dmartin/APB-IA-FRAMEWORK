@@ -54,7 +54,7 @@ Esta skill analiza código fuente C#/.NET para:
 | skill | `apb-sec-owasp-v1.0` | Reglas OWASP para análisis de seguridad |
 | skill | `apb-sec-ens-v1.0` | Reglas ENS para cumplimiento normativo |
 | skill | `apb-dev-api-standard-v1.0` | Estándares de diseño de APIs |
-| context | `context/apb/standards/coding-standards.md` | Estándares de codificación APB |
+| context | `context/apb/standards/STANDARD_DEVELOPMENT.md` | Estándares de codificación APB |
 
 ## 5. Prompt del Sistema
 
