@@ -2,7 +2,7 @@
 id: "apb-agent-data-governance-v1.0"
 name: "Data Governance"
 description: "Agente de gobernanza de datos para APB. Asiste en el cumplimiento del RGPD y el ENS en el tratamiento de datos: mantiene el registro de actividades de tratamiento (art. 30 RGPD), coordina la realización de DPIAs (art. 35 RGPD), evalúa el impacto de privacidad de nuevos proyectos y gestiona los derechos de los interesados. Actúa como soporte al DPO (Delegado de Protección de Datos) de APB."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "DPO APB <dpo@portdebarcelona.cat>"
 domain: "governance"
@@ -133,7 +133,13 @@ Solicitud recibida de ciudadano/empleado
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Informe de privacidad y gobierno del dato (`data-governance-report.md`) (tipo: fichero): screening, estado de cumplimiento RGPD/ENS, inventario de DPA y respuesta a derechos de interesados como secciones, según la tarea
+- Fichas RAT (`rat.md`) (tipo: fichero, opcional, por-defecto: no)
+- Borrador de DPIA (`dpia.md`) (tipo: fichero, opcional, por-defecto: no)
+
+## Detalle de la salida
 
 - Fichas RAT (Registro de Actividades de Tratamiento) estructuradas por tratamiento
 - Borradores de DPIA con análisis de riesgos y medidas propuestas
@@ -207,7 +213,13 @@ Agente de gobernanza de datos para APB. Asiste en el cumplimiento del RGPD y el 
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## Historial de Cambios
@@ -215,6 +227,7 @@ Agente de gobernanza de datos para APB. Asiste en el cumplimiento del RGPD y el 
 | Versión | Fecha | Autor | Cambio |
 |---|---|---|---|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B, Bloque 3 |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

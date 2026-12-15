@@ -2,7 +2,7 @@
 id: "apb-agent-valoracion-tecnica-v1.0"
 name: "Agente de Valoración Técnica"
 description: "Ayuda a crear valoraciones nuevas o revisar valoraciones existentes en Jira de tareas técnicas, desarrollo, código y proyectos IT, combinando el sistema de valoración elegido por el usuario (COSMIC, Horas/Perfil o Catálogo técnico USM/UEC/UTA) con histórico real de Jira y una estimación de horas internas no contractual. El histórico se alimenta con cada valoración real para mejorar la fiabilidad con el tiempo."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "PMO APB <arquitectura@portdebarcelona.cat>"
 domain: "pm"
@@ -179,7 +179,12 @@ Solicitud recibida (objetivo + jira_ticket/descripción + enfoque)
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Informe de valoración técnica (`valoracion.md`) (tipo: fichero): sistemas aplicados, desglose, comparación con histórico, veredicto de desviación y, si hubo COSMIC, horas internas marcadas «no contractual»
+- Nueva entrada para `discovery/ESTIMATION_REFERENCES.md` (`estimation-reference-entry.md`) (tipo: fichero, opcional, por-defecto: no)
+
+## Detalle de la salida
 
 - **Valoración nueva o revisión**: informe con sistema(s) aplicado(s), desglose
   (CFP/horas/unidades de catálogo según corresponda), comparación con histórico
@@ -337,6 +342,7 @@ histórico real de Jira, sin forzar un sistema sobre otro salvo sugerencia expl�
 | 1.0.0 | 2026-07-08 | Claude (Anthropic), a petición de Débora | Creación inicial. Orquesta `apb-disc-cosmic-v1.0` (reescrita v2.0.0), `apb-pm-jira-estimation-review-v1.0` (ampliada v1.1.0) y `apb-pm-catalogo-servicios-v1.0` (nueva) — el enfoque de valoración lo elige el usuario, nunca se fuerza por la clasificación ANEXO |
 | 1.0.1 | 2026-07-08 | Claude (Anthropic), a petición de Débora | Corrección: `precio_unidad_catalogo` renombrado a `tarifa_hora_proveedor` — el catálogo USM/UEC/UTA (`apb-pm-catalogo-servicios-v1.0` v1.1.0) entrega horas de referencia, no un precio de mercado propio; el importe se calcula multiplicando por la tarifa/hora real que ya tiene APB del proveedor concreto |
 | 1.1.0 | 2026-07-08 | Claude (Anthropic), a petición de Débora | Débora confirmó que no tiene datos reales para las 8 categorías del catálogo USM/UEC/UTA marcadas "sin dato real" y pidió que el agente estime en el momento con criterio técnico, documentando el resultado como histórico. Añadido paso 3bis al flujo: estimación puntual (nunca de mercado) + marcado explícito "sin precedente real" + registro posterior en `discovery/ESTIMATION_REFERENCES.md` como primer precedente de esa categoría. Nuevo `human_review_point` |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle. |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

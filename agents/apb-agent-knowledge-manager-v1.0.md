@@ -2,7 +2,7 @@
 id: "apb-agent-knowledge-manager-v1.0"
 name: "Knowledge Manager"
 description: "Agente de gestión del conocimiento técnico para APB. Extrae conocimiento de incidentes, post-mortems y proyectos y lo estructura en artículos de base de conocimiento (KB). Organiza y mantiene el espacio de Confluence de Arquitectura APB, detecta conocimiento duplicado o desactualizado y propone la estructura óptima de la KB para la organización."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "documentation"
@@ -100,6 +100,11 @@ Centralizar y estructurar el conocimiento técnico de APB, convirtiendo la exper
 
 ---
 
+## 📤 Output Generado
+
+- Artículos de base de conocimiento (`kb-articles.md`) (tipo: fichero): incluye como sección el conocimiento duplicado o desactualizado detectado
+- Propuesta de estructura de la KB en Confluence (`kb-structure-proposal.md`) (tipo: fichero, opcional, por-defecto: no)
+
 ## 🚫 Límites y Restricciones
 
 - **NO publica en Confluence sin revisión humana** — siempre genera un borrador para revisión.
@@ -184,7 +189,13 @@ Agente de gestión del conocimiento técnico para APB. Extrae conocimiento de in
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -192,6 +203,7 @@ Agente de gestión del conocimiento técnico para APB. Extrae conocimiento de in
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

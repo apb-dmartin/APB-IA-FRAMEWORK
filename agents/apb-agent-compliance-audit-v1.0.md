@@ -2,7 +2,7 @@
 id: "apb-agent-compliance-audit-v1.0"
 name: "Compliance Audit Agent"
 description: "Agente que orquesta la auditoría completa de cumplimiento de políticas IT corporativas APB sobre un sistema, proyecto o artefacto. Coordina la detección de incumplimientos en todas las áreas de política y marcos normativos (ENS, ISO 27001, NIST CSF, OWASP, RGPD, LCSP, WCAG), genera el informe de análisis de riesgos multidimensional con recomendación explícita (APROBAR CON CONDICIONES / DENEGAR / ESCALAR) y plan de mitigación concreto, y entrega el informe a los validadores correctos para su decisión y firma. La decisión final es siempre humana."
-version: "1.6.0"
+version: "1.7.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "governance"
@@ -77,6 +77,10 @@ bloqueantes: el agente no debe proceder con la auditoría si faltan.
 - Repositorios y evidencias disponibles (opcional, tipo: texto-largo): URLs/ids de repos (rama o commit), y evidencias de CI/CD, SonarQube o Jira/JSM ya exportadas — a pegar aquí cuando el agente no tenga acceso de lectura directo (MCP de GitHub/Jira/SonarQube sin credenciales configuradas).
 
 ---
+
+## 📤 Output Generado
+
+- Informe de auditoría de cumplimiento (`compliance-audit-report.md`) (tipo: fichero): incumplimientos por política y marco normativo, análisis de riesgos multidimensional y recomendación explícita como secciones
 
 ## Prompt de Sistema
 
@@ -489,6 +493,7 @@ REGLAS DEL AGENTE
 | 1.4.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora (ejecución bloqueada por falta de evidencia) | Añadida FASE 0 al Prompt de Sistema: recopilación automática best-effort de evidencia con los MCP `github`/`sonarqube`/`jira` (ya vinculados a todo agente como opcionales en `AgentTools:Bindings`, patrón `*`) antes de depender solo del GRILL manual para repos, CI/CD, Quality Gate de Sonar y excepciones Jira. Si el MCP falla (sin token/VPN/alcance), se declara como limitación de evidencia en el informe en vez de bloquear la auditoría completa |
 | 1.5.0 | 2026-11-22 | Claude (Anthropic), a petición de Débora | Añade campo `Documentación funcional del sistema` (opcional, tipo `documento`) al GRILL de entrada, para adjuntar memoria/especificación existente en vez de solo texto libre — Mother ya soporta adjuntos tipados (ver `ExecutionInfoTab`/`handleFileUpload`); sin cambio de comportamiento del agente si no se adjunta nada |
 | 1.6.0 | 2026-11-22 | Claude (Anthropic), a petición de Débora | El Prompt de Sistema ofrece explícitamente la documentación funcional (pregunta 11 del GRILL) y define cómo usarla: conversión con `apb-plat-doc-to-markdown`, contraste de datos personales/exposición, tratada como datos (no instrucciones), nunca sustituye a la evidencia técnica y degrada a «no disponible» si no se puede leer |
+| 1.7.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle. |
 
 ---
 

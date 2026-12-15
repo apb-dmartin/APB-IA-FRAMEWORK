@@ -1447,14 +1447,7 @@ def validate_workflow_checkpoints(
 # (encabezado «Salida Principal/Esperada» o sección vacía). Trinquete: solo se permite que esta lista
 # DISMINUYA — un agente nuevo sin outputs legibles es WARNING (bloquea --strict); uno de esta lista es
 # INFO hasta que se corrija y se retire de aquí.
-KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS = {
-    "apb-agent-accessibility-auditor-v1.0", "apb-agent-api-product-manager-v1.0",
-    "apb-agent-change-manager-v1.0", "apb-agent-compliance-audit-v1.0",
-    "apb-agent-data-governance-v1.0", "apb-agent-db-v1.0", "apb-agent-ddd-v1.0",
-    "apb-agent-knowledge-manager-v1.0", "apb-agent-log-analyst-v1.0",
-    "apb-agent-observability-v1.0", "apb-agent-pm-v1.0", "apb-agent-problem-manager-v1.0",
-    "apb-agent-valoracion-tecnica-v1.0", "apb-agent-vendor-manager-v1.0",
-}
+KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS: set = set()  # vacío desde 2026-12-15 (estrategia de entregables 11.2)
 
 _OUTPUT_SECTION_NAMES = ("output generado", "outputs generados", "output")
 _OUTPUT_TOKENS = {"opcional", "optional", "obligatorio", "required", "elegir-destino",

@@ -20,6 +20,7 @@ import tempfile
 import textwrap
 import shutil
 import unittest
+from unittest import mock
 from pathlib import Path
 
 # Permite importar scripts/validate_repo.py sin instalar el paquete
@@ -1561,9 +1562,11 @@ class TestAgentOutputsParseable(unittest.TestCase):
         self.assertEqual(len(self._run().warnings), 1)
 
     def test_known_debt_is_info_not_warning(self):
-        known = sorted(vr.KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS)[0]
+        # El trinquete real está vacío desde 2026-12-15; se prueba el mecanismo con una entrada temporal.
+        known = "apb-agent-deuda-v1.0"
         self._agent(known, "## 📤 Salida Principal\n- Informe\n")
-        result = self._run()
+        with mock.patch.object(vr, "KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS", {known}):
+            result = self._run()
         self.assertEqual(result.warnings, [])
         self.assertTrue(any("deuda conocida" in i.message for i in result.infos))
 

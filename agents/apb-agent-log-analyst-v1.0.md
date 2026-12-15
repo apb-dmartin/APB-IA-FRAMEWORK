@@ -2,7 +2,7 @@
 id: "apb-agent-log-analyst-v1.0"
 name: "Log Analyst Agent"
 description: "Agente de diagnóstico y predicción de incidencias de infraestructura. Correlaciona logs multi-fuente (Azure Monitor, IIS/Apache/Tomcat, Oracle, K8s/AKS, red, Service Bus, Rancher, Container Apps) orquestando los 8 subagentes de diagnóstico por tecnología ya existentes. No se limita a diagnóstico a posteriori: detecta tendencias y umbrales que anticipan degradación antes de que se convierta en incidencia."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -139,7 +139,12 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | `known_thresholds` | Lista | Umbrales/SLOs ya definidos (de `apb-agent-sre-v1.0`), si existen | ❌ |
 | `confidence_floor` | enum | Nivel mínimo de confianza para escalar como alerta (`media`, `alta`) — default `media` | ❌ |
 
-## 📤 Salida Esperada
+## 📤 Output Generado
+
+- Análisis de logs (`log-analysis.md`) (tipo: fichero): correlación por fuente, árbol de causa raíz y tendencias como secciones
+- Alertas predictivas con confianza y ventana (`predictive-alerts.md`) (tipo: fichero, opcional, por-defecto: no)
+
+## Detalle de la salida
 
 ```
 log-analysis/
@@ -198,6 +203,7 @@ del pico de tráfico del próximo mes.
 |---|---|---|---|
 | 1.0.0 | 2026-07-07 | Claude (Anthropic), a petición explícita de Débora (pedido 3 veces en la misma sesión, 2026-07-06) | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 ---
 
@@ -293,5 +299,11 @@ incidencia.
 - Trazabilidad: agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```

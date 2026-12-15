@@ -2,7 +2,7 @@
 id: "apb-agent-db-v1.0"
 name: "Database Agent"
 description: "Agente especializado en operaciones de base de datos para el stack APB (Azure SQL / Oracle / PostgreSQL): generación, revisión y corrección de queries SQL, diseño de esquemas, migraciones y optimización de rendimiento. Todo output de escritura requiere revisión humana antes de ejecutarse en producción."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -120,7 +120,12 @@ Solicitud recibida
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Informe de base de datos (`db-report.md`) (tipo: fichero): diagnóstico o revisión, explicación paso a paso, impacto de rendimiento y checklist de validación pre-ejecución, según el modo
+- Query o script SQL/DDL versionado (`script.sql`) (tipo: fichero)
+
+## Detalle de la salida
 
 - **Generación**: Query SQL ejecutable + documentación inline + estimación de impacto de rendimiento
 - **Revisión**: Informe de problemas detectados (corrección, rendimiento, seguridad, mantenibilidad) + versión optimizada
@@ -189,7 +194,13 @@ Agente especializado en operaciones de base de datos para el stack APB (Azure SQ
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## Historial de Cambios
@@ -197,6 +208,7 @@ Agente especializado en operaciones de base de datos para el stack APB (Azure SQ
 | Versión | Fecha | Autor | Cambio |
 |---|---|---|---|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión 21 (#33) |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)
