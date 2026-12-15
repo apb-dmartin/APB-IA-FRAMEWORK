@@ -103,7 +103,7 @@ Generar documentación estructurada en formato Tagg (Text-based Architecture and
 **Prompt de invocación:**
 ```
 Genera documentación Tagg para el sistema de gestión de expedientes:
-- Componentes: API Gateway (Azure Front Door), Expedientes Service (.NET 8), Documentos Service (.NET 8), Notificaciones Service (.NET 8), BD Expedientes (Azure SQL), BD Documentos (Azure Blob Storage)
+- Componentes: API Gateway (Azure Front Door), Expedientes Service (.NET 10), Documentos Service (.NET 10), Notificaciones Service (.NET 10), BD Expedientes (Azure SQL), BD Documentos (Azure Blob Storage)
 - Interfaces: Front Door → Expedientes Service (HTTPS+JSON), Expedientes Service → BD (TDS), Expedientes Service → Notificaciones Service (Service Bus)
 - ADRs: ADR-0012 (uso de Service Bus), ADR-0015 (sharding de BD)
 ```

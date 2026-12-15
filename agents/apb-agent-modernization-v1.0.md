@@ -117,7 +117,7 @@ inputs:
     connection_string: "ref:akv/legacy-db-conn"
     sample_size: 1000
   modernization_goals:
-    - "Migrar a .NET 8"
+    - "Migrar a .NET 10"
     - "Descomponer en microservicios"
     - "Cloud-ready en Azure"
   strategy_options:

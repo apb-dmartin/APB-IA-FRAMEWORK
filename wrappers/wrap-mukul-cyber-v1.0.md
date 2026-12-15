@@ -55,7 +55,7 @@ Adapta el skill de ciberseguridad de mukul975 al stack tecnologico APB (Azure, .
 ```
 Skill: apb-sec-mitre-mapping-v1.0
   -> Wrapper: wrap-mukul-cyber-v1.0
-    -> Source: third-mukul-cybersecurity-arsenal-v1.0
+    -> Source: third-mukul-cyber-arsenal-v1.0
 ```
 
 ## Tags

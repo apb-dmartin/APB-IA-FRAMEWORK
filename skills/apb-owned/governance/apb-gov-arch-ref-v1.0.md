@@ -86,7 +86,7 @@ Validar que diseños y decisiones de arquitectura cumplen con la arquitectura de
 - [ ] No se incluyen secretos ni datos sensibles del sistema evaluado.
 
 ## Stack y Tecnologías
-- Arquitectura de referencia: `context/apb/standards/architecture-ref.md`
+- Arquitectura de referencia: `context/apb/standards/STANDARD_ARCHITECTURE.md`
 - Diagramas: C4 Model, Mermaid, PlantUML
 - Formatos: Markdown, PDF
 

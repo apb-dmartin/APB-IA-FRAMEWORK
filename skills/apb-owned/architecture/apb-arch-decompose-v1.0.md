@@ -92,7 +92,7 @@ Cuando se decide modernizar una aplicación monolítica legacy, o cuando el mono
 
 ## 🛠 Stack Tecnológico Relevante
 
-- .NET 8/9
+- .NET 10
 - Azure Service Bus (comunicación entre monolito y microservicios)
 - Azure API Management (fachada unificada)
 - Docker / AKS

@@ -123,7 +123,7 @@ inputs:
   ddd_model: "ddd-model.md"
   system_spec: "system-spec.md"
   stack_constraints:
-    - ".NET 8"
+    - ".NET 10"
     - "Azure Service Bus"
     - "Azure SQL"
     - "React / DevExtreme"

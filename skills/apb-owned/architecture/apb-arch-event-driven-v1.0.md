@@ -93,7 +93,7 @@ Cuando un sistema requiere comunicación asíncrona entre componentes, procesami
 
 - Azure Service Bus (broker corporativo)
 - CloudEvents 1.0
-- .NET 8/9 (Azure.Messaging.ServiceBus)
+- .NET 10 (Azure.Messaging.ServiceBus)
 - Azure Event Grid (para eventos de infraestructura)
 - Azure Monitor / Application Insights
 - Redis (para deduplicación/idempotencia)

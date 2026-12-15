@@ -42,7 +42,7 @@ Transformar el output bruto de una herramienta SAST en un plan de remediación a
 |---|---|---|---|
 | `sast_report` | JSON / XML / CSV | Informe exportado de SonarQube, Semgrep o Checkmarx | ✅ |
 | `service_name` | Texto | Nombre del servicio o aplicación analizada | ✅ |
-| `tech_stack` | Lista | Lenguajes y frameworks: .NET 8, Java 17, Python 3.11, etc. | ✅ |
+| `tech_stack` | Lista | Lenguajes y frameworks: .NET 10, Java 17, Python 3.11, etc. | ✅ |
 | `exposure_level` | Enum | `internal` / `external-staff` / `external-citizens` | ✅ |
 | `ens_category` | Enum | Categoría ENS del sistema: `basic` / `medium` / `high` | ❌ |
 | `previous_findings` | JSON | Findings de análisis anteriores para comparar regresiones | ❌ |
@@ -127,7 +127,7 @@ Transformar el output bruto de una herramienta SAST en un plan de remediación a
 
 ## Stack y Tecnologías
 - SAST: SonarQube (instancia APB en Azure DevOps), Semgrep OSS, Checkmarx (si disponible)
-- Lenguajes cubiertos: C# / .NET 8, Java 17, Python 3.11, TypeScript/JavaScript
+- Lenguajes cubiertos: C# / .NET 10, Java 17, Python 3.11, TypeScript/JavaScript
 - Referencias: OWASP Top 10 2021, CWE/SANS Top 25, ENS Guía CCN-STIC-807
 
 ## Dependencias
@@ -138,7 +138,7 @@ Transformar el output bruto de una herramienta SAST en un plan de remediación a
 
 ```
 Analiza el informe SAST adjunto de SonarQube para el servicio APB-Portal-Ciudadanos.
-Stack: .NET 8 + React. Exposición: external-citizens. ENS: medium.
+Stack: .NET 10 + DevExtreme (JavaScript). Exposición: external-citizens. ENS: medium.
 Necesito la lista priorizada de findings y el plan de remediación para el sprint.
 ```
 

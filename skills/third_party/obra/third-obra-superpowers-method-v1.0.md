@@ -67,7 +67,7 @@ Este wrapper adapta la metodología Superpowers de obra al contexto corporativo 
 | subagent | `apb-sub-dev-net-v1.0` | Subagente .NET |
 | subagent | `apb-sub-dev-devexpress-v1.0` | Subagente DevExpress |
 | subagent | `apb-sub-dev-django-v1.0` | Subagente Django/GIS |
-| context | `context/apb/standards/coding-standards.md` | Estándares de código APB |
+| context | `context/apb/standards/STANDARD_DEVELOPMENT.md` | Estándares de código APB |
 | context | `context/apb/templates/git-worktree-template.md` | Plantilla de git worktree |
 
 ## 5. Prompt del Sistema
