@@ -2,7 +2,7 @@
 id: "apb-agent-accessibility-auditor-v1.0"
 name: "Accessibility Auditor"
 description: "Agente especializado en accesibilidad web para APB. Conduce auditorías WCAG 2.1 AA de portales APB conforme al RD 1112/2018, genera los informes de conformidad y la Declaración de Accesibilidad obligatoria, y guía las correcciones usando patrones accesibles con DevExtreme. Garantiza el cumplimiento legal de accesibilidad en todos los portales públicos de APB."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -91,6 +91,11 @@ Garantizar que los portales web de APB cumplen con WCAG 2.1 nivel AA y el Real D
 Este agente no tiene subagentes asignados actualmente. Las auditorías se realizan con el agente directamente asistido por las skills especializadas.
 
 ---
+
+## 📤 Output Generado
+
+- Informe de auditoría de accesibilidad (`accessibility-audit.md`) (tipo: fichero): conformidad WCAG 2.1 AA por criterio, hallazgos priorizados y guía de corrección con patrones DevExtreme como secciones
+- Declaración de Accesibilidad RD 1112/2018 (`accessibility-statement.md`) (tipo: fichero, opcional, por-defecto: si)
 
 ## 🚫 Límites y Restricciones
 
@@ -181,7 +186,13 @@ Agente especializado en accesibilidad web para APB. Conduce auditorías WCAG 2.1
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -189,6 +200,7 @@ Agente especializado en accesibilidad web para APB. Conduce auditorías WCAG 2.1
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

@@ -2,7 +2,7 @@
 id: "apb-agent-pm-v1.0"
 name: "Project Management Agent"
 description: "Agente de gestión de proyecto y producto para el stack APB: planificación de sprints, descomposición de tareas, análisis de producto, retrospectivas, patrones de refactorización, ejecución paralela de agentes y slash commands del framework. Orientado a arquitecturas orientadas a eventos y cumplimiento LCSP."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "PMO APB <arquitectura@portdebarcelona.cat>"
 domain: "pm"
@@ -127,7 +127,12 @@ Solicitud recibida
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Plan de proyecto (`pm-plan.md`) (tipo: fichero): el documento que corresponda al modo (planificación, desglose, análisis de producto, retrospectiva, refactorización o ejecución en paralelo)
+- Estado del sprint (`sprint-status.yaml`) (tipo: fichero, opcional, por-defecto: no)
+
+## Detalle de la salida
 
 - **Sprint planning**: sprint-status.yaml con historias, eventos, dependencias y criterios de aceptación
 - **Task breakdown**: lista jerárquica de subtareas con responsable por capa o dominio
@@ -202,7 +207,13 @@ Agente de gestión de proyecto y producto para el stack APB: planificación de s
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 
 ## Obtención automática de evidencia (EXTERNAL_EVIDENCE_STANDARD)
 
@@ -221,6 +232,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---|---|---|---|
 | 1.0.0 | 2026-06-29 | PMO APB / Claude Code | Creación inicial — Backlog M5 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

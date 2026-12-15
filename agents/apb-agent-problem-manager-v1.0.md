@@ -2,7 +2,7 @@
 id: "apb-agent-problem-manager-v1.0"
 name: "Problem Manager"
 description: "Agente ITIL de gestión de problemas para APB. Detecta incidencias recurrentes que indican un problema subyacente, coordina el análisis de causa raíz (RCA), gestiona errores conocidos (Known Errors), propone soluciones permanentes y hace seguimiento hasta la resolución definitiva. Actúa como memoria institucional de fallos recurrentes en los sistemas APB."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -117,7 +117,14 @@ Disparador: incidente recurrente detectado O solicitud manual
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Problem Record (`problem-record.md`) (tipo: fichero): patrón, impacto acumulado, RCA, entrada KEDB con workaround y propuesta de solución permanente como secciones
+- Informe de tendencias de problemas (`problem-trends.md`) (tipo: fichero, opcional, por-defecto: no)
+
+> El ticket Jira Problem y el RFC para Change Manager son acciones con checkpoint humano, no entregables.
+
+## Detalle de la salida
 
 Para cada problema gestionado:
 - Problem Record estructurado (Jira Problem ticket) con: patrón detectado, impacto acumulado, RCA, causa raíz, clasificación
@@ -189,7 +196,13 @@ Agente ITIL de gestión de problemas para APB. Detecta incidencias recurrentes q
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 
 ## Obtención automática de evidencia (EXTERNAL_EVIDENCE_STANDARD)
 
@@ -208,6 +221,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---|---|---|---|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B, Bloque 3 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)
