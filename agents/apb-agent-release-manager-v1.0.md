@@ -2,7 +2,7 @@
 id: "apb-agent-release-manager-v1.0"
 name: "Release Manager Agent"
 description: "Agente especializado en gestión de releases y despliegues. Responsable de evaluar la preparación para release, coordinar checklists de despliegue, validar que todos los gates de calidad y seguridad están completos, y documentar el proceso de release."
-version: "1.2.0"
+version: "1.2.1"
 status: "draft"
 owner: "PMO <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -178,14 +178,15 @@ Agente especializado en gestión de releases y despliegues. Responsable de evalu
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Cada uno de estos documentos es HTML autocontenido (no Markdown), siguiendo
-`context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra (documento
-`<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA visible):
-- Release Readiness Assessment completo
-- Plan de despliegue con rollback strategy
-- Notas de release (`release-notes.html`)
-- Checklist de despliegue validado
-- Informe post-release con métricas (tabla)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
+
+Las notas de release usan una lista por tipo de cambio (nuevas funciones, correcciones, cambios incompatibles).
 
 ## Obtención automática de evidencia (EXTERNAL_EVIDENCE_STANDARD)
 
@@ -207,6 +208,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.2.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
