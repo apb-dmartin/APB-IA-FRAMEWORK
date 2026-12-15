@@ -2,7 +2,7 @@
 id: "apb-agent-quality-compliance-v1.0"
 name: "Quality Compliance Agent"
 description: "Agente revisor de cumplimiento QA y corrector: contrasta el plan y la evidencia por suite con POLICY_QA, SonarQube y Jira; clasifica faltantes/desviaciones, deduplica tickets y propone remediaciones con diff para aprobación humana. Nunca afirma compliance con evidencia obsoleta ni mergea cambios."
-version: "1.5.0"
+version: "1.5.1"
 status: "draft"
 owner: "QA / Desarrollo <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -210,7 +210,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
   del usuario (cualquier formato — se normaliza vía `apb-plat-doc-to-markdown-v1.0` si llega
   en formato ofimático)
 - Repositorio/proyecto afectado
-- Proyecto Jira destino (para búsqueda de duplicados y anotación)
+- Proyecto Jira destino (tipo: lookup[jira-project]): para búsqueda de duplicados y anotación
 - Opcional: petición explícita de preparar PR
 
 ## 📤 Output Generado
@@ -271,6 +271,7 @@ inputs:
 | 1.4.0 | 2026-12-13 | APB AI Framework | Hace explícita la comprobación requisito por requisito de las secciones 2, 3, 4.1, 4.2 y 4.3 de `POLICY_QA`, incluida clasificación/controles Jenkins, plantillas, documentación, dependencias y efectos por entorno. |
 | 1.5.0 | 2026-12-13 | APB AI Framework | Usa el estado H1 registrado por Mother como evidencia autoritativa y evita contradecirlo por el marcador estático del HTML del plan. |
 
+| 1.5.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 

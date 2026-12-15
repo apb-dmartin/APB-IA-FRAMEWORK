@@ -169,6 +169,31 @@ de obligatoriedad declarada; defaults específicos de negocio deben documentarse
 resolverlos Mother de forma determinista. `Todas` debe equivaler explícitamente a todos los valores
 del campo.
 
+#### Campos con buscador (`lookup`)
+
+<!-- [IA-GEN] Generado por APB AI Framework (Claude Code, a petición de Débora, 2026-12-15) — pendiente revisión humana -->
+
+Cuando una entrada es un objeto que ya existe en Jira, GitHub o Sonar, declárala como `lookup[fuente]`
+en lugar de texto libre. Mother muestra entonces un buscador contra el sistema de origen (por REST, sin
+LLM) y guarda en el input el valor de origen:
+
+| Fuente | Valor guardado | Ejemplo de declaración |
+|---|---|---|
+| `jira-issue` | clave de incidencia (`ARQ-123`) | `- Ticket origen (obligatorio, tipo: lookup[jira-issue]): incidencia a analizar` |
+| `jira-epic` | clave de épica | `- Épica (opcional, tipo: lookup[jira-epic]): épica padre` |
+| `jira-project` | clave de proyecto (`ARQ`) | `- Proyecto Jira (obligatorio, tipo: lookup[jira-project]): destino de los tickets` |
+| `github-repo` | `owner/repo` | `- Repositorio (obligatorio, tipo: lookup[github-repo]): código a revisar` |
+| `github-branch` | nombre de rama (depende del campo `github-repo` del mismo formulario) | `- Rama (opcional, tipo: lookup[github-branch]): rama base` |
+| `sonar-project` | clave de proyecto Sonar | `- Proyecto Sonar (opcional, tipo: lookup[sonar-project]): análisis de calidad` |
+
+Reglas:
+
+- Una fuente desconocida o sin corchetes degrada el campo a texto libre, nunca rompe el formulario.
+- El buscador solo devuelve lo incluido en la lista blanca de Mother (`Integrations:Lookups`), porque
+  consulta con la credencial de servicio mientras no haya identidad de usuario.
+- Si la fuente no responde (sin VPN, sin credencial), el campo admite escribir el valor a mano. El
+  agente debe tratar el valor igual en ambos casos y validarlo con sus propias herramientas si lo necesita.
+
 Los outputs pueden incluir una condición de entrega:
 `- Informe (`qa-execution-report.md`) (tipo: fichero, destino: portal, condicion: qa_mode=plan_and_execute): resultados de la ejecución`.
 Mother evalúa `condicion` contra los inputs de ejecución originales (no contra texto del modelo):

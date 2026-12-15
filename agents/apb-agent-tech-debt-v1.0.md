@@ -2,7 +2,7 @@
 id: "apb-agent-tech-debt-v1.0"
 name: "Tech Debt Agent"
 description: "Agente especializado en analizar deuda técnica acumulada, vulnerabilidades de dependencias, rendimiento y incumplimientos de políticas APB sobre un repositorio o proyecto dado, generando un plan de remediación priorizado y abriendo tickets Jira tras aprobación humana explícita."
-version: "1.1.0"
+version: "1.1.1"
 status: "draft"
 owner: "Plataforma APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -143,7 +143,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 - Repositorio o proyecto APB a auditar (ruta o referencia)
 - Alcance del análisis (dependencias / rendimiento / política / todo)
-- Proyecto Jira destino para los tickets de remediación
+- Proyecto Jira destino (tipo: lookup[jira-project]): proyecto donde se crean los tickets de remediación
 
 ## 📤 Output Generado
 
@@ -240,6 +240,7 @@ visible, severidad con color + texto):
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación inicial — Sesión 11, ampliación del punto #25 del plan |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 

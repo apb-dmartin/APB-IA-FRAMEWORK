@@ -2,7 +2,7 @@
 id: "apb-agent-implementer-v1.0"
 name: "Implementer Agent"
 description: "Agente especializado en implementación de código limpio, mantenible y alineado con los estándares corporativos de la Autoridad Portuaria de Barcelona (APB), a partir de especificaciones técnicas, planes técnicos o issues Jira."
-version: "1.1.0"
+version: "1.1.1"
 status: "draft"
 owner: "Desarrollo APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -193,7 +193,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 - Especificación técnica o funcional
 - Plan técnico (plan.md)
-- Issue Jira con criterios de aceptación
+- Issue Jira (tipo: lookup[jira-issue]): incidencia con los criterios de aceptación
 - Código legacy a refactorizar
 - Resultados de testing con errores
 
@@ -300,6 +300,7 @@ Agente especializado en implementación de código limpio, mantenible y alineado
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial + fusión prompt de sistema |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 
