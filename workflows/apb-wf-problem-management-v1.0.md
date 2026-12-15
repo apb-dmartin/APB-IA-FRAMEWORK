@@ -11,8 +11,11 @@ agents:
   - "apb-agent-sre-v1.0"
   - "apb-agent-tech-debt-v1.0"
 human_checkpoints:
-  - "Aprobación del Plan de Solución Definitiva antes de pasar a Change Management"
+  - agent: "apb-agent-tech-debt-v1.0"
+    description: "Aprobación del Plan de Solución Definitiva antes de pasar a Change Management"
+external_approvals:
   - "Cierre formal del problema por el Problem Manager humano"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 depends_on:

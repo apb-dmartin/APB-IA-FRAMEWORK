@@ -97,7 +97,9 @@ de este repositorio.
 |---|---|---|---|
 | `autonomy_level` | int (0–4) | Sí | |
 | `agents` | list[string] | Sí | IDs de agentes orquestados, en orden. |
-| `human_checkpoints` | list[string] | Sí | Puntos de control humano. |
+| `human_checkpoints` | list[string \| object] | Sí | Puntos de control humano **por agente**: cada entrada es el id de un agente de `agents:` tras cuya salida se para a aprobar (forma corta), o un objeto `{agent, description, approver_group}` (forma estructurada, recomendada): `description` dice qué se aprueba (se muestra en la tarjeta de aprobación de Mother) y `approver_group` qué grupo de Mother debe aprobarlo. Las frases en prosa que no nombran un agente **no se ejecutan** (Mother las ignora con aviso; check #30 del validador). Puede ser `[]`. |
+| `approval_mode` | enum | No | Modo de aprobación propio del workflow en Mother: `checkpoints` (solo tras los agentes de `human_checkpoints`), `declared` (además, tras agentes con autonomía supervisada), `after_each_agent`, `artifact_only` (solo aprobación de entregables) o `none`. Sin declarar: el modo global de Mother (`Orchestration:DefaultApprovalMode`). Decisión H3, 2026-12-15: «por workflow (estructurado)». |
+| `external_approvals` | list[string] | No | Aprobaciones que ocurren **fuera** de Mother (Mesa de Contratación, firma digital, cierre formal por un rol humano...). Solo documentación: Mother no las pide ni las bloquea. |
 | `agent_dependencies` | map[string, string] | No | De qué otro(s) agente(s) depende cada agente (IDs separados por coma). Sin declarar, cada agente depende solo del anterior en `agents:` (secuencia lineal, comportamiento histórico). Varios agentes con la misma dependencia se ejecutan en **paralelo** (fan-out/fan-in real en Mother, vía `Microsoft.Agents.AI.Workflows`); un agente con varias dependencias espera a que **todas** terminen antes de arrancar (fan-in). Ver `workflows/apb-wf-qa-evidence-v1.0.md` como primer caso de uso real.|
 
 ### 3.4.1 Dependencias de herramientas MCP: mínimo necesario

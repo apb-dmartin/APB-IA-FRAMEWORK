@@ -197,7 +197,12 @@ def main():
         return 1
 
     # Extraer human_checkpoints del frontmatter
-    human_checkpoints = metadata.get("human_checkpoints", [])
+    # SCHEMA.md §3.4: cada entrada es un id de agente o {agent, description, approver_group}. Para el bloque de
+    # pausa interesa el texto legible: la descripción si la hay, si no el id del agente.
+    human_checkpoints = [
+        (c.get("description") or c.get("agent") or "") if isinstance(c, dict) else str(c)
+        for c in (metadata.get("human_checkpoints") or [])
+    ]
     if not human_checkpoints:
         print(f"⚠️ AVISO: Workflow '{args.workflow}' no declara human_checkpoints en frontmatter")
         return 1

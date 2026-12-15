@@ -11,8 +11,11 @@ agents:
   - "apb-agent-sre-v1.0"
   - "apb-agent-incident-support-v1.0"
 human_checkpoints:
-  - "Aprobación de acciones de alto riesgo en producción (reinicio de servicios críticos, modificaciones de BD)"
-  - "Decisión de escalado a L3 (proveedor externo o equipo de desarrollo)"
+  - agent: "apb-agent-sre-v1.0"
+    description: "Aprobación de acciones de alto riesgo en producción (reinicio de servicios críticos, modificaciones de BD)"
+  - agent: "apb-agent-incident-support-v1.0"
+    description: "Decisión de escalado a L3 (proveedor externo o equipo de desarrollo)"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 depends_on:

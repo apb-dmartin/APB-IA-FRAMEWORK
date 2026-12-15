@@ -1451,6 +1451,58 @@ class TestPlanDeliverablesExist(unittest.TestCase):
         self.assertEqual(result.errors, [], f"Una mención sin versión no debe evaluarse: {result.errors}")
 
 
+class TestWorkflowCheckpoints(unittest.TestCase):
+    """Check #30: human_checkpoints deben nombrar agentes del workflow (decisión H3, 2026-12-15)."""
+
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp())
+        (self.repo / "workflows").mkdir()
+        # El trinquete real está vacío; para probarlo se simula un workflow pendiente de migrar.
+        self._known = vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS
+        vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = {"apb-wf-code-review-v1.0"}
+
+    def tearDown(self):
+        vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = self._known
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def _run(self, wf_id, checkpoints_yaml, extra=""):
+        content = "\n".join([
+            "---", f'id: "{wf_id}"', 'name: "WF"', "agents:", '  - "apb-agent-a-v1.0"', '  - "apb-agent-b-v1.0"',
+            checkpoints_yaml, extra, "---", "", "# WF", ""])
+        (self.repo / "workflows" / f"{wf_id}.md").write_text(content, encoding="utf-8")
+        metadata, found = vr.parse_frontmatter(content)
+        self.assertTrue(found, "el fixture debe tener YAML válido")
+        result = vr.ValidationResult()
+        vr.validate_workflow_checkpoints(self.repo, result)
+        return result
+
+    def test_estructurado_y_id_corto_validos(self):
+        r = self._run("apb-wf-x-v1.0", 'human_checkpoints: [{agent: "apb-agent-b-v1.0", description: "CAB", approver_group: "cab"}, "apb-agent-a-v1.0"]',
+                      'approval_mode: "checkpoints"\nexternal_approvals: ["Firma"]')
+        self.assertEqual(r.errors, [])
+
+    def test_prosa_nueva_da_error(self):
+        r = self._run("apb-wf-x-v1.0", 'human_checkpoints: ["Validación humana antes de cada fase"]')
+        self.assertTrue(any("prosa" in e.message for e in r.errors), r.errors)
+
+    def test_prosa_conocida_es_info_por_trinquete(self):
+        r = self._run("apb-wf-code-review-v1.0", 'human_checkpoints: ["Validación humana antes de cada fase crítica del workflow"]')
+        self.assertEqual(r.errors, [])
+        self.assertTrue(any("trinquete" in i.message for i in r.infos))
+
+    def test_agente_ajeno_al_workflow_da_error(self):
+        r = self._run("apb-wf-x-v1.0", 'human_checkpoints: [{agent: "apb-agent-z-v1.0"}]')
+        self.assertTrue(any("no está en 'agents:'" in e.message for e in r.errors), r.errors)
+
+    def test_approval_mode_invalido_da_error(self):
+        r = self._run("apb-wf-x-v1.0", "human_checkpoints: []", 'approval_mode: "a-veces"')
+        self.assertTrue(any("approval_mode" in e.message for e in r.errors), r.errors)
+
+    def test_trinquete_avisa_cuando_ya_no_hay_prosa(self):
+        r = self._run("apb-wf-code-review-v1.0", 'human_checkpoints: ["apb-agent-a-v1.0"]')
+        self.assertTrue(any("KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS" in w.message for w in r.warnings))
+
+
 
 class TestAgentOutputsParseable(unittest.TestCase):
     """Check nº 29 — los entregables de un agente deben ser legibles por Mother (auditoría H1/H10)."""

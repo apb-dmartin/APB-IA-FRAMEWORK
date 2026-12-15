@@ -21,9 +21,12 @@ skills:
   - "apb-qa-performance-v1.0"
   - "apb-qa-accessibility-v1.0"
 human_checkpoints:
-  - "Aprobación humana del plan antes de crear/ejecutar tests"
-  - "Revisión humana del diff de las correcciones antes de abrir la PR en borrador, y de cualquier escritura Jira/GitHub"
-  - "Decisión humana final de release"
+  - agent: "apb-agent-qa-test-plan-v1.1"
+    description: "Aprobación humana del plan antes de crear/ejecutar tests"
+  - agent: "apb-agent-qa-corrector-v1.0"
+    description: "Revisión humana del diff de las correcciones antes de abrir la PR en borrador, y de cualquier escritura Jira/GitHub"
+  - agent: "apb-agent-release-manager-v1.0"
+    description: "Decisión humana final de release"
 created_date: "2026-12-14"
 review_date: "2026-12-14"
 depends_on:

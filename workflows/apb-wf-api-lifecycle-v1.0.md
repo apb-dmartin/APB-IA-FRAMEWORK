@@ -13,8 +13,11 @@ agents:
   - "apb-agent-documentation-v1.0"
   - "apb-agent-release-manager-v1.0"
 human_checkpoints:
-  - "Aprobación del diseño de la nueva versión / deprecation plan por el API Product Owner"
-  - "Aprobación del migration guide antes de comunicar a consumers"
+  - agent: "apb-agent-technical-architect-v1.0"
+    description: "Aprobación del diseño de la nueva versión / deprecation plan por el API Product Owner"
+  - agent: "apb-agent-documentation-v1.0"
+    description: "Aprobación del migration guide antes de comunicar a consumers"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 ---

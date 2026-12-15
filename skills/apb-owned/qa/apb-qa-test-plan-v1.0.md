@@ -2,7 +2,7 @@
 id: "apb-qa-test-plan-v1.0"
 name: "Test Plan Generator"
 description: "Genera planes de pruebas estructurados a partir de especificaciones, historias de usuario o requisitos, con trazabilidad LCSP/ENS/RGPD/WCAG 2.1 AA cuando el proyecto lo requiere. Incluye casos de prueba, criterios de aceptación, datos de prueba, estimaciones y asignación de responsables."
-version: "1.6.2"
+version: "1.6.3"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 domain: "qa"
@@ -242,6 +242,10 @@ caso es una fila de la tabla del bloque, con:
    ¿qué **roles de usuario** hacen falta y cuál es el **usuario de ejecución** (referencia AKV o lo aporta
    en runtime)? ¿**destino de ejecución** (`local`/`ci-runner`/`azure-qa`)? ¿destino de evidencias
    (zip/jira/ambos)? **No asumas**; si algo es ambiguo, consúltalo.
+   **En un orquestador no interactivo (Mother)** no puedes preguntar a mitad de paso: aplica los
+   defaults de la tabla de inputs, entrega el plan y deja lo no resuelto en la sección «Preguntas
+   abiertas» del plan (`TEST_PLAN_STANDARD` §«Preguntas abiertas antes o durante la ejecución»);
+   Mother las muestra con campo de respuesta en la aprobación. `BLOCKED:` solo si no hay ninguna fuente.
 0bis. **Roles y usuario de ejecución (§9.2).** Construye la **matriz de roles** y asigna a cada caso su
    **«Rol requerido»**. Resuelve el usuario de ejecución por `execution_user_source`: `akv-ref` →
    referencia `AKV://<secret>` (`prov-akv-v1.0`); `interactive` → login asistido → `storageState`.
@@ -388,6 +392,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.6.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 | 1.6.1 | 2026-12-09 | Claude (Anthropic), a petición de Débora | Corrige «Formato de Salida»: tenía su propio esqueleto (`###`/`####`/`#####`, ID `TC-{modulo}-{número}`, casos en viñetas) que contradecía la plantilla ya adoptada en 1.2.0/1.3.0 (`TEST_PLAN.md`, `## N.` + `### Bloque B{NN}` + tabla, ID `{APP}-B{NN}-T{NN}`) — confirmado en real: `scripts/generate_test_plan_html.py` solo construye navegación/acordeón a partir de esos encabezados exactos, así que el plan generado producía un HTML sin menú ni acordeón pese a ser Markdown válido. Ahora «Formato de Salida» remite a `TEST_PLAN.md` en vez de duplicarlo con una estructura propia |
 | 1.6.2 | 2026-12-11 | APB AI Framework | Mother genera el HTML corporativo mediante `TestPlanHtmlGenerator`; el agente solo entrega Markdown y no bloquea por no poder leer la plantilla o el script Python cuando el contrato estructural está incluido en esta skill. |
+| 1.6.3 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Paso 0: en orquestadores no interactivos (Mother) las dudas no se preguntan a mitad de paso; van a la sección «Preguntas abiertas» del plan, que Mother muestra con campo de respuesta en la aprobación (H4). |
 
 > **Generado por IA:** Claude (Anthropic), Sesión QA del plan de remediación APB-IA-FRAMEWORK.
 > **Validado por humano:** _pendiente — completar nombre/rol del validador antes de pasar a `candidate`._
