@@ -2,8 +2,8 @@
 id: "third-softaworks-test-planner-v1.0"
 name: "QA Test Planner"
 description: "Generación de plan de pruebas con matriz de trazabilidad y pairwise testing, adaptada de softaworks/agent-toolkit."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -247,5 +247,5 @@ Transiciones a probar:
 - ISTQB — Foundation Level Syllabus
 - ISTQB — Advanced Test Analyst
 - Microsoft PICT — Pairwise Independent Combinatorial Testing
-- context/apb/standards/qa-standards.md
+- context/apb/standards/STANDARD_QA.md
 - context/apb/templates/test-plan-template/

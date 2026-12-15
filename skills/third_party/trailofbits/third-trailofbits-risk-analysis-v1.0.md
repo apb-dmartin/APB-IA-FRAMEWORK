@@ -2,8 +2,8 @@
 id: "third-trailofbits-risk-analysis-v1.0"
 name: "Static Analysis & Risk Patterns"
 description: "Análisis estático y patrones de testing de seguridad, adaptado de trailofbits/skills."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -191,4 +191,4 @@ Para cada riesgo identificado:
 - ENS RD 311/2022 — Gestión de riesgos
 - ISO 27005 — Gestión de riesgos de seguridad de la información
 - Guía CCN-CERT de análisis de riesgos
-- context/apb/policies/risk-management-policy.md
+- context/apb/policies/quality/PROCEDURE_RISK_EVALUATION.md

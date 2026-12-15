@@ -2,8 +2,8 @@
 id: "third-clear-solutions-unit-test-gen-v1.0"
 name: "Unit Test Generation"
 description: "Generación de tests unitarios y casos de prueba, adaptada de clear-solutions/unit-tests-skills."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -297,5 +297,5 @@ tests/
 - Moq Documentation
 - pytest Documentation
 - Bogus Documentation
-- context/apb/standards/development-standards.md
-- context/apb/standards/qa-standards.md
+- context/apb/standards/STANDARD_DEVELOPMENT.md
+- context/apb/standards/STANDARD_QA.md

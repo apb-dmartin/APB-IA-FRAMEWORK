@@ -2,8 +2,8 @@
 id: "third-hashicorp-cloud-patterns-v1.0"
 name: "Cloud Readiness Patterns"
 description: "Patrones de preparación cloud y búsqueda/importación de recursos Terraform."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
 created_date: "2026-06-22"
@@ -84,4 +84,4 @@ Evaluación de preparación para cloud de aplicaciones legacy, identificando dep
 ## References
 - Microsoft Azure Well-Architected Framework
 - 12-Factor App methodology
-- context/apb/standards/cloud-standards.md
+- context/apb/policies/infrastructure/POLICY_INFRASTRUCTURE_CLOUD.md

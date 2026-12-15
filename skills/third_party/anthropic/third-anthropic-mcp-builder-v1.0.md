@@ -60,7 +60,7 @@ Este wrapper adapta el skill oficial de Anthropic `mcp-builder` al contexto corp
 | provider | `prov-github-v1.0` | GitHub MCP |
 | provider | `prov-azure-v1.0` | Azure MCP |
 | provider | `prov-sonar-v1.0` | SonarQube MCP |
-| context | `context/apb/standards/integration-standards.md` | Estándares de integración APB |
+| context | `context/apb/standards/STANDARD_ARCHITECTURE.md` | Estándares de integración APB |
 
 ## 5. Prompt del Sistema
 

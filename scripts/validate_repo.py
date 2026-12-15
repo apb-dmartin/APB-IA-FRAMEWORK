@@ -1555,20 +1555,10 @@ _AGENT_ID_RE = re.compile(r"apb-agent-[a-z0-9-]+-v\d+\.\d+")
 # Trinquetes (solo pueden encoger). Deuda conocida a 2026-12-15:
 # #31 — code-review usa agentes QA y un subagente que la PR #30 retira; se corrige tras fusionarla.
 KNOWN_WORKFLOWS_ORDER_MISMATCH: Set[str] = {"apb-wf-code-review-v1.0"}
-# #32 — skills de terceros en estado approved: cambiarlas exige nueva versión y under_review (GOVERNANCE §3.2).
-# Las de QA (apb-qa-*) esperan a la PR #30. El resto citan documentos que nunca se crearon y no tienen
-# equivalente claro: crear el documento o cambiar la cita.
-KNOWN_MISSING_CONTEXT_REFS: Set[str] = {
-    "third-expo-docker-cicd-v1.0", "third-garrytan-cso-owasp-v1.0", "third-mukul-cloud-security-v1.0",
-    "third-mukul-risk-policies-v1.0", "third-openai-threat-model-v1.0",
-    "apb-qa-test-plan-v1.0", "apb-qa-test-strategy-v1.0",
-    "third-anthropic-mcp-builder-v1.0", "third-clear-solutions-unit-test-gen-v1.0",
-    "third-garrytan-post-deploy-validation-v1.0", "third-garrytan-release-engineer-v1.0",
-    "third-hashicorp-cloud-patterns-v1.0", "third-lambdatest-test-automation-v1.0",
-    "third-mukul-dfir-forensic-v1.0", "third-neondatabase-db-migration-v1.0", "third-obra-superpowers-method-v1.0",
-    "third-obra-test-driven-development-v1.0", "third-softaworks-test-planner-v1.0",
-    "third-trailofbits-risk-analysis-v1.0", "wrap-openspec-v1.0",
-}
+# #32
+# Las de QA (apb-qa-*) esperan a la PR #30; wrap-openspec cita plantillas ADR/SPEC que no existen.
+# Las 17 skills de terceros se corrigieron el 2026-12-15 (las approved pasaron a under_review, GOVERNANCE §3.2).
+KNOWN_MISSING_CONTEXT_REFS: Set[str] = {"apb-qa-test-plan-v1.0", "apb-qa-test-strategy-v1.0", "wrap-openspec-v1.0"}
 KNOWN_AGENTS_OVER_CONTEXT_LIMIT: Set[str] = {
     "apb-agent-compliance-audit-v1.0", "apb-agent-quality-compliance-v1.0", "apb-agent-security-architect-v1.0",
 }

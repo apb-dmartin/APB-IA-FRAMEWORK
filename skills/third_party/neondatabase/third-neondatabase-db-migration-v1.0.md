@@ -2,8 +2,8 @@
 id: "third-neondatabase-db-migration-v1.0"
 name: "Database Migration Patterns"
 description: "Patrones de migración de bases de datos basados en Neon Postgres."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
 created_date: "2026-06-22"
@@ -126,4 +126,4 @@ COMMIT;
 ## References
 - Microsoft Database Migration Guide
 - PostgreSQL pg_dump / pg_restore
-- context/apb/standards/database-standards.md
+- context/apb/policies/security/POLICY_CORPORATE_DATABASES.md

@@ -2,8 +2,8 @@
 id: "third-lambdatest-test-automation-v1.0"
 name: "Test Automation (E2E)"
 description: "Automatización de tests E2E, adaptada de LambdaTest agent-skills y testdino-hq/playwright-skill."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -261,5 +261,5 @@ export default defineConfig({
 - Playwright Best Practices
 - xUnit Documentation
 - pytest Documentation
-- context/apb/standards/qa-standards.md
+- context/apb/standards/STANDARD_QA.md
 - context/apb/templates/test-template/

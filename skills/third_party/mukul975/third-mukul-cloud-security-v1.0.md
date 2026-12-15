@@ -2,8 +2,8 @@
 id: "third-mukul-cloud-security-v1.0"
 name: "Cloud Security (ENS)"
 description: "Seguridad cloud y cumplimiento ENS, adaptada del dominio Cloud Security de mukul975/Anthropic-Cybersecurity-Skills."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -207,5 +207,5 @@ Generar informe con:
 ## References
 - Real Decreto 311/2022 — Esquema Nacional de Seguridad
 - Guía de aplicación del ENS — CCN-CERT
-- context/apb/policies/security-policy.md
-- context/apb/standards/security-standards.md
+- context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md
+- context/apb/policies/security/guides/GUIDE_APPLICATION_SECURITY_v1.0.md
