@@ -61,7 +61,7 @@ Una ejecución produce un plan aprobado, tests implementados en overlay y result
 
 ## Reglas de ejecución y evidencia
 
-- Los E2E se ejecutan contra el target local autorizado; solo pueden acceder a ese origen mediante la red/proxy restringidos por Mother. No se habilita egress general ni se relaja el aislamiento para resolver un bloqueo.
+- Los E2E, accesibilidad y rendimiento se ejecutan contra la `target_url` indicada en el formulario, si pertenece a un entorno desplegado no productivo autorizado en Mother, o contra el target local autorizado; solo pueden acceder a ese origen mediante la red/proxy restringidos por Mother. No se habilita egress general ni se relaja el aislamiento para resolver un bloqueo.
 - Un spec genérico de `/` es un smoke técnico, no cobertura funcional; no puede producir PASS E2E ni cubrir IDs del plan.
 - Se exige al menos un test ejecutado para declarar PASS. Para cada caso del plan se informa `passed`, `failed`, `blocked`, `not_run` o `no_evaluable` con motivo y fuente.
 - Los vídeos WebM se adjuntan a los E2E ejecutados. Si faltan, la evidencia visual queda incompleta y el informe no afirma cobertura visual completa.

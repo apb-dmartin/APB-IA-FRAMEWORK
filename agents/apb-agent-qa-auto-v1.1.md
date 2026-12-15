@@ -52,6 +52,7 @@ Analizar el plan aprobado y la evidencia tipada por Mother antes de documentar e
 - `test_plan_ref` (obligatorio en `plan_and_execute`, tipo: referencia): plan aprobado.
 - `github_repositories` (obligatorio, tipo: texto-largo): repos/ref/SHA preparados por Mother.
 - `test_types` (obligatorio, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes o servicios;e2e|End-to-end|Validan flujos completos de usuario o sistema;security|Seguridad|Ejecutan análisis y comprobaciones de seguridad disponibles para el repo;performance|Rendimiento|Miden tiempos, capacidad y comportamiento bajo carga;accessibility|Accesibilidad|Comprueban criterios automatizables de accesibilidad]): suites solicitadas.
+- `target_url` (opcional, tipo: texto): URL de la aplicación ya desplegada en un entorno no productivo autorizado, p. ej. `https://dockspre.portdebarcelona.cat/tru/truckcenter/truckcenter/index`. E2E, accesibilidad y rendimiento se ejecutan contra ella; si falta, Mother arranca la aplicación en local. Nunca una URL de producción ni con credenciales: si la aplicación pide inicio de sesión, Mother abre un navegador para que la persona lo complete.
 - Evidencia de runners estructurada por repo/SHA/suite, incluyendo contadores, IDs de caso asociados y artefactos.
 
 ## 📤 Output Generado
