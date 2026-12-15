@@ -50,7 +50,7 @@ técnica o como parte de auditoría previa a una licitación/entrega.
 - Ruta al repositorio o lista de repositorios a auditar
 - Manifiestos de dependencias: `.csproj`/`packages.lock.json` (.NET), `requirements.txt`/
   `poetry.lock` (Django), `package.json`/`package-lock.json` (JavaScript/DevExtreme)
-- Estándar de versiones vigente (`STANDARD_DEVELOPMENT.md`: .NET 8, versiones soportadas)
+- Estándar de versiones vigente (`STANDARD_DEVELOPMENT.md`: .NET 10, versiones soportadas)
 
 ---
 
@@ -105,7 +105,7 @@ técnica o como parte de auditoría previa a una licitación/entrega.
 > Input: repositorio `APB.Pricing.Api`
 > Hallazgo: `Newtonsoft.Json 12.0.1` → CVE-2024-XXXX (High), actualización a `13.0.3` es
 > parche seguro (sin breaking change detectado en changelog).
-> Hallazgo: `.NET 6` runtime, EOL noviembre 2024 → migración a `.NET 8` requerida, breaking
+> Hallazgo: `.NET 6` runtime, EOL noviembre 2024 → migración a `.NET 10` requerida, breaking
 > change probable (revisar `apb-dev-impact-analysis-v1.0` antes de actualizar).
 
 ---
@@ -159,7 +159,7 @@ Escanea un repositorio APB para detectar dependencias obsoletas, vulnerabilidade
 - Ruta al repositorio o lista de repositorios a auditar
 - Manifiestos de dependencias: `.csproj`/`packages.lock.json` (.NET), `requirements.txt`/
   `poetry.lock` (Django), `package.json`/`package-lock.json` (JavaScript/DevExtreme)
-- Estándar de versiones vigente (`STANDARD_DEVELOPMENT.md`: .NET 8, versiones soportadas)
+- Estándar de versiones vigente (`STANDARD_DEVELOPMENT.md`: .NET 10, versiones soportadas)
 
 ---
 

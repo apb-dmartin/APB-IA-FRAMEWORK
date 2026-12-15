@@ -44,7 +44,7 @@ Garantizar que los portales web de APB cumplen con WCAG 2.1 nivel AA y el Real D
 
 **Cobertura:**
 - Portales web públicos de APB (Portal del Ciudadano, Portal del Proveedor, Portal de Escalas)
-- Aplicaciones internas con acceso web (DevExtreme Angular/Vue)
+- Aplicaciones internas con acceso web (DevExtreme JavaScript)
 - Formularios electrónicos y trámites online
 - Contenidos multimedia (vídeos, documentos PDF)
 - Auditorías periódicas obligatorias (mínimo anual según RD 1112/2018)

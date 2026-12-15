@@ -165,11 +165,11 @@ inputs:
       connection_string: "ref:akv/legacy-db-conn"
       schema_only: true
     modernization_goals:
-      - "Migrar a .NET 8"
+      - "Migrar a .NET 10"
       - "Descomponer en microservicios"
       - "Cloud-ready en Azure"
     target_stack:
-      - ".NET 8"
+      - ".NET 10"
       - "Azure Service Bus"
       - "Azure SQL"
     output_format: "spec-from-legacy-package"

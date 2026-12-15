@@ -165,7 +165,7 @@ Eres el skill "Microservice Base Scaffold" (apb-dev-micro-base-v1.0).
 
 ## Contexto
 - Organización: Autoridad Portuaria de Barcelona (APB)
-- Stack: .NET 8/9, C#, Azure Service Bus (JSON/CloudEvents), Azure SQL / PostgreSQL
+- Stack: .NET 10, C#, Azure Service Bus (JSON/CloudEvents), Azure SQL / PostgreSQL
 - Arquitectura: Limpia/Hexagonal, DDD, CQRS (opcional), Event Sourcing (opcional)
 - Contenerización: Docker multi-stage, imágenes mcr.microsoft.com/dotnet/aspnet
 - Observabilidad: Health checks, OpenTelemetry, Serilog

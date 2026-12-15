@@ -96,7 +96,7 @@ de este repositorio.
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `autonomy_level` | int (0–4) | Sí | |
-| `agents` | list[string] | Sí | IDs de agentes orquestados, en orden. |
+| `agents` | list[string] | Sí | IDs de agentes orquestados, en orden. **Es el orden real de ejecución en Mother**: debe coincidir con la tabla «Agentes Participantes» del cuerpo (check #31). |
 | `human_checkpoints` | list[string \| object] | Sí | Puntos de control humano **por agente**: cada entrada es el id de un agente de `agents:` tras cuya salida se para a aprobar (forma corta), o un objeto `{agent, description, approver_group}` (forma estructurada, recomendada): `description` dice qué se aprueba (se muestra en la tarjeta de aprobación de Mother) y `approver_group` qué grupo de Mother debe aprobarlo. Las frases en prosa que no nombran un agente **no se ejecutan** (Mother las ignora con aviso; check #30 del validador). Puede ser `[]`. |
 | `approval_mode` | enum | No | Modo de aprobación propio del workflow en Mother: `checkpoints` (solo tras los agentes de `human_checkpoints`), `declared` (además, tras agentes con autonomía supervisada), `after_each_agent`, `artifact_only` (solo aprobación de entregables) o `none`. Sin declarar: el modo global de Mother (`Orchestration:DefaultApprovalMode`). Decisión H3, 2026-12-15: «por workflow (estructurado)». |
 | `external_approvals` | list[string] | No | Aprobaciones que ocurren **fuera** de Mother (Mesa de Contratación, firma digital, cierre formal por un rol humano...). Solo documentación: Mother no las pide ni las bloquea. |
@@ -226,6 +226,19 @@ y los anexos. Ejemplo:
 - Resumen ejecutivo para dirección (tipo: texto, opcional)
 - Ticket de seguimiento en Jira (tipo: ticket-jira, opcional, por-defecto: no)
 ```
+
+### 3.9 Límites de composición del prompt en Mother (checks #32–#34)
+
+Mother compone el prompt de cada paso con el «Prompt de Sistema» del agente, las skills declaradas (y sus
+`depends_on`) y los ficheros `context/…md` citados en esos prompts. Tiene límites que el validador replica
+(constantes `MOTHER_*` de `scripts/validate_repo.py`; si Mother los cambia, hay que actualizarlas):
+
+- **Contexto:** como mucho **4** ficheros `context/` por agente, contando los citados por sus skills. Los
+  demás se descartan sin avisar al modelo. Toda ruta citada debe existir (check #32).
+- **Skills:** 90.000 caracteres en total y 16.000 por skill. Las que no caben pasan a «solo índice» (una
+  línea de descripción). El validador avisa a partir del 80 % (check #33).
+- **Stack:** las versiones las fija `APB_KNOWLEDGE_BASE.md` §3.1 y `STANDARD_DEVELOPMENT.md`; un componente no
+  prescribe otras (`.NET 8/9`, `AutoMapper`) salvo como legado o migración (check #34).
 
 ---
 

@@ -59,8 +59,8 @@ Este wrapper orquesta el acceso a las 754 skills de ciberseguridad del repositor
 | skill (APB) | `apb-sec-forensic-v1.0` | Análisis Forense (skill propia APB) |
 | skill (APB) | `apb-sec-risk-analysis-v1.0` | Análisis de Riesgos (skill propia APB) |
 | skill (tercero) | `mukul975/Anthropic-Cybersecurity-Skills` | Repositorio de 754 skills de ciberseguridad |
-| context | `context/apb/policies/security-policy.md` | Política de seguridad APB |
-| context | `context/apb/standards/cloud-security-standards.md` | Estándares de seguridad cloud APB |
+| context | `context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md` | Política de seguridad APB |
+| context | `context/apb/policies/security/guides/GUIDE_CONTAINER_CLOUD_SECURITY_v1.0.md` | Estándares de seguridad cloud APB |
 
 ## 5. Prompt del Sistema
 

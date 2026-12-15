@@ -103,7 +103,7 @@ El Comité de Arquitectura APB debe aprobar los cambios de anillo en el radar an
 ## Cuadrante: Lenguajes y Frameworks
 | Tecnología | Anillo | Cambio | Notas |
 |---|---|---|---|
-| .NET 8 / C# | Adoptar | → | Plataforma principal APB |
+| .NET 10 / C# | Adoptar | → | Plataforma principal APB |
 | Python 3.12 | Adoptar | → | Backend Django/GeoDjango |
 | ...
 
@@ -119,7 +119,7 @@ El Comité de Arquitectura APB debe aprobar los cambios de anillo en el radar an
 
 ## Estado Actual del Stack APB (referencia)
 
-**Adoptar**: .NET 8, C#, Python 3.12, Django/DRF, GeoDjango, TypeScript, Azure AKS, PostgreSQL/PostGIS, Azure SQL, Azure Service Bus, Azure Key Vault, GitHub Actions, Playwright, WCAG 2.1 AA, C4 Model, API-first design, RBAC, ENS compliance.
+**Adoptar**: .NET 10, C#, Python 3.12, Django/DRF, GeoDjango, TypeScript, Azure AKS, PostgreSQL/PostGIS, Azure SQL, Azure Service Bus, Azure Key Vault, GitHub Actions, Playwright, WCAG 2.1 AA, C4 Model, API-first design, RBAC, ENS compliance.
 
 **Probar**: Bicep/Terraform IaC, Cosmos DB, k6 load testing, Pact contract testing, AI-assisted development (APB AI Framework), Zero-trust networking.
 

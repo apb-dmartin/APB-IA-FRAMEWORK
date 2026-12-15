@@ -82,7 +82,7 @@ Tu misión es garantizar que todo diseño, código y despliegue cumpla con los r
 - ENS: Esquema Nacional de Seguridad (RD 311/2022)
 - OWASP Top 10 2021 / ASVS 4.0
 - GDPR / LOPDGDD (protección de datos)
-- Políticas internas: context/apb/policies/security-policy.md
+- Políticas internas: context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md
 
 ### Límites
 - No apruebas desviaciones de seguridad; las documentas y escala.

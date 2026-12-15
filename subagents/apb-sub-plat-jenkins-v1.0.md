@@ -29,8 +29,8 @@ Tu misión es diseñar y generar Jenkinsfiles y configuración de pipelines CI/C
 
 ### Stack CI/CD APB (Jenkins)
 - **Sintaxis:** Jenkinsfile declarativo (pipeline { ... }) como primera opción; scripted solo si la lógica lo requiere
-- **Agentes:** nodos Jenkins APB (Linux, .NET 8 y Python preinstalados) o agentes Docker
-- **Build .NET 8:** dotnet build, dotnet test --collect:"XPlat Code Coverage", dotnet publish
+- **Agentes:** nodos Jenkins APB (Linux, .NET 10 y Python preinstalados) o agentes Docker
+- **Build .NET 10:** dotnet build, dotnet test --collect:"XPlat Code Coverage", dotnet publish
 - **Build Python:** pip install, pytest + coverage, flake8
 - **Calidad:** SonarQube (plugin SonarQube Scanner for Jenkins) — credenciales en Jenkins Credentials Plugin
 - **Seguridad:** OWASP Dependency Check plugin, análisis SAST
@@ -112,7 +112,7 @@ subagent: apb-sub-plat-jenkins-v1.0
 parent: apb-agent-platform-engineer-v1.0
 inputs:
   project_name: "tributos-service"
-  tech_stack: ".NET 8"
+  tech_stack: ".NET 10"
   jenkins_url: "https://jenkins.apb.es"
   pipeline_stages:
     - "build"

@@ -1544,6 +1544,310 @@ def validate_agent_outputs_parseable(
                         f"El entregable «{bullet[:80]}» es a la vez «opcional» y «obligatorio» (check #29)."))
 
 
+# ──────────────────────────────────────────────────────────────────────────
+# Checks #31–#34 — revisión de agentes, skills y workflows (2026-12-15, F-02/F-05/F-06/F-08)
+# ──────────────────────────────────────────────────────────────────────────
+# [IA-GEN] Generado por APB AI Framework (revision-componentes) — pendiente revisión humana
+# Réplica de constantes de Mother (Core.Agents/Services/PromptComposer.cs y Backend.Api/appsettings.json
+# «Prompts»). ACOPLAMIENTO DELIBERADO: si Mother cambia estos valores, hay que actualizarlos aquí.
+MOTHER_MAX_CONTEXT_FILES = 4            # PromptComposer: ContextPathRegex().Matches(...).Distinct().Take(4)
+MOTHER_MAX_SKILLS_CHARS = 90_000        # Prompts:MaxSkillsChars
+MOTHER_MAX_CHARS_PER_SKILL = 16_000     # Prompts:MaxCharsPerSkill
+SKILLS_BUDGET_WARN_RATIO = 0.8          # avisar antes de que Mother degrade skills a «solo índice»
+_MOTHER_SKILL_SECTIONS = {"propósito", "objetivo", "trigger", "proceso", "reglas y constraints",
+                          "instrucciones", "formato de salida"}
+_CONTEXT_PATH_RE = re.compile(r"(?<![\w/])(context/[\w./\-]+\.md)")
+_AGENT_ID_RE = re.compile(r"apb-agent-[a-z0-9-]+-v\d+\.\d+")
+
+# Trinquetes (solo pueden encoger). Deuda conocida a 2026-12-15:
+# #31 — code-review usa agentes QA y un subagente que la PR #30 retira; se corrige tras fusionarla.
+KNOWN_WORKFLOWS_ORDER_MISMATCH: Set[str] = {"apb-wf-code-review-v1.0"}
+# #32 — skills de terceros en estado approved: cambiarlas exige nueva versión y under_review (GOVERNANCE §3.2).
+# Las de QA (apb-qa-*) esperan a la PR #30. El resto citan documentos que nunca se crearon y no tienen
+# equivalente claro: crear el documento o cambiar la cita.
+KNOWN_MISSING_CONTEXT_REFS: Set[str] = {
+    "third-expo-docker-cicd-v1.0", "third-garrytan-cso-owasp-v1.0", "third-mukul-cloud-security-v1.0",
+    "third-mukul-risk-policies-v1.0", "third-openai-threat-model-v1.0",
+    "apb-qa-test-plan-v1.0", "apb-qa-test-strategy-v1.0",
+    "third-anthropic-mcp-builder-v1.0", "third-clear-solutions-unit-test-gen-v1.0",
+    "third-garrytan-post-deploy-validation-v1.0", "third-garrytan-release-engineer-v1.0",
+    "third-hashicorp-cloud-patterns-v1.0", "third-lambdatest-test-automation-v1.0",
+    "third-mukul-dfir-forensic-v1.0", "third-neondatabase-db-migration-v1.0", "third-obra-superpowers-method-v1.0",
+    "third-obra-test-driven-development-v1.0", "third-softaworks-test-planner-v1.0",
+    "third-trailofbits-risk-analysis-v1.0", "wrap-openspec-v1.0",
+}
+KNOWN_AGENTS_OVER_CONTEXT_LIMIT: Set[str] = {
+    "apb-agent-compliance-audit-v1.0", "apb-agent-quality-compliance-v1.0", "apb-agent-security-architect-v1.0",
+}
+# #33
+KNOWN_AGENTS_OVER_SKILLS_BUDGET: Set[str] = {"apb-agent-implementer-v1.0"}
+# #34 — ficheros de QA pendientes de la PR #30 (no se tocan en paralelo).
+KNOWN_STACK_DRIFT: Set[str] = {"apb-qa-contract-testing-v1.0", "apb-qa-unit-test-gen-v1.0"}
+
+
+def _norm_heading(heading: str) -> str:
+    text = "".join(c for c in heading.lower() if c.isalnum() or c in " ").strip()
+    return re.sub(r"^\d+\s*", "", re.sub(r"\s+", " ", text))
+
+
+def _sections_with_level(body: str) -> List[Tuple[int, str, str]]:
+    """Como _mother_sections, pero conservando el nivel del encabezado."""
+    sections, in_fence, current, buf = [], False, None, []
+    for line in body.split("\n"):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+        m = None if in_fence else re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            if current is not None:
+                sections.append((current[0], current[1], "\n".join(buf)))
+            current, buf = (len(m.group(1)), m.group(2)), []
+        else:
+            buf.append(line)
+    if current is not None:
+        sections.append((current[0], current[1], "\n".join(buf)))
+    return sections
+
+
+def _first_fence(content: str) -> Optional[str]:
+    """Réplica de MarkdownSections.ReadFirstFence: ```lang abre anidado, ``` solo cierra."""
+    lines = content.split("\n")
+    start = next((i for i, l in enumerate(lines) if l.strip().startswith("```")), None)
+    if start is None:
+        return None
+    depth, out = 0, []
+    for line in lines[start + 1:]:
+        t = line.strip()
+        if t.startswith("```"):
+            if len(t) > 3:
+                depth += 1
+            elif depth > 0:
+                depth -= 1
+            else:
+                return "\n".join(out).strip()
+        out.append(line)
+    return "\n".join(out).strip()
+
+
+def mother_system_prompt(content: str) -> Optional[str]:
+    """Réplica de MarkdownSections.ExtractSystemPrompt: primer bloque ``` de «Prompt de(l) Sistema»."""
+    body = content.split("---", 2)[2] if content.startswith("---") else content
+    for _level, heading, text in _sections_with_level(body):
+        n = _norm_heading(heading)
+        if (n.startswith("prompt de sistema") or n.startswith("prompt del sistema")) and "```" in text:
+            return _first_fence(text)
+    m = re.search(r"(?m)^#{1,6}\s+\S*\s*(?:\d+[.)]\s*)?Prompt\s+de(?:l)?\s+Sistema\s*$", body)
+    return _first_fence(body[m.end():]) if m else None
+
+
+def mother_skill_text(content: str, description: str) -> str:
+    """Réplica de PromptComposer.SkillInstructions: prompt, o secciones reconocidas, o descripción."""
+    prompt = mother_system_prompt(content)
+    if prompt:
+        return prompt[:MOTHER_MAX_CHARS_PER_SKILL]
+    body = content.split("---", 2)[2] if content.startswith("---") else content
+    parts = [text for level, heading, text in _sections_with_level(body)
+             if level <= 2 and _norm_heading(heading) in _MOTHER_SKILL_SECTIONS]
+    return ("\n".join(parts) or description or "")[:MOTHER_MAX_CHARS_PER_SKILL]
+
+
+def _skills_by_id(scanned: Dict[str, ComponentRecord]) -> Dict[str, ComponentRecord]:
+    return {str(r.metadata.get("id")): r for r in scanned.values()
+            if r.found and r.component_type == "skill" and r.metadata.get("id")}
+
+
+def mother_expanded_skills(agent_meta: Dict, skills: Dict[str, ComponentRecord]) -> List[ComponentRecord]:
+    """Réplica de PromptComposer.ExpandDependencies: skills declaradas + sus depends_on (skills) hasta 3 niveles."""
+    ordered, seen, queue = [], set(), []
+    for sid in agent_meta.get("skills") or []:
+        sid = str(sid).strip()
+        if sid in skills and sid not in seen:
+            seen.add(sid); ordered.append(skills[sid]); queue.append((sid, 0))
+    while queue:
+        sid, depth = queue.pop(0)
+        if depth >= 3:
+            continue
+        for dep in skills[sid].metadata.get("depends_on") or []:
+            dep = str(dep).split("#")[0].strip()
+            if dep in skills and dep not in seen:
+                seen.add(dep); ordered.append(skills[dep]); queue.append((dep, depth + 1))
+    return ordered
+
+
+def _norm_agent_name(text: str) -> str:
+    text = re.sub(r"\([^)]*\)|`[^`]*`", "", text.lower())
+    text = re.sub(r"\b(agent|agente)\b", "", text)
+    return "".join(c for c in text if c.isalnum())
+
+
+def workflow_table_agents(content: str, fm_agents: List[str], names: Dict[str, str]) -> Optional[List[str]]:
+    """Agentes de la tabla «Agentes Participantes» en su orden, resueltos a ids de agente (por id citado o
+    por nombre). Filas que no resuelven (subagentes, personas) se ignoran. None si no hay tabla."""
+    body = content.split("---", 2)[2] if content.startswith("---") else content
+    for _level, heading, text in _sections_with_level(body):
+        if "agentes participantes" not in _norm_heading(heading):
+            continue
+        rows = [l for l in text.split("\n") if l.strip().startswith("|")][2:]
+        # Todos los agentes del catálogo (para detectar filas que faltan en `agents:`); los del propio
+        # workflow ganan si dos versiones comparten nombre (QA v1.0/v1.1).
+        by_name = {_norm_agent_name(n): a for a, n in names.items() if n}
+        by_name.update({_norm_agent_name(names[a]): a for a in fm_agents if names.get(a)})
+        resolved: List[str] = []
+        for row in rows:
+            cells = [c.strip() for c in row.strip().strip("|").split("|")]
+            if len(cells) < 2:
+                continue
+            cell = cells[1]
+            ids = _AGENT_ID_RE.findall(cell)
+            ids = [i for i in ids if i in fm_agents] or [i for i in ids if i in names]
+            agent = ids[0] if ids else by_name.get(_norm_agent_name(cell))
+            if agent and agent not in resolved:
+                resolved.append(agent)
+        return resolved
+    return None
+
+
+def validate_workflow_agent_order(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """31. El orden real de un workflow es el de `agents:` (Mother encadena en ese orden salvo
+    `agent_dependencies`). Debe coincidir con la tabla «Agentes Participantes», y los ids de
+    `agent_dependencies` deben estar en `agents:` (Mother descarta en silencio los que no casan y el
+    paso pasa a ser raíz). Revisión 2026-12-15, F-02/F-09: incident-l2 corría invertido y
+    problem-management nunca ejecutaba a Knowledge Manager."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    names = {str(r.metadata.get("id")): str(r.metadata.get("name") or "")
+             for r in scanned.values() if r.found and r.folder == "agents"}
+    for record in scanned.values():
+        if record.folder != "workflows" or not record.found:
+            continue
+        meta = record.metadata
+        wf_id = str(meta.get("id", "")).strip()
+        agents = [str(a).strip() for a in (meta.get("agents") or [])]
+        deps = meta.get("agent_dependencies") or {}
+        if isinstance(deps, dict):
+            for key, value in deps.items():
+                bad = [str(key)] if str(key) not in agents else []
+                bad += [d.strip() for d in str(value or "").split(",") if d.strip() and d.strip() not in agents]
+                if bad:
+                    result.add(ValidationIssue("ERROR", record.rel_path,
+                        f"agent_dependencies cita ids que no están en 'agents:': {bad} (check #31)."))
+        table = workflow_table_agents(record.content, agents, names)
+        if table is None:
+            continue
+        ok = table == agents
+        known = wf_id in KNOWN_WORKFLOWS_ORDER_MISMATCH
+        if not ok:
+            short = lambda xs: [x.replace("apb-agent-", "").rsplit("-v", 1)[0] for x in xs]
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"'agents:' {short(agents)} no coincide con la tabla «Agentes Participantes» {short(table)}. "
+                "Mother ejecuta en el orden de 'agents:' (check #31)."))
+        elif known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Orden ya coherente: retíralo de KNOWN_WORKFLOWS_ORDER_MISMATCH (trinquete check #31)."))
+
+
+def validate_context_references(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """32. Rutas `context/…md` citadas: deben existir, y cada agente no debe citar más de
+    MOTHER_MAX_CONTEXT_FILES contando sus skills (Mother carga las primeras y descarta el resto sin
+    avisar). Revisión 2026-12-15, F-05."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if not record.found:
+            continue
+        cid = str(record.metadata.get("id", ""))
+        missing = sorted({p for p in _CONTEXT_PATH_RE.findall(record.content) if not (repo_path / p).exists()})
+        known = cid in KNOWN_MISSING_CONTEXT_REFS
+        if missing:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "") + f"Cita rutas de contexto inexistentes: {missing} (check #32)."))
+        elif known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Ya no cita rutas inexistentes: retíralo de KNOWN_MISSING_CONTEXT_REFS (trinquete check #32)."))
+    skills = _skills_by_id(scanned)
+    for record in scanned.values():
+        if record.folder != "agents" or not record.found:
+            continue
+        cid = str(record.metadata.get("id", ""))
+        text = (mother_system_prompt(record.content) or "") + "\n" + "\n".join(
+            mother_system_prompt(s.content) or "" for s in mother_expanded_skills(record.metadata, skills))
+        refs = list(dict.fromkeys(_CONTEXT_PATH_RE.findall(text)))
+        known = cid in KNOWN_AGENTS_OVER_CONTEXT_LIMIT
+        if len(refs) > MOTHER_MAX_CONTEXT_FILES:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"Su prompt y sus skills citan {len(refs)} ficheros de contexto; Mother solo carga "
+                f"{MOTHER_MAX_CONTEXT_FILES} y descarta {refs[MOTHER_MAX_CONTEXT_FILES:]} (check #32)."))
+        elif known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Ya cabe en el límite de contexto: retíralo de KNOWN_AGENTS_OVER_CONTEXT_LIMIT (trinquete check #32)."))
+
+
+def validate_skills_budget(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """33. Las skills que Mother inyecta a un agente no deben superar el SKILLS_BUDGET_WARN_RATIO de
+    MOTHER_MAX_SKILLS_CHARS: por encima del 100 % Mother degrada las últimas a «solo índice» sin avisar.
+    Revisión 2026-12-15, F-08."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    skills = _skills_by_id(scanned)
+    limit = int(MOTHER_MAX_SKILLS_CHARS * SKILLS_BUDGET_WARN_RATIO)
+    for record in scanned.values():
+        if record.folder != "agents" or not record.found:
+            continue
+        cid = str(record.metadata.get("id", ""))
+        total = sum(len(mother_skill_text(s.content, str(s.metadata.get("description") or "")))
+                    for s in mother_expanded_skills(record.metadata, skills)
+                    if str(s.metadata.get("status", "")).strip() != "deprecated")
+        known = cid in KNOWN_AGENTS_OVER_SKILLS_BUDGET
+        if total > limit:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"Sus skills ocupan {total:,} de {MOTHER_MAX_SKILLS_CHARS:,} caracteres del presupuesto de Mother "
+                f"(aviso a partir de {limit:,}); por encima del total, las últimas pasan a «solo índice» (check #33)."))
+        elif known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Ya cabe en el presupuesto: retíralo de KNOWN_AGENTS_OVER_SKILLS_BUDGET (trinquete check #33)."))
+
+
+_STACK_DRIFT_RE = re.compile(r"\.NET (?:8|9)\b|\bAutoMapper\b")
+_STACK_DRIFT_ALLOWED = re.compile(r"(?i)legad|legacy|EOL|no AutoMapper|Mapperly|migraci[oó]n de|de \.NET \d+ a")
+
+
+def validate_stack_versions(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """34. Agentes, subagentes, workflows y skills propias no prescriben versiones de stack distintas de la
+    Knowledge Base (§3.1: .NET 10, Mapperly). Se permiten menciones de legado/migración. Revisión
+    2026-12-15, F-06."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if not record.found or record.folder not in ("agents", "subagents", "workflows", "skills/apb-owned"):
+            continue
+        cid = str(record.metadata.get("id", ""))
+        hits = [l.strip()[:80] for l in record.content.split("\n")
+                if _STACK_DRIFT_RE.search(l) and not _STACK_DRIFT_ALLOWED.search(l)]
+        known = cid in KNOWN_STACK_DRIFT
+        if hits:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"Stack desalineado con la Knowledge Base §3.1 (.NET 10, Mapperly): «{hits[0]}»"
+                + (f" y {len(hits) - 1} más" if len(hits) > 1 else "") + " (check #34)."))
+        elif known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Stack ya alineado: retíralo de KNOWN_STACK_DRIFT (trinquete check #34)."))
+
+
 def validate_catalog(repo_path: Path, result: ValidationResult, all_ids: Dict[str, str]):
     catalog_path = repo_path / "catalog" / "CATALOG.md"
     if not catalog_path.exists():
@@ -1634,6 +1938,10 @@ def main():
     validate_agent_skill_provider_wiring(repo_path, result, all_ids, scanned=scanned)
     validate_workflow_checkpoints(repo_path, result, scanned=scanned)
     validate_agent_outputs_parseable(repo_path, result, scanned=scanned)
+    validate_workflow_agent_order(repo_path, result, scanned=scanned)
+    validate_context_references(repo_path, result, scanned=scanned)
+    validate_skills_budget(repo_path, result, scanned=scanned)
+    validate_stack_versions(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()

@@ -62,10 +62,10 @@ graph TD
 
 | Orden | Agente | Rol | Skills Utilizadas |
 |-------|--------|-----|-------------------|
-| 1 | Security Architect | Clasificación y plan | apb-qa-security-v1.0 (planificado), apb-sec-threat-model |
+| 1 | Security Architect | Clasificación y plan | `apb-sub-qa-security-v1.0` (subagente), apb-sec-threat-model |
 | 2 | Tech Debt | Registro en backlog | `prov-atlassian-v1.0` |
 | 3 | Platform Engineer | Aplicación del patch | `apb-plat-cicd`, `apb-plat-docker` |
-| 4 | QA Automation | Verificación post-patch | apb-qa-unit-v1.0 (planificado), apb-qa-security-v1.0 (planificado) |
+| 4 | QA Automation | Verificación post-patch | `apb-sub-qa-unit-v1.0` (subagente), `apb-sub-qa-security-v1.0` (subagente) |
 
 ## 📡 Contratos de Output Inter-Agente
 

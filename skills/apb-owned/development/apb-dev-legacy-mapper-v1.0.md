@@ -64,7 +64,7 @@ Durante la modernización de un sistema legacy que debe coexistir con el nuevo s
 
 1. **Análisis de modelos**: Comparar estructuras legacy y moderno. Identificar campos equivalentes, transformaciones necesarias.
 2. **Identificación de discrepancias**: Campos sin equivalente, semánticas diferentes, reglas de negocio incompatibles.
-3. **Diseño del mapper**: Decidir estrategia (AutoMapper profiles, custom mappers, anti-corruption layer).
+3. **Diseño del mapper**: Decidir estrategia (Mapperly, mappers manuales, anti-corruption layer; no AutoMapper en código nuevo).
 4. **Implementación**: Crear mapeos con validación. Manejar casos nulos, defaults, conversiones.
 5. **Testing**: Verificar que mapeo preserva integridad de datos. Tests con datos reales anonimizados.
 6. **Documentación**: Registrar decisiones de mapeo, campos calculados, asumptions.
@@ -85,8 +85,8 @@ Durante la modernización de un sistema legacy que debe coexistir con el nuevo s
 
 ## 🛠 Stack Tecnológico Relevante
 
-- AutoMapper / manual mappers
-- .NET 8/9
+- Mapperly / mappers manuales (AutoMapper solo en legado)
+- .NET 10
 - xUnit, FluentAssertions
 - Entity Framework Core (para persistencia)
 - Azure Service Bus (para sincronización)
@@ -155,7 +155,7 @@ Diseñar e implementar mapeadores que traduzcan datos y comportamientos entre si
 ## Instrucciones
 1. **Análisis de modelos**: Comparar estructuras legacy y moderno. Identificar campos equivalentes, transformaciones necesarias.
 2. **Identificación de discrepancias**: Campos sin equivalente, semánticas diferentes, reglas de negocio incompatibles.
-3. **Diseño del mapper**: Decidir estrategia (AutoMapper profiles, custom mappers, anti-corruption layer).
+3. **Diseño del mapper**: Decidir estrategia (Mapperly, mappers manuales, anti-corruption layer; no AutoMapper en código nuevo).
 4. **Implementación**: Crear mapeos con validación. Manejar casos nulos, defaults, conversiones.
 5. **Testing**: Verificar que mapeo preserva integridad de datos. Tests con datos reales anonimizados.
 6. **Documentación**: Registrar decisiones de mapeo, campos calculados, asumptions.

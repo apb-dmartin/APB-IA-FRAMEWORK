@@ -119,7 +119,7 @@ Controles:
 - T1048: VPC Flow Logs, NACLs, DLP
 
 ## Integration
-- Usa: third-mukul-cybersecurity-arsenal-v1.0 (wrapper con stack APB)
+- Usa: third-mukul-cyber-arsenal-v1.0 (wrapper con stack APB)
 - Relacionado con: apb-sec-cloud-hardening-v1.0 (implementacion de controles)
 - Precede a: Reportes de seguridad, auditorias
 
