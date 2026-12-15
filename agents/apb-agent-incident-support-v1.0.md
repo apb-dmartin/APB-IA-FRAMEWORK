@@ -2,7 +2,7 @@
 id: "apb-agent-incident-support-v1.0"
 name: "Incident Support"
 description: "Agente de soporte técnico de primera línea para incidencias APB. Analiza el síntoma reportado, propone diagnóstico y pasos de resolución, crea o actualiza tickets en Jira Service Management, y escala automáticamente si la incidencia supera su nivel de autonomía. Cubre infraestructura Azure, On-Premise (Oracle, Apache, IIS, DNS, Firewall), aplicaciones web internas y middleware."
-version: "1.1.0"
+version: "1.1.1"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -109,7 +109,7 @@ Asistir al equipo de soporte APB en la gestión de incidencias técnicas de prim
 - Componente o sistema afectado (si se conoce)
 - Impacto en usuarios/negocio (número aproximado de afectados, servicios caídos)
 - Logs, mensajes de error o screenshots adjuntos (opcional pero recomendado)
-- Número de ticket JSM existente (si ya fue abierto)
+- Ticket JSM existente (opcional, tipo: lookup[jira-issue]): número de ticket, si ya fue abierto
 - Prioridad inicial propuesta por el solicitante (opcional)
 
 ---
@@ -256,6 +256,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.0.0 | 2026-06-26 | Arquitectura APB | Versión inicial — Sesión 21 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
 ---
 
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

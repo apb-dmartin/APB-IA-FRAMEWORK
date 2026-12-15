@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.1"
 name: "QA Test Plan Agent"
 description: "Genera o actualiza incrementalmente el plan QA desde documentación funcional, código y datos opcionales de Jira; conserva IDs y correcciones del usuario."
-version: "1.1.0-draft"
+version: "1.1.1-draft"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -54,11 +54,11 @@ Si Mother entrega `previous_plan_ref`, actualiza ese artefacto aprobado conserva
 
 ## 📥 Input Esperado
 
-- `app_repo` (obligatorio, tipo: texto): repositorio de la aplicación bajo prueba.
+- `app_repo` (obligatorio, tipo: lookup[github-repo]): repositorio de la aplicación bajo prueba.
 - `github_repositories` (obligatorio, tipo: texto-largo): repositorios y refs que Mother fijará a SHA.
 - `test_types` (opcional, tipo: dynamic-multiselect[unit|Unitarias|Verifican unidades de código de forma aislada;integration|Integración|Verifican la interacción entre componentes o servicios;e2e|End-to-end|Validan flujos completos de usuario o sistema;security|Seguridad|Ejecutan análisis y comprobaciones de seguridad disponibles para el repo;performance|Rendimiento|Miden tiempos, capacidad y comportamiento bajo carga;accessibility|Accesibilidad|Comprueban criterios automatizables de accesibilidad]): categorías solicitadas; si falta, documenta todas las aplicables.
 - `previous_plan_ref` (opcional, tipo: referencia): plan aprobado enlazado desde la ejecución padre por Mother.
-- `jira_project_key` (opcional, tipo: texto): proyecto indicado por la persona usuaria; una consulta Jira no es precondición.
+- `jira_project_key` (opcional, tipo: lookup[jira-project]): proyecto indicado por la persona usuaria; una consulta Jira no es precondición.
 - `especificaciones_funcionales_y_tecnicas` (opcional, tipo: fichero): análisis funcional/técnico aportado.
 - `comentario` (opcional, tipo: texto-largo): correcciones o respuestas explícitas de la persona usuaria.
 
@@ -88,6 +88,7 @@ Entrega Markdown fuente y `test-plan.html` con la marca de borrador IA. El únic
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 1.1.0-draft | 2026-12-14 | Nueva versión: enlaza el plan aprobado de la ejecución padre y degrada Jira sin bloquear fuentes locales. |
+| 1.1.1-draft | 2026-12-15 | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)
 

@@ -2,7 +2,7 @@
 id: "apb-agent-quality-compliance-v1.1"
 name: "Quality Compliance Agent"
 description: "Contrasta POLICY_QA con el plan y las evidencias locales; usa Sonar/Jira como enriquecimiento opcional y nunca bloquea la ejecución funcional si no están disponibles."
-version: "1.1.0-draft"
+version: "1.1.1-draft"
 status: "draft"
 owner: "QA / Desarrollo <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -47,7 +47,7 @@ No escribas tickets, no edites repos y no publiques PR sin autorización humana 
 
 - `test_plan_ref` (obligatorio, tipo: referencia): plan aprobado.
 - `qa_execution_report_ref` (obligatorio, tipo: referencia): informe y resultados QA.
-- `jira_project_key` (opcional, tipo: texto): proyecto indicado por la persona usuaria; una consulta Jira no es precondición.
+- `jira_project_key` (opcional, tipo: lookup[jira-project]): proyecto indicado por la persona usuaria; una consulta Jira no es precondición.
 - Hallazgos Sonar/CI/Jira solo si están disponibles y ligados a los refs/SHA evaluados.
 
 ## 📤 Output Generado
