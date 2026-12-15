@@ -21,6 +21,10 @@ skills:
   - "apb-qa-performance-v1.0"
   - "apb-qa-accessibility-v1.0"
 approval_mode: "checkpoints"
+evidence_only_steps:
+  apb-agent-documentation-v1.0: "`qa-evidence-summary.md`: resumen de la ejecución por repo y suite, con casos del plan, resultado real, evidencias disponibles, hallazgos y correcciones propuestas"
+  apb-agent-governance-v1.0: "`qa-governance-review.md`: cumplimiento de los gates de QA y trazabilidad, con fuente de cada conclusión, excepciones y datos no evaluables"
+  apb-agent-release-manager-v1.0: "`qa-release-readiness.md`: recomendación GO o NO-GO para la decisión humana, con motivos, riesgos y condiciones pendientes"
 human_checkpoints:
   - agent: "apb-agent-qa-test-plan-v1.1"
     description: "Aprobación humana del plan antes de crear/ejecutar tests"
@@ -53,7 +57,7 @@ Una ejecución produce un plan aprobado, tests implementados en overlay y result
 6. **QA Automation v1.1:** contrasta plan, IDs asociados, contadores reales, TRX/reportes y vídeos; cero tests ejecutados nunca es PASS.
 7. **Quality Compliance v1.1:** evalúa POLICY_QA con la evidencia local. Sonar/Jira ausentes quedan `no_evaluable`; no bloquean la elaboración de informes locales ni convierten esa falta en conformidad.
 8. **QA Corrector v1.0:** parte de la lista única de hallazgos (tests, vulnerabilidades, Sonar y POLICY_QA) y propone el código que los corrige, o el motivo por el que no puede. No escribe en GitHub: la persona revisa el diff y confirma la PR en borrador.
-9. **Documentación, gobernanza y release:** producen entregables separados por suite y un resumen. Los resultados incompletos se mantienen `NO-GO/no_evaluable`; la decisión de release es humana.
+9. **Documentación, gobernanza y release:** trabajan solo con la evidencia de la ejecución (`evidence_only_steps`), sin volver a consultar repositorios ni Jira, y producen un documento cada uno con el detalle por suite. Los resultados incompletos se mantienen `NO-GO/no_evaluable`; la decisión de release es humana.
 
 ## 📡 Contratos de Output Inter-Agente
 
