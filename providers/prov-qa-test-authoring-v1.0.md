@@ -2,7 +2,7 @@
 id: "prov-qa-test-authoring-v1.0"
 name: "Provider: QA Test Authoring (BuiltInTool de Mother)"
 description: "Proveedor de acción para inspeccionar el snapshot QA fijado, crear o actualizar tests con procedencia y hash verificables, y dejar un handoff ejecutable para QA Automation solo en overlay. Mother ofrece publicación PR tras revisión y confirmación humana."
-version: "1.3.0"
+version: "1.5.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
@@ -42,7 +42,8 @@ escritura (acotada a artefactos descargables) de esa capacidad.
 | Acción | Descripción | Gate humano |
 |--------|-------------|--------------|
 | `list_untested_classes` | Lista candidatos por heurística de nombre dentro de los repositorios QA preparados por Mother | Ninguno — lectura del snapshot |
-| `inspect_qa_snapshot` | Devuelve solo el SUT y paths/tamaños compactos de tests existentes; nunca volca todos los contenidos en una respuesta | Ninguno — rutas validadas por Mother |
+| `list_qa_source_files` | Busca por palabras las rutas exactas de controladores, vistas y scripts del snapshot | Ninguno — lectura del snapshot |
+| `inspect_qa_snapshot` | Devuelve solo el SUT, por tramos si es largo, y paths/tamaños compactos de tests existentes; si la ruta no existe, propone las parecidas | Ninguno — rutas validadas por Mother |
 | `inspect_qa_test_file` | Devuelve un único test candidato de hasta 128 KB ligado al SUT inspeccionado; bloquea secretos/PII o tamaño excesivo | Ninguno — path descubierto por Mother |
 | `stage_new_test_file` | Valida y acumula un test nuevo dentro del proyecto de tests o scaffold autorizado | No publica ni escribe en GitHub |
 | `stage_functional_e2e_spec` | Registra specs Playwright nuevos con IDs canónicos del plan y procedencia de código | No publica ni escribe en GitHub |
@@ -54,7 +55,7 @@ escritura (acotada a artefactos descargables) de esa capacidad.
 ## Mecanismo real
 
 **No es un servidor MCP** — es un conjunto de `BuiltInTool` de Mother (`list-untested-classes` /
-`inspect-qa-snapshot` / `inspect-qa-test-file` / `stage-new-test-file` / `stage-functional-e2e-spec` / `stage-updated-test-file` / `publish-staged-tests`, mismo patrón que `dotnet-test-runner`/
+`list-qa-source-files` / `inspect-qa-snapshot` / `inspect-qa-test-file` / `stage-new-test-file` / `stage-functional-e2e-spec` / `stage-updated-test-file` / `publish-staged-tests`, mismo patrón que `dotnet-test-runner`/
 `qa-sandbox-runner`): métodos C# de una misma clase (`QaTestAuthoringTool`,
 `Core.Agents/Integrations/QaTestAuthoringTool.cs` en Mother-Portal-IA-SDLC-APB) expuestos
 directamente al agente. Lee el mismo contexto de ejecución `AsyncLocal`
@@ -91,7 +92,7 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
   "provider_id": "prov-qa-test-authoring-v1.0",
   "type": "action",
   "mechanism": "builtin_tool",
-  "builtin_tool_names": ["list-untested-classes", "inspect-qa-snapshot", "inspect-qa-test-file", "stage-new-test-file", "stage-functional-e2e-spec", "stage-updated-test-file", "publish-staged-tests"],
+  "builtin_tool_names": ["list-untested-classes", "list-qa-source-files", "inspect-qa-snapshot", "inspect-qa-test-file", "stage-new-test-file", "stage-functional-e2e-spec", "stage-updated-test-file", "publish-staged-tests"],
   "write_scope": "overlay temporal ligado al SHA autorizado + artefactos descargables de la ejecución Mother — nunca GitHub durante el workflow"
 }
 ```
@@ -100,7 +101,8 @@ que usa `apb-agent-qa-auto-v1.0`, sin repetir ninguna llamada a GitHub por su cu
 
 - `list_untested_classes`: ninguno — opera sobre el/los repositorio(s) QA ya preparados por Mother
   para la ejecución/paso actual.
-- `inspect_qa_snapshot`: ruta de producción relativa + repo opcional; devuelve el SUT y un índice compacto de paths/tamaños de tests, nunca su contenido.
+- `list_qa_source_files`: palabras que debe contener la ruta + repo opcional; devuelve hasta 100 rutas exactas con su tamaño.
+- `inspect_qa_snapshot`: ruta de producción relativa + repo opcional + `fromLine` opcional; devuelve el SUT y un índice compacto de paths/tamaños de tests, nunca su contenido. Si `source.nextLine` no es null, falta texto: repite la llamada con ese `fromLine`. `not_found` indica una ruta equivocada, no un fichero protegido.
 - `inspect_qa_test_file`: source path inspeccionado + ruta de test candidato + repo opcional; devuelve un solo fichero exacto hasta 128 KB.
 - `stage_updated_test_file`: SUT inspeccionado, ruta candidata leída, contenido completo, motivo y repo opcional; exige que el SHA-256 original siga coincidiendo con el snapshot.
 - staging QA: repo, ref, SHA, ruta relativa, contenido completo y motivo; admite los formatos
@@ -170,6 +172,7 @@ pendingImprovementsSummary: "ninguna"
 |---|---|---|---|
 | 1.2.0 | 2026-12-10 | APB AI Framework | Evita truncación al inspeccionar suites grandes: paths/tamaños en bloque y tests leídos uno por uno; Mother bloquea staging si no se inspeccionaron los tests de nombre coincidente. |
 | 1.3.0 | 2026-12-13 | APB AI Framework | Añade actualización segura de tests existentes en el overlay tras inspección individual y verificación SHA-256 del original. |
+| 1.5.0 | 2026-12-15 | APB AI Framework | Añade `list_qa_source_files`, lectura por tramos y rutas parecidas cuando la indicada no existe: sin ellas, el agente daba por ilegible el JavaScript de la pantalla y dejaba sus flujos E2E sin cubrir. |
 | 1.4.0 | 2026-12-14 | APB AI Framework | Añade staging de specs Playwright funcionales con IDs del plan; acepta inspección de vistas/código UI y conserva los IDs para verificar el handoff. |
 | 1.1.0 | 2026-12-10 | APB AI Framework | Amplía el contrato a lectura segura del snapshot y handoff tipado de tests/config/specs/scripts al runner aislado; conserva repo/ref/SHA/ruta; PR posterior opcional desde Entregables tras revisión y confirmación humana. |
 | 1.0.0 | 2026-12-10 | Claude (Anthropic), a petición de Débora | Creación: primera herramienta de escritura (acotada a artefactos descargables) para la capacidad de "crear tests automatizados" que `apb-agent-qa-auto-v1.0` declaraba sin tenerla nunca implementada. |
