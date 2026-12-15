@@ -176,6 +176,30 @@ si falta la clave, la expresión está mal formada o el valor no coincide, el ou
 Los componentes que declaren outputs condicionales deben describir en su Prompt de Sistema cuándo
 se genera cada sección y mantener estable la etiqueta/nombre de fichero.
 
+#### Entregables obligatorios y opcionales (desde 2026-12-15, auditoría H1/H10)
+
+Cada bullet de `## 📤 Output Generado` es un entregable. Mother (PR #103) se los pasa al modelo
+en el bloque «Entregables de este paso», con el encabezado exacto que usa para separarlos (el
+nombre de fichero si lo hay; si no, la etiqueta). **El encabezado de la sección debe ser
+literalmente «📤 Output Generado»**: «Salida Principal» o «Salida Esperada» no se reconocen, y
+el check #29 de `validate_repo.py` lo detecta.
+
+- Sin marca, el entregable es **obligatorio**: se genera siempre.
+- `opcional`: el usuario decide al lanzar la ejecución si lo quiere. Si no lo marca, no se pide al
+  modelo ni se extrae.
+- `por-defecto: si|no` (solo junto a `opcional`): si sale marcado por defecto en el formulario.
+  Sin esta marca, un opcional sale **desmarcado**.
+
+Criterio recomendado: es obligatorio el entregable principal que consume el siguiente paso o que
+requiere aprobación. Son opcionales los tickets Jira, los PR, los resúmenes para otras audiencias
+y los anexos. Ejemplo:
+
+```text
+- Informe de riesgos (`risk-report.md`) (tipo: fichero)
+- Resumen ejecutivo para dirección (tipo: texto, opcional)
+- Ticket de seguimiento en Jira (tipo: ticket-jira, opcional, por-defecto: no)
+```
+
 ---
 
 ## 4. Patrones de ID por tipo
