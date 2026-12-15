@@ -1451,5 +1451,77 @@ class TestPlanDeliverablesExist(unittest.TestCase):
         self.assertEqual(result.errors, [], f"Una mención sin versión no debe evaluarse: {result.errors}")
 
 
+
+class TestAgentOutputsParseable(unittest.TestCase):
+    """Check nº 29 — los entregables de un agente deben ser legibles por Mother (auditoría H1/H10)."""
+
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.repo = Path(self.tmpdir)
+        for folder in ("agents", "subagents", "workflows", "providers", "wrappers", "adapters"):
+            (self.repo / folder).mkdir()
+        (self.repo / "skills" / "apb-owned").mkdir(parents=True)
+        (self.repo / "skills" / "third_party").mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir)
+
+    def _agent(self, agent_id, body):
+        (self.repo / "agents" / f"{agent_id}.md").write_text(textwrap.dedent(f"""\
+            ---
+            id: "{agent_id}"
+            name: "Test"
+            status: "draft"
+            ---
+            """) + textwrap.dedent(body), encoding="utf-8")
+
+    def _run(self):
+        result = vr.ValidationResult()
+        vr.validate_agent_outputs_parseable(self.repo, result)
+        return result
+
+    def test_valid_outputs_with_optional_tokens_pass(self):
+        self._agent("apb-agent-ok-v1.0", """\
+            ## 📤 Output Generado
+            - Informe (`informe.md`) (tipo: fichero)
+            - Resumen ejecutivo (tipo: texto, opcional, por-defecto: si)
+            """)
+        result = self._run()
+        self.assertEqual(result.warnings, [])
+
+    def test_salida_principal_heading_is_not_readable_by_mother(self):
+        self._agent("apb-agent-nuevo-v1.0", """\
+            ## 📤 Salida Principal
+            - Informe
+            """)
+        result = self._run()
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("check #29", result.warnings[0].message)
+
+    def test_output_heading_inside_code_fence_is_ignored(self):
+        self._agent("apb-agent-fence-v1.0", """\
+            ## Prompt de Sistema
+            ```
+            ## 📤 Output Generado
+            - Informe
+            ```
+            """)
+        self.assertEqual(len(self._run().warnings), 1)
+
+    def test_known_debt_is_info_not_warning(self):
+        known = sorted(vr.KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS)[0]
+        self._agent(known, "## 📤 Salida Principal\n- Informe\n")
+        result = self._run()
+        self.assertEqual(result.warnings, [])
+        self.assertTrue(any("deuda conocida" in i.message for i in result.infos))
+
+    def test_default_without_optional_warns(self):
+        self._agent("apb-agent-def-v1.0", "## 📤 Output Generado\n- Informe (tipo: fichero, por-defecto: no)\n")
+        self.assertEqual(len(self._run().warnings), 1)
+
+    def test_prose_parentheses_are_not_convention(self):
+        self._agent("apb-agent-prosa-v1.0", "## 📤 Output Generado\n- Informe (en HTML autocontenido, ver estándar)\n")
+        self.assertEqual(self._run().warnings, [])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
