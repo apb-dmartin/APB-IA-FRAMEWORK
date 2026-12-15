@@ -169,8 +169,8 @@ pendingImprovementsSummary: "ninguna"
 | Versión | Fecha | Autor | Cambio |
 |---|---|---|---|
 | 1.2.0 | 2026-12-10 | APB AI Framework | Evita truncación al inspeccionar suites grandes: paths/tamaños en bloque y tests leídos uno por uno; Mother bloquea staging si no se inspeccionaron los tests de nombre coincidente. |
-| 1.4.0 | 2026-12-14 | APB AI Framework | Añade staging de specs Playwright funcionales con IDs del plan; acepta inspección de vistas/código UI y conserva los IDs para verificar el handoff. |
 | 1.3.0 | 2026-12-13 | APB AI Framework | Añade actualización segura de tests existentes en el overlay tras inspección individual y verificación SHA-256 del original. |
+| 1.4.0 | 2026-12-14 | APB AI Framework | Añade staging de specs Playwright funcionales con IDs del plan; acepta inspección de vistas/código UI y conserva los IDs para verificar el handoff. |
 | 1.1.0 | 2026-12-10 | APB AI Framework | Amplía el contrato a lectura segura del snapshot y handoff tipado de tests/config/specs/scripts al runner aislado; conserva repo/ref/SHA/ruta; PR posterior opcional desde Entregables tras revisión y confirmación humana. |
 | 1.0.0 | 2026-12-10 | Claude (Anthropic), a petición de Débora | Creación: primera herramienta de escritura (acotada a artefactos descargables) para la capacidad de "crear tests automatizados" que `apb-agent-qa-auto-v1.0` declaraba sin tenerla nunca implementada. |
 

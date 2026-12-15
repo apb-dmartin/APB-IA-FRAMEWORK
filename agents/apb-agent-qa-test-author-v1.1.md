@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-author-v1.1"
 name: "QA Test Author Agent"
 description: "Implementa los casos del plan aprobado en tests del stack real, incluidos specs Playwright funcionales, y deja un handoff ejecutable en un overlay ligado al SHA."
-version: "1.0.0-draft"
+version: "1.1.0-draft"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -93,7 +93,7 @@ Una sección `## qa-test-author-report.md` con versión del plan, repos/SHA, mat
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 1.0.0-draft | 2026-12-14 | Nueva versión: exige cobertura por ID de plan y añade autoría de E2E funcionales Playwright. |
+| 1.1.0-draft | 2026-12-14 | Nueva versión: exige cobertura por ID de plan y añade autoría de E2E funcionales Playwright. |
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)
 

@@ -2,7 +2,7 @@
 id: "apb-agent-qa-auto-v1.1"
 name: "QA Automation Agent"
 description: "Sintetiza el resultado real por caso, repo y suite a partir de la matriz ejecutada por Mother; nunca confunde un paso completado con tests ejecutados."
-version: "1.0.0-draft"
+version: "1.1.0-draft"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "qa"

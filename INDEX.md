@@ -3,7 +3,7 @@
 > **ID:** `apb-index-v1.0`
 > **Versión:** 1.0.0
 > **Estado:** draft
-> **Fecha de actualización:** 2026-12-14
+> **Fecha de actualización:** 2026-12-15
 > **Framework:** APB AI v1.0.0-draft
 
 ---

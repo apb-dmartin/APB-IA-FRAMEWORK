@@ -2,7 +2,7 @@
 id: "apb-agent-qa-test-plan-v1.1"
 name: "QA Test Plan Agent"
 description: "Genera o actualiza incrementalmente el plan QA desde documentación funcional, código y datos opcionales de Jira; conserva IDs y correcciones del usuario."
-version: "1.0.0-draft"
+version: "1.1.0-draft"
 status: "draft"
 owner: "QA <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -87,7 +87,7 @@ Entrega Markdown fuente y `test-plan.html` con la marca de borrador IA. El únic
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 1.0.0-draft | 2026-12-14 | Nueva versión: enlaza el plan aprobado de la ejecución padre y degrada Jira sin bloquear fuentes locales. |
+| 1.1.0-draft | 2026-12-14 | Nueva versión: enlaza el plan aprobado de la ejecución padre y degrada Jira sin bloquear fuentes locales. |
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)
 

@@ -2,7 +2,7 @@
 id: "apb-agent-quality-compliance-v1.1"
 name: "Quality Compliance Agent"
 description: "Contrasta POLICY_QA con el plan y las evidencias locales; usa Sonar/Jira como enriquecimiento opcional y nunca bloquea la ejecución funcional si no están disponibles."
-version: "1.0.0-draft"
+version: "1.1.0-draft"
 status: "draft"
 owner: "QA / Desarrollo <arquitectura@portdebarcelona.cat>"
 domain: "qa"

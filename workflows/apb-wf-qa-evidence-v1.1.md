@@ -2,7 +2,7 @@
 id: "apb-wf-qa-evidence-v1.1"
 name: "QA & Evidence"
 description: "Planifica, implementa y ejecuta suites de pruebas trazables desde el análisis funcional y código; Jira/Sonar enriquecen el informe, pero no son prerrequisitos de tests locales."
-version: "1.0.0-draft"
+version: "1.1.0-draft"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
