@@ -1378,15 +1378,8 @@ def validate_agent_skill_provider_wiring(
 # Workflows que aún declaran human_checkpoints en prosa genérica («Validación humana antes de cada fase
 # crítica del workflow»): no dicen tras qué agente parar, así que no se pueden migrar automáticamente al formato
 # por agente de SCHEMA.md §3.4. Trinquete: esta lista solo puede encogerse — un workflow nuevo o migrado con
-# prosa hace fallar el check #30. Pendiente de decisión de Débora (qué pasos son críticos en cada uno).
-KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = {
-    "apb-wf-cloud-migration-v1.0",
-    "apb-wf-code-review-v1.0",
-    "apb-wf-legacy-onboarding-v1.0",
-    "apb-wf-risk-exception-v1.0",
-    "apb-wf-sdd-full-v1.0",
-    "apb-wf-spec-from-legacy-v1.0",
-}
+# prosa hace fallar el check #30.
+KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS: set = set()  # vacío desde 2026-12-15: los 6 se migraron (validado por Débora)
 
 VALID_APPROVAL_MODES = {"checkpoints", "declared", "after_each_agent", "artifact_only", "none"}
 

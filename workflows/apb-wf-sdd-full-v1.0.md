@@ -20,7 +20,13 @@ agents:
   - "apb-agent-documentation-v1.0"
   - "apb-agent-change-manager-v1.0"
 human_checkpoints:
-  - "Validación humana antes de cada fase crítica del workflow"
+  - agent: "apb-agent-spec-engineer-v1.0"
+    description: "Aprobación de las especificaciones (DP2: validación adversarial superada)"
+  - agent: "apb-agent-security-architect-v1.0"
+    description: "Aprobación del diseño y del threat model antes de implementar (DP3)"
+  - agent: "apb-agent-release-manager-v1.0"
+    description: "Decisión humana de go/no-go del release (DP6)"
+approval_mode: "checkpoints"
 created_date: "2026-06-20"
 review_date: "2026-06-22"
 ---

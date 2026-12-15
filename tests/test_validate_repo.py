@@ -1457,8 +1457,12 @@ class TestWorkflowCheckpoints(unittest.TestCase):
     def setUp(self):
         self.repo = Path(tempfile.mkdtemp())
         (self.repo / "workflows").mkdir()
+        # El trinquete real está vacío; para probarlo se simula un workflow pendiente de migrar.
+        self._known = vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS
+        vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = {"apb-wf-code-review-v1.0"}
 
     def tearDown(self):
+        vr.KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = self._known
         shutil.rmtree(self.repo, ignore_errors=True)
 
     def _run(self, wf_id, checkpoints_yaml, extra=""):
