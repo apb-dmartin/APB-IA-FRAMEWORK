@@ -171,12 +171,61 @@ de obligatoriedad declarada; defaults específicos de negocio deben documentarse
 resolverlos Mother de forma determinista. `Todas` debe equivaler explícitamente a todos los valores
 del campo.
 
+#### Campos con buscador (`lookup`)
+
+<!-- [IA-GEN] Generado por APB AI Framework (Claude Code, a petición de Débora, 2026-12-15) — pendiente revisión humana -->
+
+Cuando una entrada es un objeto que ya existe en Jira, GitHub o Sonar, declárala como `lookup[fuente]`
+en lugar de texto libre. Mother muestra entonces un buscador contra el sistema de origen (por REST, sin
+LLM) y guarda en el input el valor de origen:
+
+| Fuente | Valor guardado | Ejemplo de declaración |
+|---|---|---|
+| `jira-issue` | clave de incidencia (`ARQ-123`) | `- Ticket origen (obligatorio, tipo: lookup[jira-issue]): incidencia a analizar` |
+| `jira-epic` | clave de épica | `- Épica (opcional, tipo: lookup[jira-epic]): épica padre` |
+| `jira-project` | clave de proyecto (`ARQ`) | `- Proyecto Jira (obligatorio, tipo: lookup[jira-project]): destino de los tickets` |
+| `github-repo` | `owner/repo` | `- Repositorio (obligatorio, tipo: lookup[github-repo]): código a revisar` |
+| `github-branch` | nombre de rama (depende del campo `github-repo` del mismo formulario) | `- Rama (opcional, tipo: lookup[github-branch]): rama base` |
+| `sonar-project` | clave de proyecto Sonar | `- Proyecto Sonar (opcional, tipo: lookup[sonar-project]): análisis de calidad` |
+
+Reglas:
+
+- Una fuente desconocida o sin corchetes degrada el campo a texto libre, nunca rompe el formulario.
+- El buscador solo devuelve lo incluido en la lista blanca de Mother (`Integrations:Lookups`), porque
+  consulta con la credencial de servicio mientras no haya identidad de usuario.
+- Si la fuente no responde (sin VPN, sin credencial), el campo admite escribir el valor a mano. El
+  agente debe tratar el valor igual en ambos casos y validarlo con sus propias herramientas si lo necesita.
+
 Los outputs pueden incluir una condición de entrega:
 `- Informe (`qa-execution-report.md`) (tipo: fichero, destino: portal, condicion: qa_mode=plan_and_execute): resultados de la ejecución`.
 Mother evalúa `condicion` contra los inputs de ejecución originales (no contra texto del modelo):
 si falta la clave, la expresión está mal formada o el valor no coincide, el output no se crea.
 Los componentes que declaren outputs condicionales deben describir en su Prompt de Sistema cuándo
 se genera cada sección y mantener estable la etiqueta/nombre de fichero.
+
+#### Entregables obligatorios y opcionales (desde 2026-12-15, auditoría H1/H10)
+
+Cada bullet de `## 📤 Output Generado` es un entregable. Mother (PR #103) se los pasa al modelo
+en el bloque «Entregables de este paso», con el encabezado exacto que usa para separarlos (el
+nombre de fichero si lo hay; si no, la etiqueta). **El encabezado de la sección debe ser
+literalmente «📤 Output Generado»**: «Salida Principal» o «Salida Esperada» no se reconocen, y
+el check #29 de `validate_repo.py` lo detecta.
+
+- Sin marca, el entregable es **obligatorio**: se genera siempre.
+- `opcional`: el usuario decide al lanzar la ejecución si lo quiere. Si no lo marca, no se pide al
+  modelo ni se extrae.
+- `por-defecto: si|no` (solo junto a `opcional`): si sale marcado por defecto en el formulario.
+  Sin esta marca, un opcional sale **desmarcado**.
+
+Criterio recomendado: es obligatorio el entregable principal que consume el siguiente paso o que
+requiere aprobación. Son opcionales los tickets Jira, los PR, los resúmenes para otras audiencias
+y los anexos. Ejemplo:
+
+```text
+- Informe de riesgos (`risk-report.md`) (tipo: fichero)
+- Resumen ejecutivo para dirección (tipo: texto, opcional)
+- Ticket de seguimiento en Jira (tipo: ticket-jira, opcional, por-defecto: no)
+```
 
 ---
 

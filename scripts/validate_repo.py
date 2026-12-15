@@ -1443,6 +1443,106 @@ def validate_workflow_checkpoints(
         if external is not None and (not isinstance(external, list) or not all(isinstance(e, str) for e in external)):
             result.add(ValidationIssue("ERROR", record.rel_path, "external_approvals debe ser una lista de textos (check #30)."))
 
+# Deuda conocida a 2026-12-15 (auditoría H1): agentes cuyo «Output Generado» Mother no puede leer
+# (encabezado «Salida Principal/Esperada» o sección vacía). Trinquete: solo se permite que esta lista
+# DISMINUYA — un agente nuevo sin outputs legibles es WARNING (bloquea --strict); uno de esta lista es
+# INFO hasta que se corrija y se retire de aquí.
+KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS = {
+    "apb-agent-accessibility-auditor-v1.0", "apb-agent-api-product-manager-v1.0",
+    "apb-agent-change-manager-v1.0", "apb-agent-compliance-audit-v1.0",
+    "apb-agent-data-governance-v1.0", "apb-agent-db-v1.0", "apb-agent-ddd-v1.0",
+    "apb-agent-knowledge-manager-v1.0", "apb-agent-log-analyst-v1.0",
+    "apb-agent-observability-v1.0", "apb-agent-pm-v1.0", "apb-agent-problem-manager-v1.0",
+    "apb-agent-ux-mockup-v1.0", "apb-agent-valoracion-tecnica-v1.0", "apb-agent-vendor-manager-v1.0",
+}
+
+_OUTPUT_SECTION_NAMES = ("output generado", "outputs generados", "output")
+_OUTPUT_TOKENS = {"opcional", "optional", "obligatorio", "required", "elegir-destino",
+                  "preguntar-destino", "requiere-aprobacion", "aprobacion-requerida"}
+_OUTPUT_KEYS = {"tipo", "destino", "condicion", "condición", "condition", "when", "por-defecto", "default"}
+
+
+def _mother_sections(body: str) -> List[tuple]:
+    """Réplica de MarkdownSections.Split de Mother: encabezados fuera de bloques ```."""
+    sections, in_fence, heading, buf = [], False, None, []
+    for line in body.split("\n"):
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+        m = None if in_fence else re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            if heading is not None:
+                sections.append((heading, "\n".join(buf)))
+            heading, buf = m.group(2), []
+        else:
+            buf.append(line)
+    if heading is not None:
+        sections.append((heading, "\n".join(buf)))
+    return sections
+
+
+def parse_mother_outputs(content: str) -> List[str]:
+    """Bullets de la primera sección «Output Generado» tal y como los lee Mother
+    (MarkdownAgentParser.ParseOutputs). Lista vacía = Mother no ve ningún entregable."""
+    body = content.split("---", 2)[2] if content.startswith("---") else content
+    for heading, text in _mother_sections(body):
+        norm = "".join(c for c in heading if c.isalnum() or c == " ").strip().lower()
+        if any(norm == n or norm.startswith(n + " ") for n in _OUTPUT_SECTION_NAMES):
+            return [l.strip()[2:].strip() for l in text.split("\n")
+                    if l.strip().startswith(("- ", "* ")) and l.strip()[2:].strip()]
+    return []
+
+
+def validate_agent_outputs_parseable(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """29. Cada agente debe declarar entregables que Mother pueda leer (auditoría 2026-12-15, H1/H10).
+
+    Mother obtiene los entregables de la sección «📤 Output Generado» y, desde la PR Mother #103,
+    se los pasa al modelo con el encabezado exacto que usa para separarlos. Un agente sin esa
+    sección (o con «Salida Principal», que Mother no reconoce) entrega un único bloque de texto
+    sin estructura. También valida los tokens entre paréntesis de la convención (p. ej. que
+    «por-defecto» solo se use junto a «opcional»)."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if record.folder != "agents" or not record.found:
+            continue
+        agent_id = record.metadata.get("id") or ""
+        bullets = parse_mother_outputs(record.content)
+        if not bullets:
+            known = agent_id in KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS
+            result.add(ValidationIssue(
+                "INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + "Mother no encuentra ningún entregable: añade una sección «## 📤 Output Generado» con un "
+                "bullet por entregable (p. ej. «- Informe (`informe.md`) (tipo: fichero)») — check #29, "
+                "ver context/apb/SCHEMA.md §3 «Entregables obligatorios y opcionales»."))
+            continue
+        if agent_id in KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS:
+            result.add(ValidationIssue(
+                "WARNING", record.rel_path,
+                "Este agente ya declara entregables legibles: retíralo de "
+                "KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS en scripts/validate_repo.py (check #29)."))
+        for bullet in bullets:
+            for group in re.findall(r"\(((?:[^()\[\]]|\[[^\]]*\])*)\)", bullet):
+                tokens = [t.strip() for t in group.split(",")]
+                lowered = [t.lower() for t in tokens]
+                recognized = [t for t in lowered
+                              if t in _OUTPUT_TOKENS or t.split(":", 1)[0].strip() in _OUTPUT_KEYS]
+                if not recognized:
+                    continue  # paréntesis de prosa, no de convención
+                has_default = any(t.split(":", 1)[0].strip() in ("por-defecto", "default") for t in lowered)
+                if has_default and not any(t in ("opcional", "optional") for t in lowered):
+                    result.add(ValidationIssue(
+                        "WARNING", record.rel_path,
+                        f"«por-defecto» sin «opcional» en el entregable «{bullet[:80]}»: un entregable "
+                        "obligatorio se genera siempre (check #29)."))
+                if "opcional" in lowered and "obligatorio" in lowered:
+                    result.add(ValidationIssue(
+                        "WARNING", record.rel_path,
+                        f"El entregable «{bullet[:80]}» es a la vez «opcional» y «obligatorio» (check #29)."))
+
 
 def validate_catalog(repo_path: Path, result: ValidationResult, all_ids: Dict[str, str]):
     catalog_path = repo_path / "catalog" / "CATALOG.md"
@@ -1533,6 +1633,7 @@ def main():
     validate_procedure_load_instructions(repo_path, result, scanned=scanned)
     validate_agent_skill_provider_wiring(repo_path, result, all_ids, scanned=scanned)
     validate_workflow_checkpoints(repo_path, result, scanned=scanned)
+    validate_agent_outputs_parseable(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()
