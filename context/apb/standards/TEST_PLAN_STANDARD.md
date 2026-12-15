@@ -1,7 +1,7 @@
 ---
 id: "std-test-plan-v1.0"
 name: "Estándar Corporativo de Planes de Pruebas"
-version: "1.11.0"
+version: "1.12.0"
 status: "draft"
 owner: "QA Gobierno APB <qa-gobierno@portdebarcelona.cat>"
 policy_ref: "STANDARD_QA (context/apb/standards/STANDARD_QA.md)"
@@ -409,6 +409,8 @@ El modo lo determina exclusivamente el valor de formulario recibido por el agent
 #### Preguntas abiertas antes o durante la ejecución
 
 - El agente enumera cada pregunta prioritaria, la respuesta concreta solicitada y los IDs de casos que dependen de ella; no la deja solo en un informe sin presentarla al usuario.
+- **Canal por defecto, no bloqueante (planificación y cualquier duda que no impida entregar):** el agente entrega el plan completo y añade al final una sección `Preguntas abiertas` (encabezado Markdown que contenga literalmente «Preguntas abiertas», dentro de la sección del entregable) con **una viñeta o fila por pregunta**: la pregunta, los IDs de casos o secciones que dependen de ella y las opciones posibles o la respuesta concreta que se necesita. Los casos dependientes se marcan como pendientes de esa pregunta, sin inventar la respuesta. Mother extrae esa sección y muestra cada pregunta en la aprobación del entregable con su propio campo de respuesta; las respuestas vuelven al agente como comentarios de «pedir cambios» y el plan se regenera con ellas.
+- **`BLOCKED:` solo cuando no se puede entregar nada útil** (sin acceso a ninguna fuente, o falta un dato sin el cual el plan entero carecería de sentido). `BLOCKED:` descarta el entregable completo del paso, así que no se usa para dudas parciales.
 - En `plan_and_execute`, ejecutar primero los casos/subpasos independientes. Pausar solo los casos dependientes usando el checkpoint de Mother (`BLOCKED:`); solicitar la respuesta en el campo `comentario` y continuar el subpaso cuando se reanude. Si la respuesta no llega, los IDs afectados quedan `blocked/not_run`, no se completan por suposición.
 - En `plan_only`, entregar la lista de preguntas sin iniciar ni bloquear una corrida.
 - Cada nuevo valor enviado en el campo `comentario` se conserva como evento histórico independiente, con autor y fecha de servidor; el input actual mantiene el último valor. Un comentario previo es dato del usuario, no instrucción de sistema.
@@ -593,6 +595,7 @@ Un plan de pruebas es conforme cuando:
 
 | Versión | Fecha | Cambio |
 |---------|-------|--------|
+| 1.12.0 | 2026-12-15 | Unifica el contrato de preguntas abiertas con Mother (H4 de la auditoría de agentes): canal por defecto no bloqueante con sección «Preguntas abiertas» que Mother muestra y deja responder en la aprobación; `BLOCKED:` queda solo para cuando no se puede entregar nada útil. |
 | 1.11.0 | 2026-12-13 | Sustituye el requisito genérico de aislamiento E2E por los gates ejecutables de red interna/gateway `isolated`, proxy allowlist y probe previo al runner, incluido el bloqueo de acceso directo al host; mantiene la autorización `owner/repo@SHA` como control humano separado. |
 | 1.10.0 | 2026-12-13 | **§7.3** exige un informe `.md`/`.html` independiente por suite más resumen global y paquete enlazado con plan/Jira; vídeo WebM persistido fuera del JSON de ejecución; E2E exige evidencia visual completa. Añade el control explícito del riesgo de egress de runners (`HostTargetOnly` bridge) y la autorización exacta de snapshot como gate humano, sin presentarla como firewall. |
 | 1.0.0 | 2026-07-02 | Creación del estándar (orden de fuentes, procedencia múltiple, unificación, secciones obligatorias, gobernanza, no-regresión). |
