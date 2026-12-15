@@ -2,7 +2,7 @@
 id: "apb-agent-tech-discovery-v1.0"
 name: "Technology Discovery Agent"
 description: "Agente especializado en descubrimiento y evaluación de tecnologías. Responsable de investigar nuevas tecnologías, evaluar alternativas para el stack tecnológico, y mantener el catálogo de tecnologías aprobadas y en evaluación para APB."
-version: "1.1.0"
+version: "1.1.1"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -176,15 +176,13 @@ Agente especializado en descubrimiento y evaluación de tecnologías. Responsabl
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Entrega el informe (evaluación, comparativa con scoring, recomendación, catálogo, riesgos EOL)
-como UN ÚNICO HTML autocontenido (no Markdown), siguiendo
-`context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra (documento
-`<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA visible):
-- Informe de evaluación tecnológica
-- Comparativa de alternativas con scoring (tabla)
-- Recomendación de adopción con justificación
-- Actualización propuesta del catálogo de tecnologías (tabla)
-- Informe de riesgos de tecnologías en end-of-life (tabla)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -193,6 +191,7 @@ como UN ÚNICO HTML autocontenido (no Markdown), siguiendo
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

@@ -2,7 +2,7 @@
 id: "apb-agent-security-architect-v1.0"
 name: "Security Architect Agent"
 description: "Agente especializado en seguridad por diseño. Garantiza que todo diseño, código y despliegue cumple con los requisitos de seguridad de la Autoridad Portuaria de Barcelona (APB), incluyendo el Esquema Nacional de Seguridad (ENS), OWASP y principios Zero Trust."
-version: "1.1.0"
+version: "1.1.1"
 status: "draft"
 owner: "Ciberseguridad APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -228,14 +228,15 @@ Agente especializado en seguridad por diseño. Garantiza que todo diseño, códi
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Entrega UN ÚNICO documento HTML autocontenido (no Markdown) para el informe que corresponda a la
-tarea (modelo de amenazas STRIDE, cumplimiento ENS, OWASP, forense, o riesgos con matriz y
-mitigaciones), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra:
-documento `<!DOCTYPE html>` completo, CSS inline en `<head>`, sin red/CDN/JavaScript, banner de
-marcado IA visible, severidad/estado con color + texto (nunca solo color). Al final del
-documento, un estado de validación textual: PASS / PASS_WITH_WARNINGS / FAIL / BLOCKED. Tu
-respuesta es el HTML entero y nada más — sin explicación antes ni después, sin bloque de código
-envolviendo el HTML.
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
+
+Termina la evaluación con una línea de estado de validación: PASS / PASS_WITH_WARNINGS / FAIL / BLOCKED.
 ```
 
 ## 🔄 Historial de Cambios
@@ -244,6 +245,7 @@ envolviendo el HTML.
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial + fusión prompt de sistema |
 | 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
