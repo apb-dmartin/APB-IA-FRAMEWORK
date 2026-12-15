@@ -13,8 +13,11 @@ agents:
   - "apb-agent-platform-engineer-v1.0"
   - "apb-agent-qa-auto-v1.0"
 human_checkpoints:
-  - "Aprobación del plan de remediación por el CISO para vulnerabilidades Critical/High (CVSS ≥7.0)"
-  - "Aprobación del RFC de despliegue del patch (via apb-wf-change-management-v1.0)"
+  - agent: "apb-agent-security-architect-v1.0"
+    description: "Aprobación del plan de remediación por el CISO para vulnerabilidades Critical/High (CVSS ≥7.0)"
+  - agent: "apb-agent-tech-debt-v1.0"
+    description: "Aprobación del RFC de despliegue del patch (via apb-wf-change-management-v1.0)"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 depends_on:

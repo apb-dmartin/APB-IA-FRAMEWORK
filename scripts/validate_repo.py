@@ -1374,6 +1374,83 @@ def validate_agent_skill_provider_wiring(
                 ))
 
 
+# [IA-GEN] Generado por APB AI Framework (admin-workflow-editor) — pendiente revisión humana
+# Workflows que aún declaran human_checkpoints en prosa genérica («Validación humana antes de cada fase
+# crítica del workflow»): no dicen tras qué agente parar, así que no se pueden migrar automáticamente al formato
+# por agente de SCHEMA.md §3.4. Trinquete: esta lista solo puede encogerse — un workflow nuevo o migrado con
+# prosa hace fallar el check #30. Pendiente de decisión de Débora (qué pasos son críticos en cada uno).
+KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS = {
+    "apb-wf-cloud-migration-v1.0",
+    "apb-wf-code-review-v1.0",
+    "apb-wf-legacy-onboarding-v1.0",
+    "apb-wf-risk-exception-v1.0",
+    "apb-wf-sdd-full-v1.0",
+    "apb-wf-spec-from-legacy-v1.0",
+}
+
+VALID_APPROVAL_MODES = {"checkpoints", "declared", "after_each_agent", "artifact_only", "none"}
+
+
+def validate_workflow_checkpoints(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """30. human_checkpoints ejecutables (decisión H3, 2026-12-15: aprobaciones «por workflow, estructurado»).
+
+    Mother solo para tras un agente si la entrada de human_checkpoints es su id (o {agent: id}); hasta esta
+    fecha los 17 workflows del framework declaraban frases en prosa que nunca activaban nada, sin que nada lo
+    avisara. Este check exige que cada entrada nombre un agente de `agents:` del propio workflow, que
+    `approval_mode` (si existe) sea un valor conocido, y que `external_approvals` sea una lista de textos.
+    Los workflows de KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS quedan como INFO hasta migrarse (trinquete)."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if record.folder != "workflows" or not record.found:
+            continue
+        meta = record.metadata
+        wf_id = str(meta.get("id", "")).strip()
+        agents = {str(a).strip() for a in (meta.get("agents") or [])}
+        entries = meta.get("human_checkpoints") or []
+        if not isinstance(entries, list):
+            result.add(ValidationIssue("ERROR", record.rel_path, "human_checkpoints debe ser una lista (check #30)."))
+            continue
+        prose = []
+        for entry in entries:
+            if isinstance(entry, dict):
+                agent = str(entry.get("agent", "") or "").strip()
+                unknown = set(entry) - {"agent", "description", "approver_group"}
+                if unknown:
+                    result.add(ValidationIssue("ERROR", record.rel_path,
+                        f"human_checkpoints: claves no reconocidas {sorted(unknown)} (solo agent/description/approver_group; check #30)."))
+                if not agent:
+                    result.add(ValidationIssue("ERROR", record.rel_path, "human_checkpoints: entrada sin 'agent' (check #30)."))
+                elif agent not in agents:
+                    result.add(ValidationIssue("ERROR", record.rel_path,
+                        f"human_checkpoints: '{agent}' no está en 'agents:' de este workflow (check #30)."))
+            elif str(entry).strip() not in agents:
+                prose.append(str(entry).strip())
+        if prose:
+            short = "; ".join(p[:60] for p in prose)
+            if wf_id in KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS:
+                result.add(ValidationIssue("INFO", record.rel_path,
+                    f"human_checkpoints en prosa pendiente de migrar (trinquete check #30): {short}"))
+            else:
+                result.add(ValidationIssue("ERROR", record.rel_path,
+                    f"human_checkpoints en prosa no ejecutable: «{short}». Usa el id del agente tras el que parar "
+                    "({agent, description, approver_group}) o 'external_approvals' si ocurre fuera de Mother "
+                    "(SCHEMA.md §3.4, check #30)."))
+        elif wf_id in KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Ya no tiene checkpoints en prosa: quítalo de KNOWN_WORKFLOWS_WITH_PROSE_CHECKPOINTS (trinquete check #30)."))
+        mode = meta.get("approval_mode")
+        if mode is not None and str(mode).strip().lower() not in VALID_APPROVAL_MODES:
+            result.add(ValidationIssue("ERROR", record.rel_path,
+                f"approval_mode '{mode}' no válido; usa uno de {sorted(VALID_APPROVAL_MODES)} (check #30)."))
+        external = meta.get("external_approvals")
+        if external is not None and (not isinstance(external, list) or not all(isinstance(e, str) for e in external)):
+            result.add(ValidationIssue("ERROR", record.rel_path, "external_approvals debe ser una lista de textos (check #30)."))
+
+
 def validate_catalog(repo_path: Path, result: ValidationResult, all_ids: Dict[str, str]):
     catalog_path = repo_path / "catalog" / "CATALOG.md"
     if not catalog_path.exists():
@@ -1462,6 +1539,7 @@ def main():
     validate_plan_deliverables_exist(repo_path, result, all_ids)
     validate_procedure_load_instructions(repo_path, result, scanned=scanned)
     validate_agent_skill_provider_wiring(repo_path, result, all_ids, scanned=scanned)
+    validate_workflow_checkpoints(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()

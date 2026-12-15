@@ -20,9 +20,12 @@ skills:
   - "apb-qa-accessibility-v1.0"
   - "apb-qa-exploratory-nav-v1.0"
 human_checkpoints:
-  - "Aprobación humana explícita de test-plan.html antes de entregarlo e iniciar cualquier ejecución (paso de orquestador separado, QA Test Plan Agent — nunca el mismo step que la ejecución)"
-  - "Aprobación humana de las correcciones de código/documentación propuestas por Quality Compliance antes de preparar o publicar una PR"
-  - "Validación humana antes de cada fase crítica y antes de decisión de release"
+  - agent: "apb-agent-qa-test-plan-v1.0"
+    description: "Aprobación humana explícita de test-plan.html antes de entregarlo e iniciar cualquier ejecución (paso de orquestador separado, QA Test Plan Agent — nunca el mismo step que la ejecución)"
+  - agent: "apb-agent-quality-compliance-v1.0"
+    description: "Aprobación humana de las correcciones de código/documentación propuestas por Quality Compliance antes de preparar o publicar una PR"
+  - agent: "apb-agent-release-manager-v1.0"
+    description: "Validación humana antes de cada fase crítica y antes de decisión de release"
 created_date: "2026-06-20"
 review_date: "2026-06-22"
 depends_on:

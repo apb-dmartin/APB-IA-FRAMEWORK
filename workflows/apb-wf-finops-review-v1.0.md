@@ -12,8 +12,11 @@ agents:
   - "apb-agent-cloud-architect-v1.0"
   - "apb-agent-platform-engineer-v1.0"
 human_checkpoints:
-  - "Aprobación del informe FinOps mensual/trimestral por el responsable financiero"
-  - "Aprobación de acciones de optimización con impacto en arquitectura o rendimiento"
+  - agent: "apb-agent-finops-v1.0"
+    description: "Aprobación del informe FinOps mensual/trimestral por el responsable financiero"
+  - agent: "apb-agent-cloud-architect-v1.0"
+    description: "Aprobación de acciones de optimización con impacto en arquitectura o rendimiento"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 ---

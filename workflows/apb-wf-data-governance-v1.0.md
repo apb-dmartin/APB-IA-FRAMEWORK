@@ -12,9 +12,13 @@ agents:
   - "apb-agent-security-architect-v1.0"
   - "apb-agent-documentation-v1.0"
 human_checkpoints:
-  - "Validación del inventario de tratamientos por el DPO (Delegado de Protección de Datos)"
-  - "Aprobación de la DPIA si procede (art. 35 RGPD)"
-  - "Firma del Registro art. 30 por el responsable del tratamiento"
+  - agent: "apb-agent-governance-v1.0"
+    description: "Validación del inventario de tratamientos por el DPO (Delegado de Protección de Datos)"
+  - agent: "apb-agent-security-architect-v1.0"
+    description: "Aprobación de la DPIA si procede (art. 35 RGPD)"
+  - agent: "apb-agent-documentation-v1.0"
+    description: "Firma del Registro art. 30 por el responsable del tratamiento"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 ---
