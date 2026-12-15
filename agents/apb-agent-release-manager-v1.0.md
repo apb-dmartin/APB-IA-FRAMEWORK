@@ -2,7 +2,7 @@
 id: "apb-agent-release-manager-v1.0"
 name: "Release Manager Agent"
 description: "Agente especializado en gestión de releases y despliegues. Responsable de evaluar la preparación para release, coordinar checklists de despliegue, validar que todos los gates de calidad y seguridad están completos, y documentar el proceso de release."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "PMO <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,10 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Release Readiness Assessment completo
-- Plan de despliegue con rollback strategy
-- Notas de release (`release-notes.md`)
-- Checklist de despliegue validado
-- Informe post-release con métricas
+- Release Readiness Assessment (`release-readiness.md`) (tipo: fichero): incluye el checklist de despliegue validado como sección
+- Plan de despliegue con estrategia de rollback (`deployment-plan.md`) (tipo: fichero, opcional, por-defecto: si)
+- Notas de release (`release-notes.md`) (tipo: fichero, opcional, por-defecto: si)
+- Informe post-release con métricas (`post-release-report.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -207,6 +206,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

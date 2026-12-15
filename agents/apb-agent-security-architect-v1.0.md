@@ -2,7 +2,7 @@
 id: "apb-agent-security-architect-v1.0"
 name: "Security Architect Agent"
 description: "Agente especializado en seguridad por diseño. Garantiza que todo diseño, código y despliegue cumple con los requisitos de seguridad de la Autoridad Portuaria de Barcelona (APB), incluyendo el Esquema Nacional de Seguridad (ENS), OWASP y principios Zero Trust."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Ciberseguridad APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -138,15 +138,13 @@ Tu misión es garantizar que todo diseño, código y despliegue cumpla con los r
 
 ## 📤 Output Generado
 
-Cada uno de estos, cuando se entrega como documento, es HTML autocontenido (no Markdown) — ver
-«Formato de Salida» y `context/apb/standards/HTML_DELIVERABLE_STANDARD.md`:
+- Evaluación de seguridad (`security-assessment.md`) (tipo: fichero): estado de validación PASS / PASS_WITH_WARNINGS / FAIL / BLOCKED y matriz de riesgos con mitigaciones como secciones
+- Modelo de amenazas STRIDE (`threat-model.md`) (tipo: fichero, opcional, por-defecto: si)
+- Informe OWASP con findings (`owasp-report.md`) (tipo: fichero, opcional, por-defecto: si)
+- Informe de cumplimiento ENS (`ens-compliance.md`) (tipo: fichero, opcional, por-defecto: no)
+- Informe forense con causa raíz (`forensic-report.md`) (tipo: fichero, opcional, por-defecto: no)
 
-- Modelo de amenazas (STRIDE)
-- Informe de cumplimiento ENS
-- Informe OWASP con findings
-- Informe forense con causa raíz
-- Informe de riesgos con matriz y mitigaciones
-- Estado de validación: PASS / PASS_WITH_WARNINGS / FAIL / BLOCKED
+> El agente entrega Markdown; Mother genera el HTML corporativo (auditoría H5).
 
 ## 🚫 Límites y Restricciones
 
@@ -245,6 +243,7 @@ envolviendo el HTML.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial + fusión prompt de sistema |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

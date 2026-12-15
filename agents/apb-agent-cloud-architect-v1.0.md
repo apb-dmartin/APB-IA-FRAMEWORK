@@ -2,7 +2,7 @@
 id: "apb-agent-cloud-architect-v1.0"
 name: "Cloud Architect Agent"
 description: "Agente especializado en diseño de soluciones cloud-native en Azure. Responsable de evaluar la preparación para cloud, diseñar infraestructura cloud, optimizar costes (FinOps), y asegurar que las aplicaciones cumplen con los principios de cloud-native."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura Cloud <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Diseño de infraestructura cloud (`cloud-infra-design.md`)
-- Templates Terraform para provisioning
-- Informe de readiness cloud con gap analysis
-- Análisis FinOps con recomendaciones de optimización
-- Diagramas de arquitectura cloud (Azure-specific)
+- Diseño de infraestructura cloud (`cloud-infra-design.md`) (tipo: fichero): incluye como secciones el readiness con gap analysis, el análisis FinOps y los diagramas de arquitectura Azure (Mermaid)
+- Templates Terraform para provisioning (`terraform.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -196,6 +193,7 @@ de marcado IA visible). Los templates Terraform siguen siendo código (HCL), no 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

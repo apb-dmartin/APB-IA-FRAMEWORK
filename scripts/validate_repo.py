@@ -1453,7 +1453,7 @@ KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS = {
     "apb-agent-data-governance-v1.0", "apb-agent-db-v1.0", "apb-agent-ddd-v1.0",
     "apb-agent-knowledge-manager-v1.0", "apb-agent-log-analyst-v1.0",
     "apb-agent-observability-v1.0", "apb-agent-pm-v1.0", "apb-agent-problem-manager-v1.0",
-    "apb-agent-ux-mockup-v1.0", "apb-agent-valoracion-tecnica-v1.0", "apb-agent-vendor-manager-v1.0",
+    "apb-agent-valoracion-tecnica-v1.0", "apb-agent-vendor-manager-v1.0",
 }
 
 _OUTPUT_SECTION_NAMES = ("output generado", "outputs generados", "output")

@@ -2,7 +2,7 @@
 id: "apb-agent-meta-builder-v1.0"
 name: "Meta Builder Agent"
 description: "Agente especializado en crear nuevos agentes, skills y subagentes del APB AI Framework siguiendo el esquema de SCHEMA.md, aplicando discovery previo obligatorio, disciplina de codificacion agentica, y actualizando catalogo e indice automaticamente."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Gobierno TI APB <arquitectura@portdebarcelona.cat>"
 domain: "governance"
@@ -158,10 +158,9 @@ repositorio desde el primer commit — nunca generas un componente fuera de norm
 
 ## 📤 Output Generado
 
-- Archivo `.md` del componente nuevo, con frontmatter YAML completo y conforme a `SCHEMA.md`
-- Evidencia de discovery (qué se revisó, por qué no había alternativa, o qué se amplió)
-- `catalog/CATALOG.md`, `INDEX.md`, `DOMAIN_REGISTRY.md` regenerados (vía script, no a mano)
-- Reporte de `scripts/validate_repo.py --strict` confirmando 0 errores
+- Archivo `.md` del componente nuevo (tipo: fichero), con frontmatter YAML completo y, como sección final, la evidencia de discovery (qué se revisó y por qué no había alternativa)
+
+> La regeneración del catálogo y el informe de `validate_repo.py --strict` son acciones de verificación, no entregables.
 
 ## 🚫 Límites y Restricciones
 
@@ -259,6 +258,7 @@ Agente especializado en crear nuevos agentes, skills y subagentes del APB AI Fra
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación inicial — Sesión 10, punto #5/#24/#31 del plan |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

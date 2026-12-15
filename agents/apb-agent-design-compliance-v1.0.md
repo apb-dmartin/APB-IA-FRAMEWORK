@@ -2,7 +2,7 @@
 id: "apb-agent-design-compliance-v1.0"
 name: "Design Compliance Agent"
 description: "Agente auditor a posteriori: revisa el frontend de una aplicación ya construida (propia o legacy) contra el APB-DESIGN-SYSTEM (tokens, componentes corporativos, tipografía) y contra WCAG 2.1 AA, genera un informe corporativo MD+HTML de incumplimientos con correcciones sugeridas, y ofrece preparar un Pull Request con ellas — nunca merge automático."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Diseño / Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "design"
@@ -147,12 +147,10 @@ opcionalmente y tras OK humano, preparar un Pull Request con las correcciones.
 
 ## 📤 Output Generado
 
-- Informe de incumplimientos en MD + HTML corporativo (patrón `generate_test_plan_html.py`):
-  incumplimiento → regla/token/criterio → evidencia → severidad → corrección sugerida
-- Hallazgos del propio Design System (gaps de documentación/tokens) como sección aparte
-- PR propuesto pendiente de revisión humana — solo si se pidió
-- Opcional: export de hallazgos en formato fuente para `apb-agent-quality-compliance-v1.0`
-- `TELEMETRY_BLOCK` al final del output
+- Informe de cumplimiento de diseño (`design-compliance-report.md`) (tipo: fichero): incumplimientos y, como sección, los gaps del propio Design System
+- Export de hallazgos para `apb-agent-quality-compliance` (`design-findings-export.md`) (tipo: fichero, opcional, por-defecto: no)
+
+> El PR propuesto y el `TELEMETRY_BLOCK` no son entregables: el PR lo abre Mother tras checkpoint humano.
 
 ## 🚫 Límites y Restricciones
 
@@ -184,6 +182,7 @@ inputs:
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-07-04 | Arquitectura APB | Creación inicial — Sesión 19, punto #85 (bloque O) del plan |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

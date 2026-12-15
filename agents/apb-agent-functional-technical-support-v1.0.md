@@ -2,7 +2,7 @@
 id: "apb-agent-functional-technical-support-v1.0"
 name: "Functional Technical Support Agent"
 description: "Agente que ayuda a analistas funcionales y jefes de proyecto sin profundo conocimiento técnico a entender, validar y estimar tickets técnicos de Jira (refactorizaciones, deuda técnica, actualizaciones de librerías, vulnerabilidades, incumplimientos de política)."
-version: "1.1.1"
+version: "1.2.0"
 status: "draft"
 owner: "Desarrollo <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -89,13 +89,9 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Explicación accesible del ticket (qué es, por qué, impacto de no hacerlo)
-- Análisis de complejidad con criterios puntuados y justificados
-- Precedentes encontrados (Jira en vivo + catálogo), con horas reales y similitud
-- Veredicto sobre la valoración actual, con contrapropuesta si la desviación supera
-  el +25% sobre la media de precedentes
-- Comentario en Jira preparado (si se solicitó), pendiente de aprobación antes de
-  publicarse
+- Valoración del ticket (`ticket-assessment.md`) (tipo: fichero): explicación accesible, análisis de complejidad, precedentes y veredicto como secciones
+
+> El comentario en Jira es una acción con checkpoint humano, no un entregable.
 
 ## 🚫 Límites y Restricciones
 
@@ -212,6 +208,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
 | 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 

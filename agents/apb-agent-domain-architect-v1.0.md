@@ -2,7 +2,7 @@
 id: "apb-agent-domain-architect-v1.0"
 name: "Domain Architect Agent"
 description: "Agente especializado en modelado de dominio y diseño dirigido por el dominio (DDD). Responsable de identificar bounded contexts, agregados, entidades y value objects, así como de facilitar sesiones de Event Storming para alinear el modelo de dominio con el negocio."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -83,11 +83,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Modelo de dominio DDD con bounded contexts identificados
-- Context map con relaciones entre dominios
-- Diagrama de agregados y entidades
-- Resultado de sesión de Event Storming documentado
-- Recomendaciones de descomposición para microservicios
+- Modelo de dominio DDD (`domain-model.md`) (tipo: fichero): bounded contexts, context map, agregados y entidades, y recomendaciones de descomposición como secciones
+- Resultado de sesión de Event Storming (`event-storming.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -187,6 +184,7 @@ Los diagramas de agregados/entidades que no sean texto van como SVG inline dentr
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

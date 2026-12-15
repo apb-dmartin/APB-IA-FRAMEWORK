@@ -2,7 +2,7 @@
 id: "apb-agent-modernization-v1.0"
 name: "Modernization Architect"
 description: "Agente especializado en modernización de sistemas legacy. Responsable de analizar código legacy, proponer estrategias de migración, definir mappers de transformación, y coordinar la transición desde sistemas monolíticos hacia arquitecturas modernas basadas en microservicios."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,9 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Informe de análisis de código legacy con deuda técnica identificada
-- Estrategia de modernización recomendada
-- Especificaciones generadas desde código (`system-spec-from-legacy.md`)
-- Roadmap de modernización con fases y milestones
-- Mappers de transformación legacy → moderno
+- Análisis del código legacy (`legacy-analysis.md`) (tipo: fichero): deuda técnica, estrategia de modernización recomendada y roadmap por fases como secciones
+- Especificaciones generadas desde código (`system-spec-from-legacy.md`) (tipo: fichero, opcional, por-defecto: si)
+- Mappers de transformación legacy → moderno (`legacy-mappers.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -195,6 +193,7 @@ otros agentes del framework (implementación/desarrollo), no solo una persona.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
