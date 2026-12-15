@@ -12,8 +12,11 @@ agents:
   - "apb-agent-technical-architect-v1.0"
   - "apb-agent-documentation-v1.0"
 human_checkpoints:
-  - "Revisión manual de accesibilidad por experto (automatización cubre ~30% de criterios WCAG)"
-  - "Aprobación del informe de conformidad antes de publicación"
+  - agent: "apb-agent-qa-auto-v1.0"
+    description: "Revisión manual de accesibilidad por experto (automatización cubre ~30% de criterios WCAG)"
+  - agent: "apb-agent-documentation-v1.0"
+    description: "Aprobación del informe de conformidad antes de publicación"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 ---

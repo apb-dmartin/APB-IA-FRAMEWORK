@@ -14,7 +14,9 @@ agents:
   - "apb-agent-security-architect-v1.0"
   - "apb-agent-quality-compliance-v1.0"
 human_checkpoints:
-  - "Validación humana antes de cada fase crítica del workflow"
+  - agent: "apb-agent-quality-compliance-v1.0"
+    description: "Decisión humana final de aprobación del PR y del plan consolidado de correcciones (DP5, Fase 4c)"
+approval_mode: "checkpoints"
 created_date: "2026-06-20"
 review_date: "2026-11-18"
 depends_on:

@@ -15,7 +15,11 @@ agents:
   - "apb-agent-security-architect-v1.0"
   - "apb-agent-governance-v1.0"
 human_checkpoints:
-  - "Validación humana antes de cada fase crítica del workflow"
+  - agent: "apb-agent-spec-engineer-v1.0"
+    description: "Aprobación de especificaciones completas y trazables (DP3)"
+  - agent: "apb-agent-governance-v1.0"
+    description: "Aprobación del documento generado (DP5)"
+approval_mode: "checkpoints"
 created_date: "2026-06-20"
 review_date: "2026-06-22"
 ---

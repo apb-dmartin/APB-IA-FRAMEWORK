@@ -11,10 +11,14 @@ agents:
   - "apb-agent-governance-v1.0"
   - "apb-agent-documentation-v1.0"
 human_checkpoints:
-  - "Aprobación de la necesidad y presupuesto estimado por la dirección responsable"
-  - "Aprobación de los pliegos técnicos por el órgano de contratación"
+  - agent: "apb-agent-governance-v1.0"
+    description: "Aprobación de la necesidad y presupuesto estimado por la dirección responsable"
+  - agent: "apb-agent-documentation-v1.0"
+    description: "Aprobación de los pliegos técnicos por el órgano de contratación"
+external_approvals:
   - "Decisión de adjudicación por la Mesa de Contratación (exclusivamente humana)"
   - "Formalización del contrato (firma digital por representante legal APB)"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 ---

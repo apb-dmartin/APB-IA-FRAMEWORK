@@ -19,7 +19,13 @@ agents:
   - "apb-agent-release-manager-v1.0"
   - "apb-agent-change-manager-v1.0"
 human_checkpoints:
-  - "Validación humana antes de cada fase crítica del workflow"
+  - agent: "apb-agent-cloud-architect-v1.0"
+    description: "Aprobación de la evaluación de readiness (DP1)"
+  - agent: "apb-agent-security-architect-v1.0"
+    description: "Aprobación del diseño cloud y del threat model antes de montar infraestructura (DP2)"
+  - agent: "apb-agent-release-manager-v1.0"
+    description: "Decisión humana de go/no-go de la migración (DP6)"
+approval_mode: "checkpoints"
 created_date: "2026-06-20"
 review_date: "2026-06-22"
 ---

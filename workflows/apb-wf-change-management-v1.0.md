@@ -12,8 +12,11 @@ agents:
   - "apb-agent-governance-v1.0"
   - "apb-agent-sre-v1.0"
 human_checkpoints:
-  - "Aprobación CAB antes del despliegue a producción"
-  - "Confirmación post-cambio por el responsable del servicio"
+  - agent: "apb-agent-governance-v1.0"
+    description: "Aprobación CAB antes del despliegue a producción"
+  - agent: "apb-agent-sre-v1.0"
+    description: "Confirmación post-cambio por el responsable del servicio"
+approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
 depends_on:
