@@ -1831,6 +1831,61 @@ def validate_stack_versions(
                 "Stack ya alineado: retíralo de KNOWN_STACK_DRIFT (trinquete check #34)."))
 
 
+
+# [IA-GEN] Generado por APB AI Framework (revision-componentes) — pendiente revisión humana
+# Check #35 — versionado (SCHEMA.md §4.1, decisión 2026-12-15, F-10). Trinquetes (solo encogen):
+# versiones con sufijo en ficheros de QA que toca la PR #30 abierta.
+KNOWN_VERSION_WITH_SUFFIX: Set[str] = {
+    "apb-agent-qa-auto-v1.1", "apb-agent-qa-test-author-v1.1", "apb-agent-qa-test-plan-v1.1",
+    "apb-agent-quality-compliance-v1.1", "apb-wf-qa-evidence-v1.1",
+    "apb-qa-test-strategy-v1.0", "apb-qa-functional-e2e-v1.0",
+}
+# MAJOR de `version:` distinto del id, anteriores a la regla: requieren fichero -v2.0 y deprecar el v1.0.
+KNOWN_VERSION_MAJOR_MISMATCH: Set[str] = {"apb-disc-cosmic-v1.0", "apb-orch-multi-agent-v1.0"}
+_SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+_MAJOR_RULE_FOLDERS = ("skills/apb-owned", "agents", "subagents", "workflows")
+
+
+def validate_versioning(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """35. `version:` es SemVer sin sufijo (el estado va en `status`) y, en skills APB, agentes, subagentes y
+    workflows, su MAJOR coincide con el del id (un cambio incompatible crea fichero -v{major+1}.0)."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if not record.found:
+            continue
+        cid = str(record.metadata.get("id", "")).strip()
+        version = str(record.metadata.get("version", "")).strip()
+        if not cid or not version:
+            continue
+        m = _SEMVER_RE.match(version)
+        known = cid in KNOWN_VERSION_WITH_SUFFIX
+        if not m:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"version '{version}' no es MAJOR.MINOR.PATCH sin sufijo; el estado va en 'status' "
+                "(SCHEMA.md §4.1, check #35)."))
+            continue
+        if known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Versión ya sin sufijo: retíralo de KNOWN_VERSION_WITH_SUFFIX (trinquete check #35)."))
+        id_major = re.search(r"-v(\d+)\.\d+$", cid)
+        if not id_major or record.folder not in _MAJOR_RULE_FOLDERS:
+            continue
+        known_major = cid in KNOWN_VERSION_MAJOR_MISMATCH
+        if m.group(1) != id_major.group(1):
+            result.add(ValidationIssue("INFO" if known_major else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known_major else "")
+                + f"MAJOR de version ({version}) distinto del id ({cid}): un cambio incompatible crea un fichero "
+                f"-v{m.group(1)}.0 y depreca el anterior (SCHEMA.md §4.1, check #35)."))
+        elif known_major:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "MAJOR ya coherente: retíralo de KNOWN_VERSION_MAJOR_MISMATCH (trinquete check #35)."))
+
+
 def validate_catalog(repo_path: Path, result: ValidationResult, all_ids: Dict[str, str]):
     catalog_path = repo_path / "catalog" / "CATALOG.md"
     if not catalog_path.exists():
@@ -1925,6 +1980,7 @@ def main():
     validate_context_references(repo_path, result, scanned=scanned)
     validate_skills_budget(repo_path, result, scanned=scanned)
     validate_stack_versions(repo_path, result, scanned=scanned)
+    validate_versioning(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()

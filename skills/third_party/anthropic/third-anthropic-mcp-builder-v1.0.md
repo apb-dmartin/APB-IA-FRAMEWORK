@@ -2,7 +2,7 @@
 id: "third-anthropic-mcp-builder-v1.0"
 name: "MCP Builder (Anthropic Wrapper)"
 description: "Wrapper APB sobre el skill oficial de Anthropic para generar servidores MCP (Model Context Protocol). Adapta la generación de servidores MCP al stack corporativo APB: .NET, Azure, integración con Jira, Confluence, Azure DevOps y herramientas corporativas."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"

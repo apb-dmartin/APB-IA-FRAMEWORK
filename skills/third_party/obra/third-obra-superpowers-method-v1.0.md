@@ -2,7 +2,7 @@
 id: "third-obra-superpowers-method-v1.0"
 name: "Superpowers Method (obra Wrapper)"
 description: "Wrapper APB sobre la metodología Superpowers de obra (github.com/obra/superpowers). Adapta las 9 skills de desarrollo disciplinado (brainstorming, writing-plans, subagent-driven-development, TDD, systematic-debugging, git-worktrees, code-review, branch-finishing, verification) al contexto corporativo APB, integrándolas con Spec Driven Development y los estándares de calidad APB."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"

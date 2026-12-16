@@ -1712,5 +1712,56 @@ class TestStackVersions(_TmpRepo):
     def test_mencion_de_legado_permitida(self):
         self.assertEqual(self._run("- Mapperly (AutoMapper solo en legado)\n- Migración de .NET 8 a .NET 10\n").warnings, [])
 
+
+class TestVersioning(_TmpRepo):
+    """Check #35: version SemVer sin sufijo y MAJOR = id (SCHEMA §4.1)."""
+
+    def _run(self, rel, cid, version):
+        self._write(rel, [f'id: "{cid}"', 'name: "X"', f'version: "{version}"'], "# X")
+        result = vr.ValidationResult()
+        vr.validate_versioning(self.repo, result)
+        return result
+
+    def test_minor_en_el_mismo_fichero_valido(self):
+        self.assertEqual(self._run("agents/apb-agent-a-v1.0.md", "apb-agent-a-v1.0", "1.15.0").warnings, [])
+
+    def test_sufijo_draft_avisa(self):
+        self.assertTrue(self._run("agents/apb-agent-a-v1.0.md", "apb-agent-a-v1.0", "1.0.0-draft").warnings)
+
+    def test_major_distinto_del_id_avisa(self):
+        r = self._run("skills/apb-owned/x/apb-x-s-v1.0.md", "apb-x-s-v1.0", "2.0.0")
+        self.assertTrue(any("MAJOR" in w.message for w in r.warnings), r.warnings)
+
+    def test_terceros_pueden_llevar_major_de_origen(self):
+        (self.repo / "skills/third_party").mkdir(parents=True)
+        self.assertEqual(self._run("skills/third_party/third-x-y-v1.0.md", "third-x-y-v1.0", "3.2.0").warnings, [])
+
+
+class TestReviewDates(unittest.TestCase):
+    """check_review_dates.py: 180 días para workflows y sus agentes, 365 para el resto (F-11)."""
+
+    def setUp(self):
+        import check_review_dates as crd
+        self.crd = crd
+        self.repo = Path(tempfile.mkdtemp())
+        for d in ("workflows", "agents", "skills/apb-owned"):
+            (self.repo / d).mkdir(parents=True)
+        w = lambda rel, fm: (self.repo / rel).write_text("---\n" + fm + "\n---\n# X\n", encoding="utf-8")
+        w("workflows/apb-wf-x-v1.0.md", 'id: "apb-wf-x-v1.0"\nreview_date: "2026-01-01"\nagents: ["apb-agent-a-v1.0"]')
+        w("agents/apb-agent-a-v1.0.md", 'id: "apb-agent-a-v1.0"\nreview_date: "2026-01-01"\nskills: ["apb-x-s-v1.0"]')
+        w("agents/apb-agent-suelto-v1.0.md", 'id: "apb-agent-suelto-v1.0"\nreview_date: "2026-01-01"')
+        w("skills/apb-owned/apb-x-s-v1.0.md", 'id: "apb-x-s-v1.0"\nreview_date: "2026-01-01"')
+
+    def tearDown(self):
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def test_umbrales_por_nivel(self):
+        from datetime import date
+        stale = self.crd.find_stale(self.repo, 180, 365, date(2026, 8, 1))  # 212 días
+        self.assertEqual(sorted(s[2] for s in stale), ["apb-agent-a-v1.0", "apb-wf-x-v1.0"])
+        stale = self.crd.find_stale(self.repo, 180, 365, date(2027, 1, 2))  # 366 días
+        self.assertEqual(len(stale), 4)
+        self.assertTrue(stale[0][0] and stale[1][0], "el núcleo va primero")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -13,7 +13,7 @@
 id: "apb-{dominio}-{nombre}-v{major}.{minor}"
 name: "{Nombre Descriptivo de la Skill}"
 description: "Descripción clara y concisa del objetivo de esta skill."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Nombre Apellido <arquitectura@portdebarcelona.cat>"
 domain: "{architecture | development | qa | platform | pm | security | governance | orchestration}"
@@ -150,7 +150,7 @@ Ejemplo: "Markdown con secciones H2: Resumen, Hallazgos (tabla), Recomendaciones
 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
-| 1.0.0-draft | YYYY-MM-DD | @autor | Creación inicial |
+| 1.0.0 | YYYY-MM-DD | @autor | Creación inicial |
 
 ---
 

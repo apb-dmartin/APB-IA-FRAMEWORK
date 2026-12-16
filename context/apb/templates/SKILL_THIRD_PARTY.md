@@ -92,7 +92,7 @@ Si se ha creado un wrapper APB para adaptar la skill al framework:
 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
-| 1.0.0-draft | YYYY-MM-DD | @autor | Creación del descriptor |
+| 1.0.0 | YYYY-MM-DD | @autor | Creación del descriptor |
 
 ---
 
