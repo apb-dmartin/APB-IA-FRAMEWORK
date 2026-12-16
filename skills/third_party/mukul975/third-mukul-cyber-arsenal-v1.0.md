@@ -2,7 +2,7 @@
 id: "third-mukul-cyber-arsenal-v1.0"
 name: "Cybersecurity Arsenal (Mukul Wrapper)"
 description: "Wrapper APB de orquestación sobre el repositorio de 754 skills de ciberseguridad de Mukul (mukul975/Anthropic-Cybersecurity-Skills). Filtra skills relevantes para APB por dominio, mapea frameworks de seguridad (MITRE ATT&CK, NIST CSF 2.0, D3FEND, OWASP) y adapta outputs al contexto corporativo portuario. No copia skills: referencia y orquesta."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Ciberseguridad APB <albert.prats@portdebarcelona.cat>"
 domain: "security"

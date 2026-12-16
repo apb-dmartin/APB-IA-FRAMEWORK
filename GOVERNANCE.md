@@ -106,6 +106,12 @@ El estado de todo componente (capability, provider, wrapper, skill, subagent, ag
 1. Todo cambio en un componente `approved` genera una nueva versión y pasa a `under_review`.
 2. Los cambios menores (typos, clarificaciones) pueden pasar directamente con un solo aprobador.
 3. Los cambios mayores (nueva funcionalidad, cambio de inputs/outputs) requieren revisión completa.
+4. **Versión:** MINOR y PATCH se suben en el mismo fichero; un cambio incompatible (MAJOR) crea un fichero
+   `-v{major+1}.0` y depreca el anterior (§7). `version:` es SemVer sin sufijo. Detalle en
+   `context/apb/SCHEMA.md` §4.1 (check #35).
+5. **Revisión periódica:** `review_date` es la fecha de la última revisión real. La issue mensual
+   (`review-reminder.yml` → `scripts/check_review_dates.py`) avisa a los **180 días** para workflows y sus
+   agentes y a los **365** para el resto del catálogo. Al revisar un componente, actualiza su `review_date`.
 
 ### 3.3 Validación
 

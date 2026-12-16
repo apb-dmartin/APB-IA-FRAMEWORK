@@ -2,8 +2,8 @@
 id: "third-obra-test-driven-development-v1.0"
 name: "Test-Driven Development Strategy"
 description: "Estrategia de testing y TDD, adaptada de obra/superpowers."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -195,5 +195,5 @@ Definición de estrategia de testing integral para proyectos de la APB, cubriend
 - ISTQB — Syllabus Foundation Level
 - OWASP Testing Guide 4.2
 - RD 1112/2018 — Accesibilidad web
-- context/apb/standards/qa-standards.md
-- context/apb/policies/qa-policy.md
+- context/apb/standards/STANDARD_QA.md
+- context/apb/policies/quality/POLICY_QA_v1.0.md

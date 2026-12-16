@@ -2,8 +2,8 @@
 id: "third-mukul-dfir-forensic-v1.0"
 name: "Digital Forensics & Incident Response"
 description: "Análisis forense digital y respuesta a incidentes, adaptado del dominio DFIR de mukul975/Anthropic-Cybersecurity-Skills."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -191,4 +191,4 @@ Generar informe forense con:
 - ENS RD 311/2022
 - LECrim — Ley de Enjuiciamiento Criminal (art. 588 bis)
 - Guía CCN-CERT de respuesta a incidentes
-- context/apb/policies/incident-response-policy.md
+- Procedimiento CSIRT APB (aún no incorporado al framework; los ciberincidentes se derivan al CSIRT)

@@ -2,7 +2,7 @@
 id: "apb-dev-code-base-v1.0"
 name: "Code Base Analysis"
 description: "Analiza la base de código completa de un repositorio para generar un mapa de arquitectura, identificar dependencias, deuda técnica, patrones usados y oportunidades de mejora. Orientado a legacy onboarding y auditorías."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"

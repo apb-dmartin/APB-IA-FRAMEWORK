@@ -2,8 +2,8 @@
 id: "third-mukul-risk-policies-v1.0"
 name: "Risk Policies"
 description: "Políticas de gestión de riesgo de seguridad, adaptadas del dominio Risk Policies de mukul975/Anthropic-Cybersecurity-Skills."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -35,11 +35,11 @@ Evaluación de riesgos integrada con las políticas de seguridad corporativas de
 
 ### Fase 1: Identificación de Políticas Aplicables
 1. Identificar políticas APB relevantes al riesgo:
-   - `context/apb/policies/security-policy.md`
-   - `context/apb/policies/qa-policy.md`
-   - `context/apb/policies/development-policy.md`
-   - `context/apb/policies/cloud-policy.md`
-   - `context/apb/policies/ai-policy.md`
+   - `context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md`
+   - `context/apb/policies/quality/POLICY_QA_v1.0.md`
+   - `context/apb/standards/STANDARD_DEVELOPMENT.md`
+   - `context/apb/policies/infrastructure/POLICY_INFRASTRUCTURE_CLOUD.md`
+   - `context/apb/policies/ai/POLICY_AI_USAGE_v1.0.md`
 
 2. Determinar el control o requisito específico que se vería afectado
 3. Clasificar el tipo de desviación:
@@ -162,6 +162,6 @@ Criterios de aceptabilidad:
 
 ## References
 - ENS RD 311/2022 — Gestión de excepciones
-- context/apb/policies/security-policy.md
-- context/apb/policies/exception-management-policy.md
+- context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md
+- context/apb/policies/compliance/PROCEDURE_NONCOMPLIANCE_MANAGEMENT_v1.0.md
 - GOVERNANCE.md — Proceso de excepciones

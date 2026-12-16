@@ -2,8 +2,8 @@
 id: "third-garrytan-post-deploy-validation-v1.0"
 name: "Post-Deploy Validation (Canary)"
 description: "Validación post-despliegue tipo canary release, adaptada de gstack /canary."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -174,4 +174,4 @@ Validación sistemática tras migración de sistemas, bases de datos o infraestr
 ## References
 - ISTQB — Advanced Level Test Manager
 - Microsoft Azure Migration Best Practices
-- context/apb/standards/migration-standards.md
+- context/apb/policies/infrastructure/POLICY_INFRASTRUCTURE_CLOUD.md (no existe aún un estándar de migraciones propio)

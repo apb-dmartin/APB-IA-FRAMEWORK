@@ -2,8 +2,8 @@
 id: "third-garrytan-cso-owasp-v1.0"
 name: "OWASP Security Review (CSO)"
 description: "Revisión de seguridad OWASP desde perspectiva de Chief Security Officer, adaptada de gstack /cso."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -170,5 +170,5 @@ Controles clave ASVS por nivel:
 - OWASP Top 10 2021
 - OWASP ASVS 4.0
 - OWASP Testing Guide 4.2
-- context/apb/standards/security-standards.md
-- context/apb/policies/security-policy.md
+- context/apb/policies/security/guides/GUIDE_APPLICATION_SECURITY_v1.0.md
+- context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md

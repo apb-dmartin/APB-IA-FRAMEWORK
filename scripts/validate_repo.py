@@ -1555,20 +1555,10 @@ _AGENT_ID_RE = re.compile(r"apb-agent-[a-z0-9-]+-v\d+\.\d+")
 # Trinquetes (solo pueden encoger). Deuda conocida a 2026-12-15:
 # #31 — code-review usa agentes QA y un subagente que la PR #30 retira; se corrige tras fusionarla.
 KNOWN_WORKFLOWS_ORDER_MISMATCH: Set[str] = {"apb-wf-code-review-v1.0"}
-# #32 — skills de terceros en estado approved: cambiarlas exige nueva versión y under_review (GOVERNANCE §3.2).
-# Las de QA (apb-qa-*) esperan a la PR #30. El resto citan documentos que nunca se crearon y no tienen
-# equivalente claro: crear el documento o cambiar la cita.
-KNOWN_MISSING_CONTEXT_REFS: Set[str] = {
-    "third-expo-docker-cicd-v1.0", "third-garrytan-cso-owasp-v1.0", "third-mukul-cloud-security-v1.0",
-    "third-mukul-risk-policies-v1.0", "third-openai-threat-model-v1.0",
-    "apb-qa-test-plan-v1.0", "apb-qa-test-strategy-v1.0",
-    "third-anthropic-mcp-builder-v1.0", "third-clear-solutions-unit-test-gen-v1.0",
-    "third-garrytan-post-deploy-validation-v1.0", "third-garrytan-release-engineer-v1.0",
-    "third-hashicorp-cloud-patterns-v1.0", "third-lambdatest-test-automation-v1.0",
-    "third-mukul-dfir-forensic-v1.0", "third-neondatabase-db-migration-v1.0", "third-obra-superpowers-method-v1.0",
-    "third-obra-test-driven-development-v1.0", "third-softaworks-test-planner-v1.0",
-    "third-trailofbits-risk-analysis-v1.0", "wrap-openspec-v1.0",
-}
+# #32
+# Las de QA (apb-qa-*) esperan a la PR #30; wrap-openspec cita plantillas ADR/SPEC que no existen.
+# Las 17 skills de terceros se corrigieron el 2026-12-15 (las approved pasaron a under_review, GOVERNANCE §3.2).
+KNOWN_MISSING_CONTEXT_REFS: Set[str] = {"apb-qa-test-plan-v1.0", "apb-qa-test-strategy-v1.0", "wrap-openspec-v1.0"}
 KNOWN_AGENTS_OVER_CONTEXT_LIMIT: Set[str] = {
     "apb-agent-compliance-audit-v1.0", "apb-agent-quality-compliance-v1.0", "apb-agent-security-architect-v1.0",
 }
@@ -1841,6 +1831,61 @@ def validate_stack_versions(
                 "Stack ya alineado: retíralo de KNOWN_STACK_DRIFT (trinquete check #34)."))
 
 
+
+# [IA-GEN] Generado por APB AI Framework (revision-componentes) — pendiente revisión humana
+# Check #35 — versionado (SCHEMA.md §4.1, decisión 2026-12-15, F-10). Trinquetes (solo encogen):
+# versiones con sufijo en ficheros de QA que toca la PR #30 abierta.
+KNOWN_VERSION_WITH_SUFFIX: Set[str] = {
+    "apb-agent-qa-auto-v1.1", "apb-agent-qa-test-author-v1.1", "apb-agent-qa-test-plan-v1.1",
+    "apb-agent-quality-compliance-v1.1", "apb-wf-qa-evidence-v1.1",
+    "apb-qa-test-strategy-v1.0", "apb-qa-functional-e2e-v1.0",
+}
+# MAJOR de `version:` distinto del id, anteriores a la regla: requieren fichero -v2.0 y deprecar el v1.0.
+KNOWN_VERSION_MAJOR_MISMATCH: Set[str] = {"apb-disc-cosmic-v1.0", "apb-orch-multi-agent-v1.0"}
+_SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+_MAJOR_RULE_FOLDERS = ("skills/apb-owned", "agents", "subagents", "workflows")
+
+
+def validate_versioning(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """35. `version:` es SemVer sin sufijo (el estado va en `status`) y, en skills APB, agentes, subagentes y
+    workflows, su MAJOR coincide con el del id (un cambio incompatible crea fichero -v{major+1}.0)."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if not record.found:
+            continue
+        cid = str(record.metadata.get("id", "")).strip()
+        version = str(record.metadata.get("version", "")).strip()
+        if not cid or not version:
+            continue
+        m = _SEMVER_RE.match(version)
+        known = cid in KNOWN_VERSION_WITH_SUFFIX
+        if not m:
+            result.add(ValidationIssue("INFO" if known else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known else "")
+                + f"version '{version}' no es MAJOR.MINOR.PATCH sin sufijo; el estado va en 'status' "
+                "(SCHEMA.md §4.1, check #35)."))
+            continue
+        if known:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "Versión ya sin sufijo: retíralo de KNOWN_VERSION_WITH_SUFFIX (trinquete check #35)."))
+        id_major = re.search(r"-v(\d+)\.\d+$", cid)
+        if not id_major or record.folder not in _MAJOR_RULE_FOLDERS:
+            continue
+        known_major = cid in KNOWN_VERSION_MAJOR_MISMATCH
+        if m.group(1) != id_major.group(1):
+            result.add(ValidationIssue("INFO" if known_major else "WARNING", record.rel_path,
+                ("[deuda conocida] " if known_major else "")
+                + f"MAJOR de version ({version}) distinto del id ({cid}): un cambio incompatible crea un fichero "
+                f"-v{m.group(1)}.0 y depreca el anterior (SCHEMA.md §4.1, check #35)."))
+        elif known_major:
+            result.add(ValidationIssue("WARNING", record.rel_path,
+                "MAJOR ya coherente: retíralo de KNOWN_VERSION_MAJOR_MISMATCH (trinquete check #35)."))
+
+
 def validate_catalog(repo_path: Path, result: ValidationResult, all_ids: Dict[str, str]):
     catalog_path = repo_path / "catalog" / "CATALOG.md"
     if not catalog_path.exists():
@@ -1935,6 +1980,7 @@ def main():
     validate_context_references(repo_path, result, scanned=scanned)
     validate_skills_budget(repo_path, result, scanned=scanned)
     validate_stack_versions(repo_path, result, scanned=scanned)
+    validate_versioning(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()

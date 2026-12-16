@@ -2,7 +2,7 @@
 id: "third-obra-superpowers-method-v1.0"
 name: "Superpowers Method (obra Wrapper)"
 description: "Wrapper APB sobre la metodología Superpowers de obra (github.com/obra/superpowers). Adapta las 9 skills de desarrollo disciplinado (brainstorming, writing-plans, subagent-driven-development, TDD, systematic-debugging, git-worktrees, code-review, branch-finishing, verification) al contexto corporativo APB, integrándolas con Spec Driven Development y los estándares de calidad APB."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -68,7 +68,7 @@ Este wrapper adapta la metodología Superpowers de obra al contexto corporativo 
 | subagent | `apb-sub-dev-devexpress-v1.0` | Subagente DevExpress |
 | subagent | `apb-sub-dev-django-v1.0` | Subagente Django/GIS |
 | context | `context/apb/standards/STANDARD_DEVELOPMENT.md` | Estándares de código APB |
-| context | `context/apb/templates/git-worktree-template.md` | Plantilla de git worktree |
+| context | `AGENTS.md` §6.1 | Reglas de ramas y worktrees locales |
 
 ## 5. Prompt del Sistema
 

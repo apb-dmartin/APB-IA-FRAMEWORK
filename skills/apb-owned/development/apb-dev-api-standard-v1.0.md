@@ -2,7 +2,7 @@
 id: "apb-dev-api-standard-v1.0"
 name: "API Design Standard"
 description: "Valida y genera diseños de APIs REST siguiendo los estándares corporativos APB. Incluye OpenAPI, convenciones de nomenclatura, versionado, autenticación, paginación, manejo de errores y eventos con CloudEvents."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"

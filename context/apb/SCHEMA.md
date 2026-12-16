@@ -258,6 +258,24 @@ Mother compone el prompt de cada paso con el «Prompt de Sistema» del agente, l
 **Regla de oro:** el `id` declarado en el frontmatter debe ser **idéntico** al nombre de archivo
 (sin extensión `.md`). El validador rechaza cualquier discrepancia.
 
+### 4.1 Versionado (check #35)
+
+Decisión 2026-12-15 (revisión de componentes, F-10). El id y `version:` tienen papeles distintos:
+
+- **El sufijo `-v{major}.{minor}` del id se fija al crear el componente y no cambia.** Es lo que citan
+  workflows, `inputs:`, aprobaciones guardadas y ejecuciones fijadas en Mother; cambiarlo rompe todas
+  esas referencias.
+- **`version:` es SemVer `MAJOR.MINOR.PATCH`, sin sufijos** (`1.0.0-draft` no: el estado va en `status`).
+  - PATCH: correcciones de texto o referencias. MINOR: capacidades nuevas compatibles. Ambos se suben
+    **en el mismo fichero**.
+  - MAJOR (cambio incompatible: inputs, outputs o contrato): **fichero nuevo** con id `-v{major+1}.0`, y el
+    anterior pasa a `deprecated` con `deprecated_reason`. Por eso, en skills APB, agentes, subagentes y
+    workflows, el MAJOR de `version:` debe coincidir con el del id.
+- Las skills de terceros, providers, wrappers y adapters pueden reflejar la versión de origen, por lo que no se
+  les exige la coincidencia de MAJOR, pero sí el formato sin sufijo.
+- No se crean ficheros `-v{major}.{minor+1}` para cambios compatibles. (Los `-v1.1` de QA existentes son
+  anteriores a esta regla.)
+
 ---
 
 ## 5. Referencias

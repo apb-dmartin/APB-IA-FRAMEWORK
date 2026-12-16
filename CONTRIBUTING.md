@@ -40,7 +40,7 @@ Todo PR debe cumplir los siguientes criterios:
 - [ ] **ID único** en catálogo (formato: `apb-{dominio}-{nombre}-v{major}.{minor}`).
 - [ ] **Nombre** descriptivo y consistente con la convención de nomenclatura.
 - [ ] **Descripción** clara del objetivo.
-- [ ] **Versión** semántica (ej: 1.0.0-draft).
+- [ ] **Versión** semántica `MAJOR.MINOR.PATCH` sin sufijos (ej: 1.0.0); el estado va en `status` (SCHEMA §4.1).
 - [ ] **Propietario** identificado (nombre + email).
 - [ ] **Estado:** `draft` salvo aprobación explícita.
 - [ ] **Fecha de creación** y **fecha de revisión**.

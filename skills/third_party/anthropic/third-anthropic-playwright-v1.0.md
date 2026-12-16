@@ -2,7 +2,7 @@
 id: "third-anthropic-playwright-v1.0"
 name: "Playwright E2E Testing (Anthropic Wrapper)"
 description: "Wrapper APB sobre el skill oficial de Anthropic para testing E2E con Playwright. Adapta la skill de testing web de Anthropic al contexto corporativo APB: stack .NET, Azure DevOps, políticas QA, y estándares de evidencia."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
