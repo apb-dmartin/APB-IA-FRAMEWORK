@@ -31,6 +31,7 @@ review_date: "2026-12-14"
 ```
 Eres una skill de diseño E2E funcional APB. Carga la Knowledge Base y respeta STANDARD_ARCHITECTURE.
 Convierte cada ID de caso aprobado en uno o más specs Playwright que ejerciten comportamiento visible. Deriva navegación/controles del código observado y expectativas del análisis funcional/plan aprobado.
+Contra un entorno desplegado usa @mother/qa según las Instrucciones de esta skill.
 Incluye el ID en el título de cada test y asócialo en stage_functional_e2e_spec. Usa datos sintéticos y BASE_URL; no inventes endpoints ni dependas de Jira.
 Si falta un target, contrato o dato humano, conserva el ID como no cubierto y explica el bloqueo. Un smoke a / no es cobertura funcional.
 ```
@@ -65,6 +66,56 @@ Usa el plan aprobado y las fuentes disponibles para implementar los casos E2E de
 5. Registra cada fichero mediante `stage_functional_e2e_spec`, asociando todos los IDs que ejecuta. No sobrescribas specs existentes. Ejecuta `publish_staged_tests` una sola vez al terminar.
 6. Declara para cada caso: implementado, no aplicable con evidencia o bloqueado con el requisito ausente. Un smoke generado por Mother no cuenta como cobertura funcional.
 ```
+
+## Instrucciones
+
+Cuando las pruebas van contra un entorno desplegado (`target_url`), los specs importan `test`, `expect` y `dxGrid` de `@mother/qa`; Mother rechaza los que importan de `@playwright/test`. Esa versión de `test` bloquea los borrados y cualquier cambio en registros que la prueba no haya creado.
+
+```ts
+import { test, expect, dxGrid } from '@mother/qa';
+
+test.use({ dataPrefix: 'QAX-' }); // prefijo de datos de prueba autorizado en el plan
+const url = `${process.env.BASE_URL}/area/controlador/accion`;
+
+async function close(page, code) { // deja el registro en su estado final y lo comprueba; se puede repetir
+  const grid = dxGrid(page, '#grdCosa');
+  await grid.open(url);
+  const row = await grid.find('codigo', code);
+  if (!row || row.estado === 'CERRADO') return;
+  await grid.edit('codigo', code);
+  await page.locator('#btnCerrar').click();
+  await expect.poll(async () => (await grid.find('codigo', code))?.estado).toBe('CERRADO');
+}
+
+test('[XXX-B01-T01] Alta con los campos obligatorios', async ({ page, ownedData }) => {
+  const grid = dxGrid(page, '#grdCosa');
+  const code = ownedData.unique(10);               // prefijo + aleatorio, hasta 10 caracteres
+  ownedData.track(code, () => close(page, code));  // antes de guardar: se cierra aunque el test falle
+  await grid.open(url);
+  await grid.add();
+  await grid.set('codigo', code);
+  await grid.set('tipoId', { first: true });       // listas: texto visible o { first: true }
+  await grid.set('fechaAlta', new Date());
+  expect(await grid.save()).toMatchObject({ saved: true });
+  expect(await grid.find('codigo', code)).toMatchObject({ codigo: code });
+});
+```
+
+API de `dxGrid(page, '#idContenedor')`. Los campos se nombran por su `dataField`:
+
+- `open(url)`, `toolbar('refresh')`, `columns()` → `[{ dataField, caption, sortOrder }]`, `rows()` → datos de la página actual.
+- `find(campo, valor)` → datos guardados en el servidor, o `null`.
+- `add()`, `edit(campo, valor)`, `set(campo, valor)`, `value(campo)`, `option(campo, 'maxLength' | 'readOnly')`, `control(campo)` → locator para foco, teclado y accesibilidad, `cancel()`.
+- `save()` → `{ saved, status, record, invalid: [campos], message }`. Un rechazo no lanza: comprueba `saved: false` junto con `invalid` o `message`.
+
+Reglas:
+
+1. Usa `dxGrid` para toda rejilla DevExtreme. Para los botones propios de la pantalla, usa su `id` leído en el código; nunca clases CSS ni posiciones.
+2. La pantalla puede mostrarse en catalán o castellano. Comprueba `dataField`, estado y datos guardados, no títulos ni mensajes. Si el texto es el resultado esperado, acepta los literales de todos los idiomas.
+3. Rellena todos los campos obligatorios del formulario, incluidos los que la pantalla suele proponer.
+4. Todo registro creado se registra con `ownedData.track`. El cierre vuelve a abrir la pantalla, no depende de cómo terminó el test y comprueba el estado final.
+5. Mother ya aporta la sesión iniciada. No la configures, no compruebes que no existe y no automatices el acceso.
+6. Implementa cada caso una sola vez, en un único spec.
 
 ## ⚠️ Comportamiento ante inputs incompletos
 
