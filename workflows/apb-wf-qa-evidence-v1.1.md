@@ -21,6 +21,8 @@ skills:
   - "apb-qa-performance-v1.0"
   - "apb-qa-accessibility-v1.0"
 approval_mode: "checkpoints"
+plan_driven_steps:
+  - "apb-agent-qa-test-author-v1.1"
 evidence_only_steps:
   apb-agent-documentation-v1.0: "`qa-evidence-summary.md`: resumen de la ejecución por repo y suite, con casos del plan, resultado real, evidencias disponibles, hallazgos y correcciones propuestas"
   apb-agent-governance-v1.0: "`qa-governance-review.md`: cumplimiento de los gates de QA y trazabilidad, con fuente de cada conclusión, excepciones y datos no evaluables"
@@ -52,7 +54,7 @@ Una ejecución produce un plan aprobado, tests implementados en overlay y result
 1. **Preflight Mother:** fija repos y SHA, identifica proyectos, manifests y runners. Un dato faltante se registra por suite; no elimina el alcance.
 2. **QA Test Plan v1.1:** consume el análisis funcional, inspecciona el código y actualiza `previous_plan_ref` si es un relanzamiento. Preserva IDs y comentarios de corrección. Si Jira no responde, registra la limitación y continúa.
 3. **H1 humano:** el plan HTML debe aprobarse antes de crear tests o lanzar runners.
-4. **QA Test Author v1.1:** recibe el mismo plan aprobado, genera tests para cada caso aplicable y specs Playwright funcionales con IDs canónicos. Si no crea un test, declara el ID y la causa. No publica en los repositorios.
+4. **QA Test Author v1.1:** recibe el mismo plan aprobado, genera tests para cada caso aplicable y specs Playwright funcionales con IDs canónicos. Si no crea un test, declara el ID y la causa. No publica en los repositorios. Es un paso guiado por el plan (`plan_driven_steps`): trabaja con el plan aprobado y el código fijado, sin GitHub, Jira ni la base de conocimiento, y Mother conserva íntegros los ficheros que lee.
 5. **Mother:** aplica artefactos al overlay fijado, genera scaffolds seguros cuando sea posible, prepara dependencias sin pasar secretos al runner y ejecuta todas las suites seleccionadas de forma independiente. Un fallo no impide intentar las demás.
 6. **QA Automation v1.1:** contrasta plan, IDs asociados, contadores reales, TRX/reportes y vídeos; cero tests ejecutados nunca es PASS.
 7. **Quality Compliance v1.1:** evalúa POLICY_QA con la evidencia local. Sonar/Jira ausentes quedan `no_evaluable`; no bloquean la elaboración de informes locales ni convierten esa falta en conformidad.
