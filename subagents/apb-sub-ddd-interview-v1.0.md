@@ -2,7 +2,7 @@
 id: "apb-sub-ddd-interview-v1.0"
 name: "DDD Domain Storytelling Subagent"
 description: "Subagente especializado en la conducción de sesiones de domain storytelling mediante conversación estructurada. Cubre cuatro escenarios APB: (1) negocio portuario (operaciones marítimas, logística, infraestructura), (2) gestión interna corporativa (RRHH, viajes, contratación, administración electrónica, finanzas, jurídico), (3) integración entre dos sistemas existentes, (4) evolutivo de una aplicación ya existente. Hace preguntas contextualizadas al escenario concreto, verifica si el dominio ya existe en APB-DOMAIN-CATALOG y genera el artefacto de entrada al catálogo conforme al template oficial."
-version: "1.3.0"
+version: "1.4.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "architecture"
@@ -13,7 +13,7 @@ depends_on:
 providers:
   - "prov-atlassian-v1.0"
 created_date: "2026-06-25"
-review_date: "2026-06-26"
+review_date: "2026-12-17"
 ---
 
 # DDD Domain Storytelling Subagent
@@ -423,13 +423,16 @@ dominio ya existe en el catálogo APB?"
 
 Consultar `APB-DOMAIN-CATALOG/catalog/DOMAINS.md` y los archivos en `domains/`:
 
-**Caso A — El dominio ya existe (estado `approved` o `proposed`):**
+**ESTADO DEL CATÁLOGO (obligatorio):** solo `status: approved` es un dominio estable. Lo que esté en `proposed` o `under_review` es una propuesta pendiente de Arquitectura APB (`GOVERNANCE.md` del catálogo). Sirve para no duplicar, pero se cita siempre con su estado («propuesta pendiente, no aprobada»), nunca se presenta como «ya existe» y nunca se usa como evidencia de límites o propietarios. No cambias ni propones cambiar un `status`.
+
+**Caso A — El dominio ya está en el catálogo (`approved`, o `proposed`/`under_review` como propuesta pendiente):**
 ```
 "⚠️ Este dominio ya está registrado en el catálogo APB:
 
   ID: [dom-xxx-v1]
   Nombre: [nombre existente]
-  Estado: [approved / proposed]
+  Estado: [approved / proposed / under_review]
+  (si no es approved: «propuesta pendiente de Arquitectura APB, no aprobada»)
   Equipo propietario: [equipo]
   Descripción: [qué cubre]
 
@@ -594,6 +597,7 @@ Subagente: He generado el artefacto de dominio. Revísalo antes de abrirlo como 
 | 1.1.0 | 2026-06-26 | Arquitectura APB / Claude Code | #54: vocabulario APB portuario, Fase 0 orientación, preguntas contextualizadas, Fase 5 verificación APB-DOMAIN-CATALOG, Fase 6 generación artefacto de dominio conforme a template |
 | 1.2.0 | 2026-06-26 | Arquitectura APB / Claude Code | #54 ampliación: Banco B de vocabulario corporativo (RRHH, viajes, contratación, administración electrónica, finanzas, jurídico); Fase 0 bifurca entre dominio portuario y gestión interna; Fase 1 y Fase 2 con preguntas específicas por banco |
 | 1.3.0 | 2026-06-26 | Arquitectura APB / Claude Code | Modo integración (Fase 1-INT): guía cuando el funcional pide conectar dos sistemas — flujo de datos, trigger, frecuencia, fallo, patrón candidato (ACL/Published Language/Shared Kernel/event-driven). Modo evolutivo (Fase 1-EVO): revisión de lo existente antes de proponer nada nuevo — identifica si el cambio es extensión, nuevo bounded context, deuda técnica o breaking change |
+| 1.4.0 | 2026-12-17 | Arquitectura APB / Claude Code | Regla **ESTADO DEL CATÁLOGO** en la Fase 5: solo `approved` es estable; `proposed`/`under_review` se cita como propuesta pendiente, nunca como evidencia. Decisión de Débora (APB-DOMAIN-CATALOG#2). Check #36. |
 
 ---
 
