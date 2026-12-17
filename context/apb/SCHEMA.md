@@ -73,6 +73,12 @@ de este repositorio.
 | `human_review_points` | list[string] | Sí | Fases con validación humana obligatoria. |
 | `max_duration_minutes` | int | **Sí si `autonomy_level >= 2`** | Duración máxima esperada de una ejecución antes de requerir intervención/aborto (timeout policy, ver `SYSTEM.md` §5.1). |
 
+**Consulta al APB Domain Catalog (check #36).** Todo agente o subagente que lea el catálogo de dominios
+(`apb-domain-catalog`, `domain-catalog/`, `DOMAINS.md`) debe incluir en su cuerpo la regla **«ESTADO DEL
+CATÁLOGO»**: solo `status: approved` es estable; lo `proposed`/`under_review` sirve para no duplicar, pero se
+cita siempre con su estado y nunca se presenta como «ya existe» ni se usa como evidencia. Decisión de Débora,
+2026-12-17, tras fusionar bounded contexts en `proposed` (APB-DOMAIN-CATALOG#2).
+
 ### 3.3 Subagent
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|

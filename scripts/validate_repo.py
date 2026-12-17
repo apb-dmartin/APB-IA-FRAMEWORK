@@ -1832,6 +1832,30 @@ def validate_stack_versions(
 
 
 
+# [IA-GEN] Generado por APB AI Framework (Claude Code) — pendiente revisión humana
+# Check #36 — estado del catálogo de dominios (decisión de Débora 2026-12-17, APB-DOMAIN-CATALOG#2).
+_DOMAIN_CATALOG_REF_RE = re.compile(r"(?i)apb-domain-catalog|domain-catalog/|DOMAINS\.md")
+DOMAIN_CATALOG_STATUS_MARKER = "ESTADO DEL CATÁLOGO"
+
+
+def validate_domain_catalog_status_rule(
+    repo_path: Path, result: ValidationResult,
+    scanned: Optional[Dict[str, ComponentRecord]] = None,
+):
+    """36. Todo agente o subagente que consulte el APB Domain Catalog debe incluir la regla
+    «ESTADO DEL CATÁLOGO»: solo `approved` es estable; `proposed`/`under_review` sirve para no duplicar,
+    nunca como evidencia ni como «ya existe»."""
+    if scanned is None:
+        scanned = scan_components(repo_path, COMPONENT_FOLDERS)
+    for record in scanned.values():
+        if not record.found or record.folder not in ("agents", "subagents"):
+            continue
+        if _DOMAIN_CATALOG_REF_RE.search(record.content) and DOMAIN_CATALOG_STATUS_MARKER not in record.content:
+            result.add(ValidationIssue("ERROR", record.rel_path,
+                "Consulta el APB Domain Catalog sin la regla «ESTADO DEL CATÁLOGO»: debe tratar como estable solo "
+                "`status: approved` y citar lo `proposed`/`under_review` como propuesta pendiente (check #36)."))
+
+
 # [IA-GEN] Generado por APB AI Framework (revision-componentes) — pendiente revisión humana
 # Check #35 — versionado (SCHEMA.md §4.1, decisión 2026-12-15, F-10). Trinquetes (solo encogen):
 # versiones con sufijo en ficheros de QA que toca la PR #30 abierta.
@@ -1981,6 +2005,7 @@ def main():
     validate_skills_budget(repo_path, result, scanned=scanned)
     validate_stack_versions(repo_path, result, scanned=scanned)
     validate_versioning(repo_path, result, scanned=scanned)
+    validate_domain_catalog_status_rule(repo_path, result, scanned=scanned)
     validate_catalog(repo_path, result, all_ids)
 
     print()

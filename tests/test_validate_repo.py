@@ -1765,3 +1765,52 @@ class TestReviewDates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestDomainCatalogStatusRule(unittest.TestCase):
+    """Check #36 — agentes/subagentes que consultan el APB Domain Catalog deben llevar la regla
+    «ESTADO DEL CATÁLOGO» (solo `approved` es estable)."""
+
+    AGENT = textwrap.dedent("""\
+        ---
+        id: "apb-agent-test-v1.0"
+        name: "Test Agent"
+        description: "Agente de prueba"
+        version: "1.0.0"
+        status: "draft"
+        owner: "test"
+        domain: "architecture"
+        autonomy_level: 1
+        skills: []
+        subagents: []
+        runtime: ["claude"]
+        human_review_points: ["Revisar output"]
+        created_date: "2026-01-01"
+        review_date: "2026-07-01"
+        ---
+        # Test Agent
+        {body}
+        """)
+
+    def setUp(self):
+        self.tmpdir = tempfile.mkdtemp()
+        self.repo = Path(self.tmpdir)
+        (self.repo / "agents").mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir)
+
+    def _errors(self, body):
+        (self.repo / "agents" / "apb-agent-test-v1.0.md").write_text(self.AGENT.format(body=body), encoding="utf-8")
+        result = vr.ValidationResult()
+        vr.validate_domain_catalog_status_rule(self.repo, result)
+        return [i for i in result.errors if "#36" in i.message]
+
+    def test_consulta_catalogo_sin_regla_es_error(self):
+        self.assertEqual(len(self._errors("Consulta `catalog/DOMAINS.md` del submodule apb-domain-catalog.")), 1)
+
+    def test_consulta_catalogo_con_regla_pasa(self):
+        self.assertEqual(self._errors("Consulta apb-domain-catalog. ESTADO DEL CATÁLOGO: solo approved es estable."), [])
+
+    def test_agente_que_no_consulta_catalogo_no_aplica(self):
+        self.assertEqual(self._errors("Revisa código .NET."), [])
