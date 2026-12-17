@@ -83,7 +83,11 @@ Reglas:
 6. Implementa cada caso una sola vez, en un único spec.
 7. Nunca escribas una URL absoluta, tampoco como valor por defecto. `BASE_URL` es la raíz de la aplicación, no la pantalla.
 8. Cada test es independiente y no usa `test.skip` para ocultar un elemento que falta. Para accesibilidad con `@axe-core/playwright`, abre antes la pantalla con `grid.open()`.
-9. Mother rechaza el spec si usa selectores `.dx-…`, URLs absolutas, o guarda datos sin `dataPrefix` y `ownedData.track`.
+9. Mother rechaza el spec si usa selectores `.dx-…`, URLs absolutas, o guarda datos sin `dataPrefix` y `ownedData.track`. También si escribe directamente en la API con `request`.
+10. `ownedData.unique(n)` ya incluye el prefijo y `n` es la longitud total: usa la longitud máxima del campo y no recortes ni completes el resultado.
+11. Un caso que no se puede evaluar se declara como no cubierto en el informe. No escribas un spec que compruebe un texto fijo: no demuestra nada y Mother lo rechaza.
+12. Para comprobar que un campo tiene nombre accesible usa `await expect(grid.control(campo)).toHaveAccessibleName(/\S/)`. No exijas `name` ni `aria-label`: una etiqueta asociada también es un nombre accesible.
+13. El entorno es compartido: otras personas pueden cambiar datos durante la prueba. No compares la lista completa de filas antes y después; comprueba un registro propio o la estructura.
 ```
 
 ## Responsabilidad
