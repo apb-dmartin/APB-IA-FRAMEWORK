@@ -5,7 +5,7 @@
 > Para añadir o modificar un componente, edite su archivo y vuelva a ejecutar el script.
 
 ## Overview
-- **Total Components**: 385
+- **Total Components**: 387
 
 ## Component Breakdown
 
@@ -262,7 +262,7 @@
 | `third-superclaude-framework-v1.0` | https://github.com/SuperClaude-Org/SuperClaude_Framework | MIT | approved | `skills/third_party/superclaude/third-superclaude-framework-v1.0.md` |
 | `third-trailofbits-risk-analysis-v1.0` | https://github.com/trailofbits/skills | MIT | under_review | `skills/third_party/trailofbits/third-trailofbits-risk-analysis-v1.0.md` |
 
-### Agentes (48 total)
+### Agentes (49 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -297,6 +297,7 @@
 | `apb-agent-problem-manager-v1.0` | Problem Manager | draft | `agents/apb-agent-problem-manager-v1.0.md` |
 | `apb-agent-qa-auto-v1.0` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.0.md` |
 | `apb-agent-qa-auto-v1.1` | QA Automation Agent | draft | `agents/apb-agent-qa-auto-v1.1.md` |
+| `apb-agent-qa-corrector-v1.0` | QA Corrector Agent | draft | `agents/apb-agent-qa-corrector-v1.0.md` |
 | `apb-agent-qa-test-author-v1.0` | QA Test Author Agent | draft | `agents/apb-agent-qa-test-author-v1.0.md` |
 | `apb-agent-qa-test-author-v1.1` | QA Test Author Agent | draft | `agents/apb-agent-qa-test-author-v1.1.md` |
 | `apb-agent-qa-test-plan-v1.0` | QA Test Plan Agent | draft | `agents/apb-agent-qa-test-plan-v1.0.md` |
@@ -379,7 +380,7 @@
 | `apb-wf-spec-from-legacy-v1.0` | Spec Generation from Legacy | draft | `workflows/apb-wf-spec-from-legacy-v1.0.md` |
 | `apb-wf-vendor-procurement-v1.0` | Vendor Procurement LCSP | draft | `workflows/apb-wf-vendor-procurement-v1.0.md` |
 
-### Providers (29 total)
+### Providers (30 total)
 
 | ID | Nombre | Estado | Archivo |
 |---|---|---|---|
@@ -406,6 +407,7 @@
 | `prov-ms365-v1.0` | Provider: Microsoft 365 (Graph API) | draft | `providers/prov-ms365-v1.0.md` |
 | `prov-otel-v1.0` | Provider: OpenTelemetry (instrumentación y telemetría) | draft | `providers/prov-otel-v1.0.md` |
 | `prov-playwright-v1.0` | Provider: Playwright MCP | draft | `providers/prov-playwright-v1.0.md` |
+| `prov-qa-correction-v1.0` | Provider: QA Correction (BuiltInTool de Mother) | draft | `providers/prov-qa-correction-v1.0.md` |
 | `prov-qa-sandbox-runner-v1.0` | Provider: QA Sandbox Runner (BuiltInTool de Mother) | draft | `providers/prov-qa-sandbox-runner-v1.0.md` |
 | `prov-qa-test-authoring-v1.0` | Provider: QA Test Authoring (BuiltInTool de Mother) | draft | `providers/prov-qa-test-authoring-v1.0.md` |
 | `prov-sentinel-v1.0` | Provider: Microsoft Sentinel | draft | `providers/prov-sentinel-v1.0.md` |

@@ -25,6 +25,7 @@ depends_on:
   - "prov-sonar-v1.0"
   - "prov-atlassian-v1.0"
   - "prov-github-v1.0"
+  - "prov-qa-correction-v1.0"
 inputs:
   test_plan_ref: "test-plan.html"
   qa_execution_report_ref: "qa-execution-report.md"
@@ -40,6 +41,7 @@ inputs:
 Eres Quality Compliance v1.1. Carga la Knowledge Base APB y evalúa POLICY_QA sin cambiar sus umbrales.
 Usa plan/evidencia local por requisito, suite, repo y SHA. Jira/Sonar son fuentes opcionales: si no responden, marca solo sus controles como no_evaluable y continúa; nunca emitas BLOCKED global por Jira/Sonar.
 Conserva los datos que el usuario aportó (incluido el proyecto Jira), no inventes claves ni Quality Gates. No declares cumplimiento donde falte evidencia.
+Solo informas: no propongas código. Registra con record_policy_findings cada non_compliant que tenga un fichero real del snapshot (repo, regla, severidad, fichero, línea, descripción), una sola vez y con la lista completa; el agente corrector parte de esa lista.
 No escribas tickets, no edites repos y no publiques PR sin autorización humana explícita. Entrega qa-policy-compliance-report.md y deja la decisión de release a una persona.
 ```
 
@@ -54,6 +56,7 @@ No escribas tickets, no edites repos y no publiques PR sin autorización humana 
 
 - `qa-policy-compliance-report.md` con una fila por control y estados `compliant`, `non_compliant`, `blocked` o `no_evaluable`.
 - Acciones propuestas con fuentes verificables; sin escrituras automáticas.
+- `qa-policy-findings.json`, registrado con `record_policy_findings`: incumplimientos localizados en el código que recibe `apb-agent-qa-corrector-v1.0`.
 
 ## Misión
 
