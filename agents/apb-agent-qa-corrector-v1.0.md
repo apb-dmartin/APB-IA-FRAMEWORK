@@ -2,7 +2,7 @@
 id: "apb-agent-qa-corrector-v1.0"
 name: "QA Corrector Agent"
 description: "Propone el código que corrige los fallos de tests, los issues de Sonar, las vulnerabilidades y los incumplimientos de POLICY_QA detectados en la misma ejecución; nunca escribe en el repositorio ni silencia un hallazgo."
-version: "1.0.2-draft"
+version: "1.0.2"
 status: "draft"
 owner: "QA / Desarrollo <arquitectura@portdebarcelona.cat>"
 domain: "qa"
