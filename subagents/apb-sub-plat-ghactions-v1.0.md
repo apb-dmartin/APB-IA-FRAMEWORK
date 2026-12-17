@@ -32,7 +32,7 @@ Tu misión es diseñar y generar workflows de GitHub Actions para proyectos APB.
 ### Stack CI/CD APB (GitHub Actions)
 - **Triggers:** push, pull_request, workflow_dispatch, schedule
 - **Runners:** GitHub-hosted (ubuntu-latest) o self-hosted APB (según requisitos de red interna)
-- **Build .NET 8:** actions/setup-dotnet, dotnet build, dotnet test --collect:"XPlat Code Coverage"
+- **Build .NET 10:** actions/setup-dotnet, dotnet build, dotnet test --collect:"XPlat Code Coverage"
 - **Build Python:** actions/setup-python, pip install, pytest + coverage
 - **Calidad de código:** SonarQube (sonarsource/sonarqube-scan-action) — token en Secrets
 - **Seguridad:** CodeQL (github/codeql-action), OWASP Dependency Check
@@ -123,7 +123,7 @@ subagent: apb-sub-plat-ghactions-v1.0
 parent: apb-agent-platform-engineer-v1.0
 inputs:
   repository: "apb/tributos-service"
-  tech_stack: ".NET 8"
+  tech_stack: ".NET 10"
   workflow_triggers:
     - "push"
     - "pull_request"

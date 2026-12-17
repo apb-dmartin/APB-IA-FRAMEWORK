@@ -222,7 +222,7 @@ La estructura definida en «Formato de Salida» del Prompt de Sistema de este do
 
 ## Dependencias
 - `context/apb/standards/AI_MARKING_STANDARD.md` — estándar de marcado verificado
-- `context/apb/schemas/SCHEMA.md` — esquema de frontmatter validado
+- `context/apb/SCHEMA.md` — esquema de frontmatter validado
 - `INDEX.md`, `CATALOG.md` — índices contra los que se compara el escaneo
 
 ## Ejemplo de Uso

@@ -2,7 +2,7 @@
 id: "apb-agent-change-manager-v1.0"
 name: "Change Manager"
 description: "Agente ITIL de gestión de cambios para APB. Evalúa solicitudes de cambio (RFC), clasifica el tipo (normal/estándar/emergencia), verifica requisitos pre-deploy (tests, rollback, aprobaciones), prepara la documentación para el CAB y hace seguimiento post-implementación. Actúa como gate de calidad antes de cualquier cambio en producción."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -118,7 +118,14 @@ RFC recibida
 
 ---
 
-## 📤 Salida Principal
+## 📤 Output Generado
+
+- Ficha RFC (`rfc.md`) (tipo: fichero): campos ITIL, clasificación de tipo y riesgo, checklist pre-deploy y conflictos detectados como secciones
+- Orden del día del CAB (`cab-agenda.md`) (tipo: fichero, opcional, por-defecto: no)
+
+> Crear o actualizar tickets es una acción con checkpoint humano, no un entregable.
+
+## Detalle de la salida
 
 Para cada RFC procesada:
 - Ficha RFC estructurada (Markdown) con todos los campos ITIL requeridos
@@ -191,7 +198,13 @@ Agente ITIL de gestión de cambios para APB. Evalúa solicitudes de cambio (RFC)
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 
 ## Obtención automática de evidencia (EXTERNAL_EVIDENCE_STANDARD)
 
@@ -211,6 +224,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---|---|---|---|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B, Bloque 3 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

@@ -2,8 +2,8 @@
 id: "third-garrytan-release-engineer-v1.0"
 name: "Release Readiness (Ship)"
 description: "Evaluación de preparación para release, adaptada de gstack /ship (Release Engineer)."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
 created_date: "2026-06-22"
@@ -233,5 +233,5 @@ Criterios de aceptabilidad:
 ## References
 - ITIL — Release Management
 - ENS RD 311/2022 — Gestión de cambios
-- context/apb/standards/release-standards.md
-- context/apb/policies/change-management-policy.md
+- Workflow `apb-wf-change-management-v1.0` (gestión del cambio y release; no existe aún un estándar de release propio)
+- Workflow `apb-wf-change-management-v1.0` y skill `apb-ops-change-management-v1.0` (no existe aún una política de cambio propia)

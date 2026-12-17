@@ -1,7 +1,7 @@
 ---
 id: "std-html-deliverable-v1.0"
 name: "Estándar de Entregables en HTML"
-version: "1.0.0"
+version: "1.1.0"
 status: "active"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 created_date: "2026-11-22"
@@ -9,6 +9,14 @@ review_date: "2027-11-22"
 ---
 
 # Estándar de Entregables en HTML
+
+> **Cambio de responsable (1.1.0, 2026-12-15, auditoría H5).** Los agentes **ya no escriben HTML**:
+> entregan Markdown y la plataforma genera el HTML corporativo (Mother con `HtmlReportRenderer` o
+> `generate_test_plan_html.py`; en una sesión interactiva, el conversor corporativo al exportar).
+> Las reglas de este estándar se aplican a ese **renderizador**, no al texto del modelo. Motivos: el HTML
+> crudo de un LLM es superficie de inyección (Mother no lo deja pasar a los informes), no se puede separar
+> por entregable y producía tres estilos visuales distintos. **Única excepción:** los agentes cuyo
+> producto es el propio HTML (p. ej. `apb-agent-ux-mockup-v1.0`, `mockup.html`).
 
 ## Propósito
 
@@ -116,6 +124,7 @@ necesita este estándar salvo que quiera adoptarlo por consistencia.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-11-22 | Claude (Anthropic/Claude Code) | Creación — a petición del usuario: los informes de riesgo, planes de mitigación, etc. deben entregarse en HTML navegable en vez de Markdown, para que se puedan aprobar/rechazar cómodamente en el portal. |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Los agentes entregan Markdown y el HTML lo genera la plataforma; las reglas pasan a aplicarse al renderizador. Excepción: agentes cuyo producto es HTML (ux-mockup). Auditoría H5. |
 
 ---
 

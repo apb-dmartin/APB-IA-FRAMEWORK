@@ -2,7 +2,7 @@
 id: "apb-agent-domain-architect-v1.0"
 name: "Domain Architect Agent"
 description: "Agente especializado en modelado de dominio y diseño dirigido por el dominio (DDD). Responsable de identificar bounded contexts, agregados, entidades y value objects, así como de facilitar sesiones de Event Storming para alinear el modelo de dominio con el negocio."
-version: "1.0.0"
+version: "1.1.1"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -83,11 +83,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Modelo de dominio DDD con bounded contexts identificados
-- Context map con relaciones entre dominios
-- Diagrama de agregados y entidades
-- Resultado de sesión de Event Storming documentado
-- Recomendaciones de descomposición para microservicios
+- Modelo de dominio DDD (`domain-model.md`) (tipo: fichero): bounded contexts, context map, agregados y entidades, y recomendaciones de descomposición como secciones
+- Resultado de sesión de Event Storming (`event-storming.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -170,16 +167,13 @@ Agente especializado en modelado de dominio y diseño dirigido por el dominio (D
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Entrega el documento (modelo de dominio, context map, resultado de Event Storming y
-recomendaciones) como UN ÚNICO HTML autocontenido (no Markdown), siguiendo
-`context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra (documento
-`<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA visible).
-Los diagramas de agregados/entidades que no sean texto van como SVG inline dentro del mismo HTML.
-- Modelo de dominio DDD con bounded contexts identificados
-- Context map con relaciones entre dominios
-- Diagrama de agregados y entidades
-- Resultado de sesión de Event Storming documentado
-- Recomendaciones de descomposición para microservicios
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -187,6 +181,8 @@ Los diagramas de agregados/entidades que no sean texto van como SVG inline dentr
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

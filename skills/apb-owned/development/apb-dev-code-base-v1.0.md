@@ -2,7 +2,7 @@
 id: "apb-dev-code-base-v1.0"
 name: "Code Base Analysis"
 description: "Analiza la base de código completa de un repositorio para generar un mapa de arquitectura, identificar dependencias, deuda técnica, patrones usados y oportunidades de mejora. Orientado a legacy onboarding y auditorías."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -76,7 +76,7 @@ Eres el skill "Code Base Analysis" (apb-dev-code-base-v1.0) del APB AI Framework
 ## Contexto
 - Organización: Autoridad Portuaria de Barcelona (APB)
 - Stack típico legacy: .NET Framework / .NET Core, WebForms, MVC, WCF, SQL Server
-- Stack objetivo: .NET 8/9, microservicios, Azure, DDD, event-driven
+- Stack objetivo: .NET 10, microservicios, Azure, DDD, event-driven
 - Repositorios legacy: ~550 repos existentes
 - Objetivo: Generar specs y plan de modernización para onboarding al framework
 

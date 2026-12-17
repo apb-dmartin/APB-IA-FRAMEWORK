@@ -128,7 +128,7 @@ Accion: Cerrar 3389, usar Bastion + JIT
 Script: Update-AzNetworkSecurityGroupRule
 
 ## Integration
-- Usa: third-mukul-cybersecurity-arsenal-v1.0 (wrapper con stack Azure)
+- Usa: third-mukul-cyber-arsenal-v1.0 (wrapper con stack Azure)
 - Relacionado con: apb-sec-mitre-mapping-v1.0 (priorizacion de amenazas)
 - Genera input para: Auditorias ENS, informes de compliance
 

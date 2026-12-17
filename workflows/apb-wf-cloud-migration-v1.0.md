@@ -2,7 +2,7 @@
 id: "apb-wf-cloud-migration-v1.0"
 name: "Cloud Migration"
 description: "Migrar una aplicación legacy a cloud con validación completa de infraestructura, seguridad, operabilidad y costes."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura Cloud APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -51,6 +51,7 @@ graph TD
     G --> H[FinOps Agent]
     H --> I[Governance Agent]
     I --> J[Release Manager Agent]
+    J --> K[Change Manager]
 ```
 
 ## 🎭 Agentes Participantes
@@ -66,6 +67,7 @@ graph TD
 | 7 | FinOps Agent | Optimización de costes | `apb-plat-finops` |
 | 8 | Governance Agent | Validación de gobierno | `apb-gov-compliance` |
 | 9 | Release Manager Agent | Coordinación de release | `apb-qa-release-ready` |
+| 10 | Change Manager | RFC y aprobación CAB del cambio a producción | `apb-ops-change-management` |
 
 ## 📋 Fases del Workflow
 
@@ -108,6 +110,10 @@ graph TD
 ### Fase 8: Gobierno y Release
 - Validación de cumplimiento
 - Decisión de go/no-go para migración
+
+### Fase 9: Gestión del Cambio (Change Manager)
+- RFC del cambio a producción con plan de rollback
+- Preparación de la evaluación para el CAB (la aprobación la da el CAB, no el agente)
 
 ## 📥 Input Inicial
 
@@ -213,6 +219,7 @@ inputs:
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Documentado el paso 10 (Change Manager), que ya estaba en `agents:` sin fila en la tabla ni fase (revisión F-02) |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

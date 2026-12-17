@@ -2,19 +2,17 @@
 id: "apb-wf-incident-l2-v1.0"
 name: "Gestión de Incidencia L2"
 description: "Workflow de segunda línea para la gestión de incidencias escaladas desde L1. Recibe el contexto completo del handoff L1, ejecuta diagnóstico avanzado especializado, coordina con SRE para resolución de mayor complejidad, y cierra el ciclo hacia Problem Management si la incidencia es recurrente."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
 autonomy_level: 1
 agents:
-  - "apb-agent-sre-v1.0"
   - "apb-agent-incident-support-v1.0"
+  - "apb-agent-sre-v1.0"
 human_checkpoints:
   - agent: "apb-agent-sre-v1.0"
-    description: "Aprobación de acciones de alto riesgo en producción (reinicio de servicios críticos, modificaciones de BD)"
-  - agent: "apb-agent-incident-support-v1.0"
-    description: "Decisión de escalado a L3 (proveedor externo o equipo de desarrollo)"
+    description: "Tras el diagnóstico L2: aprobación de acciones de alto riesgo en producción (reinicio de servicios críticos, modificaciones de BD) o decisión de escalado a L3 (proveedor externo o equipo de desarrollo)"
 approval_mode: "checkpoints"
 created_date: "2026-06-29"
 review_date: "2026-06-29"
@@ -191,6 +189,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-29 | Arquitectura APB | Creación inicial — Sesión Enriquecimiento C2 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | `agents:` en el orden documentado (Incident Support recibe el handoff L1 y después SRE diagnostica): Mother ejecuta en el orden del frontmatter y lo tenía invertido. Las dos decisiones humanas (alto riesgo y escalado L3) van tras el diagnóstico SRE, como en el diagrama (revisión F-02) |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

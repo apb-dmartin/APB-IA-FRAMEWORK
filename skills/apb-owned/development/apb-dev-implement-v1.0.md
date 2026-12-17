@@ -93,13 +93,13 @@ Cuando se requiere implementar una nueva feature, corregir un bug, o refactoriza
 
 ## 🛠 Stack Tecnológico Relevante
 
-- .NET 8/9, C# 12
+- .NET 10, C# 14
 - ASP.NET Core
 - Entity Framework Core
 - xUnit / NUnit, Moq, FluentAssertions
 - Serilog, Application Insights
 - Azure Service Bus (Azure.Messaging.ServiceBus)
-- AutoMapper (con validación de configuración)
+- Mapperly (mapeo generado en compilación; AutoMapper solo en código legado)
 - FluentValidation
 
 ---
@@ -109,7 +109,7 @@ Cuando se requiere implementar una nueva feature, corregir un bug, o refactoriza
 **Ejemplo 1 — Implementar endpoint de creación de pedido:**
 > POST /api/v1/orders
 > Controller → Mediator → Handler → Repository → Domain Service
-> Validación con FluentValidation, mapeo con AutoMapper, evento de dominio OrderCreated publicado a Service Bus.
+> Validación con FluentValidation, mapeo con Mapperly, evento de dominio OrderCreated publicado a Service Bus.
 
 **Ejemplo 2 — Refactorizar servicio legacy:**
 > Extraer lógica de negocio de controller a Application Service.

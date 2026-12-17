@@ -2,7 +2,7 @@
 id: "apb-agent-modernization-v1.0"
 name: "Modernization Architect"
 description: "Agente especializado en modernización de sistemas legacy. Responsable de analizar código legacy, proponer estrategias de migración, definir mappers de transformación, y coordinar la transición desde sistemas monolíticos hacia arquitecturas modernas basadas en microservicios."
-version: "1.0.0"
+version: "1.1.1"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,9 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Informe de análisis de código legacy con deuda técnica identificada
-- Estrategia de modernización recomendada
-- Especificaciones generadas desde código (`system-spec-from-legacy.md`)
-- Roadmap de modernización con fases y milestones
-- Mappers de transformación legacy → moderno
+- Análisis del código legacy (`legacy-analysis.md`) (tipo: fichero): deuda técnica, estrategia de modernización recomendada y roadmap por fases como secciones
+- Especificaciones generadas desde código (`system-spec-from-legacy.md`) (tipo: fichero, opcional, por-defecto: si)
+- Mappers de transformación legacy → moderno (`legacy-mappers.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -117,7 +115,7 @@ inputs:
     connection_string: "ref:akv/legacy-db-conn"
     sample_size: 1000
   modernization_goals:
-    - "Migrar a .NET 8"
+    - "Migrar a .NET 10"
     - "Descomponer en microservicios"
     - "Cloud-ready en Azure"
   strategy_options:
@@ -178,16 +176,15 @@ Agente especializado en modernización de sistemas legacy. Responsable de analiz
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-El informe, la estrategia y el roadmap son documentos de lectura humana: HTML autocontenido (no
-Markdown), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra
-(documento `<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA
-visible). La especificación (`system-spec-from-legacy.md`) sigue en Markdown porque la consumen
-otros agentes del framework (implementación/desarrollo), no solo una persona.
-- Informe de análisis de código legacy con deuda técnica identificada (HTML)
-- Estrategia de modernización recomendada (HTML)
-- Especificaciones generadas desde código (`system-spec-from-legacy.md`, Markdown)
-- Roadmap de modernización con fases y milestones (HTML, tabla)
-- Mappers de transformación legacy → moderno
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
+
+La especificación desde código (`system-spec-from-legacy.md`) la consumen otros agentes: mantenla en Markdown estructurado, sin prosa decorativa.
 ```
 
 ## 🔄 Historial de Cambios
@@ -195,6 +192,8 @@ otros agentes del framework (implementación/desarrollo), no solo una persona.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

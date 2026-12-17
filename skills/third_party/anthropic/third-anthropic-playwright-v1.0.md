@@ -2,7 +2,7 @@
 id: "third-anthropic-playwright-v1.0"
 name: "Playwright E2E Testing (Anthropic Wrapper)"
 description: "Wrapper APB sobre el skill oficial de Anthropic para testing E2E con Playwright. Adapta la skill de testing web de Anthropic al contexto corporativo APB: stack .NET, Azure DevOps, políticas QA, y estándares de evidencia."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "QA APB <arquitectura@portdebarcelona.cat>"
 domain: "qa"
@@ -57,7 +57,7 @@ Este wrapper adapta el skill oficial de Anthropic `webapp-testing` al contexto c
 | skill (APB) | `apb-qa-anonymize-v1.0` | Anonimización de datos de prueba |
 | skill (APB) | `apb-qa-unit-test-gen-v1.0` | Generación de pruebas unitarias (complemento) |
 | skill (tercero) | `webapp-testing` (Anthropic) | Skill original de testing con Playwright |
-| context | `context/apb/standards/qa-standards.md` | Estándares de QA APB |
+| context | `context/apb/standards/STANDARD_QA.md` | Estándares de QA APB |
 | provider | `prov-playwright-v1.0` | Playwright MCP Provider |
 
 ## 5. Prompt del Sistema

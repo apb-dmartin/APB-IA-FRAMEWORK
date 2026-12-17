@@ -104,7 +104,7 @@ Proporcionar una herramienta estructurada para identificar, evaluar y gestionar 
 
 ```
 Genera el registro inicial de riesgos para el proyecto de modernización del sistema GISPEM.
-El proyecto dura 12 meses, implica reescribir la API en .NET 8, migrar la BD de SQL Server a Azure SQL, 
+El proyecto dura 12 meses, implica reescribir la API en .NET 10, migrar la BD de SQL Server a Azure SQL, 
 e integrar con un nuevo sistema de Capitanía Marítima (API en desarrollo por terceros).
 Equipo de 4 personas, con un desarrollador senior que podría cambiar de empresa.
 ```

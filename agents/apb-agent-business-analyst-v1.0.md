@@ -2,7 +2,7 @@
 id: "apb-agent-business-analyst-v1.0"
 name: "Business Analyst Agent"
 description: "Agente especializado en descubrimiento y análisis de negocio. Responsable de comprender el dominio funcional, identificar actores, procesos y requisitos de negocio, y generar documentación de descubrimiento que sirva de base para la ingeniería de especificaciones."
-version: "1.0.1"
+version: "1.1.1"
 status: "draft"
 owner: "Análisis Funcional <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,10 +87,7 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Documento de descubrimiento de negocio (`business-discovery.md`)
-- Lista de actores y casos de uso identificados
-- Matriz de procesos AS-IS con riesgos detectados
-- Recomendaciones de priorización funcional
+- Documento de descubrimiento de negocio (`business-discovery.md`) (tipo: fichero): incluye como secciones los actores y casos de uso, la matriz de procesos AS-IS con riesgos y las recomendaciones de priorización funcional
 
 ## 🚫 Límites y Restricciones
 
@@ -176,13 +173,13 @@ Agente especializado en descubrimiento y análisis de negocio. Responsable de co
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Entrega el documento de descubrimiento de negocio como HTML autocontenido (no Markdown),
-siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra (documento
-`<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA visible):
-- Documento de descubrimiento de negocio (`business-discovery.html`)
-- Lista de actores y casos de uso identificados
-- Matriz de procesos AS-IS con riesgos detectados (tabla)
-- Recomendaciones de priorización funcional
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -191,6 +188,8 @@ siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letr
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.0.1 | 2026-07-06 | Claude (Anthropic), a petición de Débora (auditoría de cableado agente↔skill) | Añadida `apb-qa-anonymize-v1.0` a `skills:` — el Prompt de Sistema ya exigía anonimizar información sensible según esa skill, pero no estaba declarada |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

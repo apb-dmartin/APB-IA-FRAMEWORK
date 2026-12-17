@@ -2,7 +2,7 @@
 id: "apb-agent-tech-debt-v1.0"
 name: "Tech Debt Agent"
 description: "Agente especializado en analizar deuda técnica acumulada, vulnerabilidades de dependencias, rendimiento y incumplimientos de políticas APB sobre un repositorio o proyecto dado, generando un plan de remediación priorizado y abriendo tickets Jira tras aprobación humana explícita."
-version: "1.1.1"
+version: "1.2.1"
 status: "draft"
 owner: "Plataforma APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -147,9 +147,9 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 ## 📤 Output Generado
 
-- Informe consolidado de hallazgos por categoría y severidad
-- Plan de remediación priorizado, presentado para aprobación humana
-- Tickets Jira creados (solo tras OK explícito), con sus claves reales
+- Informe de deuda técnica (`tech-debt-report.md`) (tipo: fichero): hallazgos por categoría y severidad y plan de remediación priorizado como secciones
+
+> Los tickets Jira son una acción con checkpoint humano, no un entregable.
 
 ## 🚫 Límites y Restricciones
 
@@ -224,13 +224,15 @@ Agente especializado en analizar deuda técnica acumulada, vulnerabilidades de d
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-El informe de hallazgos y el plan de remediación se entregan como UN ÚNICO HTML autocontenido
-(no Markdown), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al pie de la letra
-(documento `<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner de marcado IA
-visible, severidad con color + texto):
-- Informe consolidado de hallazgos por categoría y severidad (tabla)
-- Plan de remediación priorizado, presentado para aprobación humana (tabla: acción, responsable, fecha)
-- Tickets Jira creados (solo tras OK explícito), con sus claves reales
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
+
+El plan de remediación va como tabla (acción, responsable, fecha). Los tickets Jira solo se proponen; no se crean sin OK explícito.
 ```
 
 ## 🔄 Historial de Cambios
@@ -241,6 +243,8 @@ visible, severidad con color + texto):
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
 | 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.2.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 

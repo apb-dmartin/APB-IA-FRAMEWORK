@@ -2,7 +2,7 @@
 id: "apb-dev-code-review-v1.0"
 name: "Code Review .NET/C#"
 description: "Analiza código C#/.NET para detectar violaciones de estándares corporativos APB, vulnerabilidades de seguridad, malas prácticas y oportunidades de mejora. Genera un informe estructurado con severidad, justificación y recomendaciones."
-version: "1.1.0-draft"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -54,7 +54,7 @@ Esta skill analiza código fuente C#/.NET para:
 | skill | `apb-sec-owasp-v1.0` | Reglas OWASP para análisis de seguridad |
 | skill | `apb-sec-ens-v1.0` | Reglas ENS para cumplimiento normativo |
 | skill | `apb-dev-api-standard-v1.0` | Estándares de diseño de APIs |
-| context | `context/apb/standards/coding-standards.md` | Estándares de codificación APB |
+| context | `context/apb/standards/STANDARD_DEVELOPMENT.md` | Estándares de codificación APB |
 
 ## 5. Prompt del Sistema
 

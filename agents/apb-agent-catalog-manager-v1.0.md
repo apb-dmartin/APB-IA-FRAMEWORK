@@ -2,7 +2,7 @@
 id: "apb-agent-catalog-manager-v1.0"
 name: "AI Catalog Manager Agent"
 description: "Agente especializado en gestión del catálogo de componentes de IA del framework APB. Responsable de mantener el catálogo centralizado, gestionar versiones y dependencias, validar consistencia del repositorio, y generar informes de gobierno del framework."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Gobierno TI <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -76,11 +76,10 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Catálogo actualizado (`catalog/CATALOG.md`)
-- Índice de progreso actualizado (`INDEX.md`)
-- Informe de métricas de gobierno
-- Validación de consistencia del repositorio
-- Recomendaciones de aprobación o rechazo de componentes
+- Informe de gobierno del catálogo (`catalog-governance-report.md`) (tipo: fichero): métricas de gobierno y validación de consistencia del repositorio como secciones
+- Recomendaciones de aprobación o rechazo de componentes (`catalog-approval-recommendations.md`) (tipo: fichero, opcional, por-defecto: no)
+
+> La regeneración de `catalog/CATALOG.md` e `INDEX.md` es una acción (script `generate_catalog.py`), no un entregable.
 
 ## 🚫 Límites y Restricciones
 
@@ -180,6 +179,7 @@ Agente especializado en gestión del catálogo de componentes de IA del framewor
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

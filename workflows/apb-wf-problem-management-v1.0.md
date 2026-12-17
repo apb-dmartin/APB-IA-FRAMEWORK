@@ -2,7 +2,7 @@
 id: "apb-wf-problem-management-v1.0"
 name: "Problem Management"
 description: "Workflow de gestión de problemas (ITIL Problem Management): analiza incidencias recurrentes o de alta severidad para identificar su causa raíz sistémica, definir soluciones definitivas, y cerrar el ciclo hacia la base de conocimiento y el backlog de Tech Debt. Receptor del escalado de apb-wf-incident-l1-v1.0."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -10,6 +10,7 @@ autonomy_level: 1
 agents:
   - "apb-agent-sre-v1.0"
   - "apb-agent-tech-debt-v1.0"
+  - "apb-agent-knowledge-manager-v1.0"
 human_checkpoints:
   - agent: "apb-agent-tech-debt-v1.0"
     description: "Aprobación del Plan de Solución Definitiva antes de pasar a Change Management"
@@ -52,6 +53,13 @@ graph TD
 | 1 | SRE Agent | Análisis | Registrar el problema, ejecutar RCA profundo, documentar workaround |
 | 2 | Tech Debt Agent | Registro | Crear epic en Jira Software con la solución definitiva como deuda técnica |
 | 3 | Knowledge Manager | Documentación | Publicar artículo en KB Confluence y cerrar el problema formalmente |
+
+## 📡 Contratos de Output Inter-Agente
+
+| Agente Origen | Agente Destino | Artefacto entregado | Formato |
+|---------------|----------------|---------------------|---------|
+| `apb-agent-sre-v1.0` | `apb-agent-tech-debt-v1.0` | RCA con causa raíz, workaround y propuesta de solución definitiva | Markdown |
+| `apb-agent-tech-debt-v1.0` | `apb-agent-knowledge-manager-v1.0` | Plan de solución definitiva aprobado y referencia al epic de deuda técnica | Markdown |
 
 ## 📋 Fases del Workflow
 
@@ -174,6 +182,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-29 | Arquitectura APB | Creación inicial — Sesión Enriquecimiento C2 |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añadido `apb-agent-knowledge-manager-v1.0` a `agents:`: la tabla y la Fase 7 lo documentaban pero Mother nunca lo ejecutaba, así que el artículo KB no se generaba (revisión F-02). El cierre formal sigue siendo una aprobación externa |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

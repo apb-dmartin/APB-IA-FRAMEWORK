@@ -91,7 +91,7 @@ Cuando SonarQube reporta incumplimiento de quality gate, o en revisión periódi
 ## 🛠 Stack Tecnológico Relevante
 
 - SonarQube / SonarCloud
-- .NET 8/9, C#
+- .NET 10, C#
 - Azure DevOps / GitHub Actions
 - xUnit / NUnit
 

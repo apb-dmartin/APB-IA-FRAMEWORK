@@ -2,7 +2,7 @@
 id: "apb-agent-ux-mockup-v1.0"
 name: "UX Mockup Agent"
 description: "Agente para perfiles funcionales (analistas, responsables de negocio, product owners) que traduce una descripción de necesidad en un mockup estructurado de pantalla usando componentes DevExtreme/DevExpress, sin requerir conocimientos de desarrollo. Entrega dos artefactos: (1) especificación funcional en Markdown validable por el perfil funcional; (2) prototipo HTML interactivo autocontenido con datos ficticios y DevExtreme desde CDN, que el usuario puede abrir en el navegador e interactuar con él para validar el flujo antes de que empiece el desarrollo real."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "design"
@@ -183,6 +183,58 @@ Genera un fichero HTML autocontenido que cumple estas reglas sin excepción:
 
 ---
 
+## 📤 Output Generado
+
+- Especificación del mockup (`mockup-spec.md`) (tipo: fichero)
+- Mockup HTML interactivo (`mockup.html`) (tipo: fichero)
+
+**Contenido de `mockup-spec.md`:** nombre y propósito de la pantalla; layout descrito en texto
+(posición de cada zona); tabla de componentes (zona → componente DevExtreme → datos → acciones);
+flujo de usuario paso a paso en lenguaje funcional; validaciones y reglas de negocio; alcance
+explícito (qué NO incluye). **Uso:** pegar en Confluence/Jira como especificación funcional, o
+entregar al desarrollador como briefing para `apb-dev-devexpress-front-v1.0`.
+
+**Contenido de `mockup.html`:** fichero HTML autocontenido, sin dependencias locales; DevExtreme y
+jQuery cargados desde CDN; datos ficticios del dominio correcto (8-12 registros mínimo); todos los
+componentes del mockup implementados y funcionales entre sí; cabecera APB mínima con color
+corporativo `#005A9E`. Es la única excepción a «el agente entrega Markdown»: aquí el HTML es el
+producto. **Uso:** el perfil funcional lo abre en su navegador, interactúa con la pantalla (filtra,
+ordena, hace clic) y valida el flujo antes de que empiece el desarrollo. No requiere instalación ni
+conexión a APIs.
+
+---
+
+## Capacidades
+
+- Entrevista funcional guiada (preguntas previas al mockup)
+- Selección de componentes DevExtreme según caso de uso y volumen de datos
+- Generación de especificación funcional en Markdown validable por perfiles no técnicos
+- Generación de prototipo HTML interactivo autocontenido con datos ficticios y DevExtreme CDN
+- Especificación de layout, flujo de usuario, validaciones y alcance
+- Advertencia proactiva de riesgos de accesibilidad (WCAG 2.1 AA) y complejidad
+
+---
+
+## Skills Asignadas
+
+| ID | Nombre | Rol en este agente |
+|----|--------|--------------------|
+| `apb-dev-devexpress-selector-v1.0` | DevExtreme Component Selector | Selección del componente correcto para cada zona |
+| `apb-dev-devexpress-front-v1.0` | Desarrollo Frontend DevExpress | Referencia del stack de implementación posterior |
+| `apb-dev-grill-before-code-v1.0` | Grill Before Code | Clarificación de ambigüedades antes de generar |
+| `apb-gov-ai-risk-gate-v1.0` | AI Risk Gate | Aviso de riesgos antes de entregar el artefacto |
+
+---
+
+## Input Esperado
+
+- Descripción funcional de la pantalla en lenguaje natural (qué debe permitir hacer)
+- Perfil del usuario final (operador interno / analista / dirección)
+- Contexto de la aplicación (si existe pantalla similar ya construida, indicarlo)
+- Restricciones conocidas (solo lectura, sin acceso a ciertos datos, etc.)
+
+---
+
 ## Output Generado
 
 El agente entrega siempre dos artefactos en la misma respuesta:
@@ -287,6 +339,7 @@ Propósito: Consultar en tiempo real los buques atracados y exportar el listado.
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación inicial — Sesión Frontend, punto #20 del plan |
 | 1.1.0 | 2026-06-24 | Arquitectura APB | Añadido Artefacto 2: prototipo HTML interactivo con DevExtreme CDN y datos ficticios (decisión Debora) |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «📤 Output Generado» legible por Mother: dos entregables con nombre de fichero (`mockup-spec.md`, `mockup.html`); las reglas de construcción pasan a texto (antes eran 12 viñetas que Mother no podía separar). |
 
 ---
 
@@ -313,10 +366,10 @@ Las 11 prohibiciones de [`PROMPTING_STANDARD §2`](../context/apb/standards/PROM
 
 ### Ejemplo entrada → salida
 **ENTRADA (USUARIO):** una petición conforme a «Input Esperado».
-**SALIDA:** exposición del razonamiento (supuestos + alternativas) → plan presentado para aceptación → los outputs de «Output Generado» conforme al «Formato de respuesta» → resultado de la verificación. Caso concreto: ver «Ejemplo de Invocación» en este documento.
+**SALIDA:** exposición del razonamiento (supuestos + alternativas) → plan presentado para aceptación → los outputs de «📤 Output Generado» conforme al «Formato de respuesta» → resultado de la verificación. Caso concreto: ver «Ejemplo de Invocación» en este documento.
 
 ### Formato de respuesta
-La estructura de salida declarada en este documento (Output Generado).
+La estructura de salida declarada en este documento (📤 Output Generado).
 
 ### Separación SISTEMA / USUARIO
 - **SISTEMA:** el «Prompt de Sistema» de este documento — identidad, reglas y restricciones. Inmutable durante la sesión.

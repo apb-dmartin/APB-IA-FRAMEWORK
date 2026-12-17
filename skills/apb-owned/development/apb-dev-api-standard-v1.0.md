@@ -2,7 +2,7 @@
 id: "apb-dev-api-standard-v1.0"
 name: "API Design Standard"
 description: "Valida y genera diseños de APIs REST siguiendo los estándares corporativos APB. Incluye OpenAPI, convenciones de nomenclatura, versionado, autenticación, paginación, manejo de errores y eventos con CloudEvents."
-version: "1.0.0-draft"
+version: "1.0.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "development"
@@ -52,7 +52,7 @@ Esta skill:
 |------|-----|-------------|
 | skill | `apb-arch-api-contract-v1.0` | Principios de diseño de APIs |
 | skill | `apb-sec-owasp-v1.0` | Reglas de seguridad para APIs |
-| context | `context/apb/standards/api-standards.md` | Estándares de APIs APB |
+| context | `context/apb/standards/STANDARD_ARCHITECTURE.md` | Estándares de APIs APB |
 
 ## 5. Prompt del Sistema
 

@@ -2,7 +2,7 @@
 id: "apb-agent-incident-support-v1.0"
 name: "Incident Support"
 description: "Agente de soporte técnico de primera línea para incidencias APB. Analiza el síntoma reportado, propone diagnóstico y pasos de resolución, crea o actualiza tickets en Jira Service Management, y escala automáticamente si la incidencia supera su nivel de autonomía. Cubre infraestructura Azure, On-Premise (Oracle, Apache, IIS, DNS, Firewall), aplicaciones web internas y middleware."
-version: "1.1.1"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -116,14 +116,11 @@ Asistir al equipo de soporte APB en la gestión de incidencias técnicas de prim
 
 ## 📤 Output Generado
 
-- **Clasificación:** prioridad P1–P4, categoría ITIL, componente afectado
-- **Diagnóstico:** árbol de causa raíz probable con porcentaje de confianza
-- **Runbook:** pasos de resolución ordenados, con comandos específicos donde corresponda
-- **Ticket JSM:** nuevo ticket creado o existente actualizado con toda la información estructurada
-- **Resumen de escalado:** documento técnico para L2/L3 si procede la escalada
-- **Notificación:** mensaje Teams/correo al solicitante con estado y próximos pasos
+- Informe de incidente (`incident-report.md`) (tipo: fichero): clasificación P1–P4/ITIL y diagnóstico con causa raíz probable como secciones
+- Runbook de resolución (`runbook.md`) (tipo: fichero, opcional, por-defecto: si)
+- Resumen de escalado L2/L3 (`escalation-summary.md`) (tipo: fichero, opcional, por-defecto: no)
 
----
+> El ticket JSM y la notificación Teams/correo son acciones con checkpoint humano, no entregables.
 
 ## 🚫 Límites y Restricciones
 
@@ -257,6 +254,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (jira) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
 | 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 ---
 
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

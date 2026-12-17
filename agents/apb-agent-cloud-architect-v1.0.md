@@ -2,7 +2,7 @@
 id: "apb-agent-cloud-architect-v1.0"
 name: "Cloud Architect Agent"
 description: "Agente especializado en diseño de soluciones cloud-native en Azure. Responsable de evaluar la preparación para cloud, diseñar infraestructura cloud, optimizar costes (FinOps), y asegurar que las aplicaciones cumplen con los principios de cloud-native."
-version: "1.0.0"
+version: "1.1.1"
 status: "draft"
 owner: "Arquitectura Cloud <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -87,11 +87,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Diseño de infraestructura cloud (`cloud-infra-design.md`)
-- Templates Terraform para provisioning
-- Informe de readiness cloud con gap analysis
-- Análisis FinOps con recomendaciones de optimización
-- Diagramas de arquitectura cloud (Azure-specific)
+- Diseño de infraestructura cloud (`cloud-infra-design.md`) (tipo: fichero): incluye como secciones el readiness con gap analysis, el análisis FinOps y los diagramas de arquitectura Azure (Mermaid)
+- Templates Terraform para provisioning (`terraform.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -180,15 +177,15 @@ Agente especializado en diseño de soluciones cloud-native en Azure. Responsable
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-El diseño de infraestructura, el informe de readiness y el análisis FinOps son documentos: HTML
-autocontenido (no Markdown), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al
-pie de la letra (documento `<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript, banner
-de marcado IA visible). Los templates Terraform siguen siendo código (HCL), no HTML.
-- Diseño de infraestructura cloud (`cloud-infra-design.html`)
-- Templates Terraform para provisioning
-- Informe de readiness cloud con gap analysis (tabla)
-- Análisis FinOps con recomendaciones de optimización (tabla)
-- Diagramas de arquitectura cloud (Azure-specific)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
+
+Los templates Terraform van como bloques de código HCL.
 ```
 
 ## 🔄 Historial de Cambios
@@ -196,6 +193,8 @@ de marcado IA visible). Los templates Terraform siguen siendo código (HCL), no 
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

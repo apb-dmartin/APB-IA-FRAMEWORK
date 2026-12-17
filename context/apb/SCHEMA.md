@@ -96,7 +96,7 @@ de este repositorio.
 | Campo | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
 | `autonomy_level` | int (0–4) | Sí | |
-| `agents` | list[string] | Sí | IDs de agentes orquestados, en orden. |
+| `agents` | list[string] | Sí | IDs de agentes orquestados, en orden. **Es el orden real de ejecución en Mother**: debe coincidir con la tabla «Agentes Participantes» del cuerpo (check #31). |
 | `human_checkpoints` | list[string \| object] | Sí | Puntos de control humano **por agente**: cada entrada es el id de un agente de `agents:` tras cuya salida se para a aprobar (forma corta), o un objeto `{agent, description, approver_group}` (forma estructurada, recomendada): `description` dice qué se aprueba (se muestra en la tarjeta de aprobación de Mother) y `approver_group` qué grupo de Mother debe aprobarlo. Las frases en prosa que no nombran un agente **no se ejecutan** (Mother las ignora con aviso; check #30 del validador). Puede ser `[]`. |
 | `approval_mode` | enum | No | Modo de aprobación propio del workflow en Mother: `checkpoints` (solo tras los agentes de `human_checkpoints`), `declared` (además, tras agentes con autonomía supervisada), `after_each_agent`, `artifact_only` (solo aprobación de entregables) o `none`. Sin declarar: el modo global de Mother (`Orchestration:DefaultApprovalMode`). Decisión H3, 2026-12-15: «por workflow (estructurado)». |
 | `external_approvals` | list[string] | No | Aprobaciones que ocurren **fuera** de Mother (Mesa de Contratación, firma digital, cierre formal por un rol humano...). Solo documentación: Mother no las pide ni las bloquea. |
@@ -227,6 +227,19 @@ y los anexos. Ejemplo:
 - Ticket de seguimiento en Jira (tipo: ticket-jira, opcional, por-defecto: no)
 ```
 
+### 3.9 Límites de composición del prompt en Mother (checks #32–#34)
+
+Mother compone el prompt de cada paso con el «Prompt de Sistema» del agente, las skills declaradas (y sus
+`depends_on`) y los ficheros `context/…md` citados en esos prompts. Tiene límites que el validador replica
+(constantes `MOTHER_*` de `scripts/validate_repo.py`; si Mother los cambia, hay que actualizarlas):
+
+- **Contexto:** como mucho **4** ficheros `context/` por agente, contando los citados por sus skills. Los
+  demás se descartan sin avisar al modelo. Toda ruta citada debe existir (check #32).
+- **Skills:** 90.000 caracteres en total y 16.000 por skill. Las que no caben pasan a «solo índice» (una
+  línea de descripción). El validador avisa a partir del 80 % (check #33).
+- **Stack:** las versiones las fija `APB_KNOWLEDGE_BASE.md` §3.1 y `STANDARD_DEVELOPMENT.md`; un componente no
+  prescribe otras (`.NET 8/9`, `AutoMapper`) salvo como legado o migración (check #34).
+
 ---
 
 ## 4. Patrones de ID por tipo
@@ -244,6 +257,24 @@ y los anexos. Ejemplo:
 
 **Regla de oro:** el `id` declarado en el frontmatter debe ser **idéntico** al nombre de archivo
 (sin extensión `.md`). El validador rechaza cualquier discrepancia.
+
+### 4.1 Versionado (check #35)
+
+Decisión 2026-12-15 (revisión de componentes, F-10). El id y `version:` tienen papeles distintos:
+
+- **El sufijo `-v{major}.{minor}` del id se fija al crear el componente y no cambia.** Es lo que citan
+  workflows, `inputs:`, aprobaciones guardadas y ejecuciones fijadas en Mother; cambiarlo rompe todas
+  esas referencias.
+- **`version:` es SemVer `MAJOR.MINOR.PATCH`, sin sufijos** (`1.0.0-draft` no: el estado va en `status`).
+  - PATCH: correcciones de texto o referencias. MINOR: capacidades nuevas compatibles. Ambos se suben
+    **en el mismo fichero**.
+  - MAJOR (cambio incompatible: inputs, outputs o contrato): **fichero nuevo** con id `-v{major+1}.0`, y el
+    anterior pasa a `deprecated` con `deprecated_reason`. Por eso, en skills APB, agentes, subagentes y
+    workflows, el MAJOR de `version:` debe coincidir con el del id.
+- Las skills de terceros, providers, wrappers y adapters pueden reflejar la versión de origen, por lo que no se
+  les exige la coincidencia de MAJOR, pero sí el formato sin sufijo.
+- No se crean ficheros `-v{major}.{minor+1}` para cambios compatibles. (Los `-v1.1` de QA existentes son
+  anteriores a esta regla.)
 
 ---
 

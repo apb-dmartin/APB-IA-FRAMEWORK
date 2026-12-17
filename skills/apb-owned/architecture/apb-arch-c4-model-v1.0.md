@@ -83,7 +83,7 @@ workspace "{system_name} — APB" {
     gispem = softwareSystem "{system_name}" "{system_description}" {
       # Nivel 2: Contenedores
       webApp = container "Portal Web" "DevExtreme/TypeScript" "web"
-      api = container "API REST" ".NET 8 / C#" "api"
+      api = container "API REST" ".NET 10 / C#" "api"
       db = container "Base de Datos" "Azure SQL" "database"
       serviceBus = container "Mensajería" "Azure Service Bus" "queue"
       
@@ -158,7 +158,7 @@ Rel(gispem, facturacion, "Envía cierre de escala", "HTTPS/REST")
 ```
 Genera los diagramas C4 nivel 1 y 2 para el sistema GISPEM.
 GISPEM gestiona las escalas marítimas del Puerto de Barcelona.
-Stack: .NET 8 API, DevExtreme portal, Azure SQL, Azure Service Bus.
+Stack: .NET 10 API, DevExtreme portal, Azure SQL, Azure Service Bus.
 Integra con: sistema de facturación APB, SAP, y API externa AIS maritime data.
 Formato: Structurizr DSL.
 ```

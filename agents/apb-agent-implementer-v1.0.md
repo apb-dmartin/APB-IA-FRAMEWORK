@@ -2,7 +2,7 @@
 id: "apb-agent-implementer-v1.0"
 name: "Implementer Agent"
 description: "Agente especializado en implementación de código limpio, mantenible y alineado con los estándares corporativos de la Autoridad Portuaria de Barcelona (APB), a partir de especificaciones técnicas, planes técnicos o issues Jira."
-version: "1.1.1"
+version: "1.2.0"
 status: "draft"
 owner: "Desarrollo APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -199,11 +199,9 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 ## 📤 Output Generado
 
-- Código fuente implementado
-- Tests unitarios
-- Documentación de PR
-- Checklist de estándares
-- Registro de decisiones técnicas
+- Código fuente implementado (tipo: fichero)
+- Tests unitarios (tipo: fichero, opcional, por-defecto: si)
+- Descripción del PR (`pr-description.md`) (tipo: fichero, opcional, por-defecto: si): incluye como secciones el checklist de estándares y el registro de decisiones técnicas
 
 ## 🚫 Límites y Restricciones
 
@@ -227,7 +225,7 @@ agent: apb-agent-implementer-v1.0
 inputs:
   spec_reference: "APB-EXP-001"
   tech_stack:
-    - ".NET 8"
+    - ".NET 10"
     - "Azure SQL"
     - "DevExtreme JS"
   output_format: "pr-ready"
@@ -301,6 +299,7 @@ Agente especializado en implementación de código limpio, mantenible y alineado
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
 
 | 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Campo de entrada declarado como buscador (`tipo: lookup[...]`, SCHEMA §3.8): Mother ofrece buscar en Jira/GitHub en vez de escribir a mano; sigue admitiendo valor manual. |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional. |
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*
 

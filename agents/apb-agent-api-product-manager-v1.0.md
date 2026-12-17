@@ -2,7 +2,7 @@
 id: "apb-agent-api-product-manager-v1.0"
 name: "API Product Manager"
 description: "Agente de gestión del portfolio de APIs de APB. Supervisa el ciclo de vida de todas las APIs REST publicadas (inventario, versionado, deprecación, retirada), garantiza el cumplimiento de la política de sunset, coordina la comunicación a consumidores ante breaking changes y mantiene el catálogo de APIs APB actualizado y documentado en OpenAPI."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "architecture"
@@ -92,6 +92,12 @@ Gestionar el portfolio de APIs REST de APB como un producto: con ciclo de vida d
 ```
 
 ---
+
+## 📤 Output Generado
+
+- Informe del portfolio de APIs (`api-portfolio-report.md`) (tipo: fichero): inventario, versionado y estado de deprecación/sunset como secciones
+- Comunicación a consumidores por breaking change (`consumer-notice.md`) (tipo: fichero, opcional, por-defecto: no)
+- Actualización propuesta del catálogo OpenAPI (`api-catalog-update.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -184,7 +190,13 @@ Agente de gestión del portfolio de APIs de APB. Supervisa el ciclo de vida de t
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -192,6 +204,7 @@ Agente de gestión del portfolio de APIs de APB. Supervisa el ciclo de vida de t
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-29 | Arquitectura APB / Claude Code | Creación inicial — Sesión Enriquecimiento B |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 
 ## 🧭 Estándar de Prompting (PROMPTING_STANDARD v1.0)

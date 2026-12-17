@@ -2,8 +2,8 @@
 id: "third-openai-threat-model-v1.0"
 name: "Threat Modeling"
 description: "Modelado de amenazas de seguridad, adaptado de openai/security-threat-model."
-version: "1.0.0"
-status: "approved"
+version: "1.0.1"
+status: "under_review"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "security"
 created_date: "2026-06-22"
@@ -144,4 +144,4 @@ En proyectos APB, el threat modeling sistemático ha identificado:
 - ENS RD 311/2022 — Esquema Nacional de Seguridad
 - OWASP Threat Modeling Cheat Sheet
 - Microsoft Threat Modeling Tool (referencia metodológica)
-- context/apb/policies/security-policy.md
+- context/apb/policies/security/POLICY_SECURE_DEVELOPMENT_v1.1.md

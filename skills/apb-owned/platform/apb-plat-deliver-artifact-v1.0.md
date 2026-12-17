@@ -2,7 +2,7 @@
 id: "apb-plat-deliver-artifact-v1.0"
 name: "Artifact Delivery Skill"
 description: "Skill transversal de plataforma para la entrega de cualquier artefacto generado por el framework (specs, informes, mockups, documentación, informes de riesgo, planes, código). Implementa el flujo estándar de entrega: (1) presenta el artefacto en el chat en formato nativo para revisión del usuario, (2) solicita aprobación antes de cualquier envío externo, (3) pregunta el formato de exportación deseado (Word, HTML, PDF, ZIP), (4) pregunta el destino de entrega (Jira, Confluence, SharePoint, correo, descarga directa). Todos los agentes que generan entregables finales invocan esta skill como último paso antes de cerrar su ciclo."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "platform"
@@ -67,10 +67,10 @@ te invocan como último paso antes de cerrar su ciclo.
 
 ## Inputs Esperados
 - artifact_content: contenido del artefacto. Para la familia Documento (spec, report, risk-report,
-  documentation, plan — ver tabla de tipos de artefacto más abajo), HTML autocontenido conforme a
-  `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` (no Markdown): el portal lo muestra tal cual
-  para que una persona no técnica lo revise y apruebe/rechace sin abrir un editor de código. Para
-  el resto de familias (código, IaC, scripts...), el formato nativo de ese artefacto (código, YAML...).
+  documentation, plan — ver tabla de tipos de artefacto más abajo), **Markdown**: la plataforma genera
+  el HTML corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md` 1.1.0). Para el resto de
+  familias (código, IaC, scripts...), el formato nativo de ese artefacto (código, YAML...). Excepción:
+  un `mockup` es HTML porque el HTML es el producto.
 - artifact_type: spec | mockup | report | documentation | risk-report | plan | code | iac | sql | other
 - artifact_name: nombre base del fichero sin extensión
 - agent_id: ID del agente que genera el artefacto (para trazabilidad)
@@ -78,9 +78,13 @@ te invocan como último paso antes de cerrar su ciclo.
 - suggested_formats: lista de formatos recomendados (opcional)
 
 ## Instrucciones
-1. Presenta el artefacto en el chat en formato nativo para revisión: HTML autocontenido para la
-   familia Documento (ver `context/apb/standards/HTML_DELIVERABLE_STANDARD.md`), Markdown
-   renderizado para el resto.
+**Si te ejecuta un orquestador (Mother)** — lo sabes porque el prompt incluye «Reglas de entrega» o
+«Entregables de este paso» —, **no apliques los pasos 1-7**: no preguntes formato ni destino, no pidas
+aprobación en el chat y no escribas HTML. Entrega el contenido en Markdown en una sola respuesta; Mother
+genera la vista HTML, pide la aprobación (`requiere-aprobacion`), el destino (`destino: preguntar`) y la
+exportación en su propia interfaz. Los pasos siguientes son solo para una sesión de chat interactiva.
+
+1. Presenta el artefacto en el chat en Markdown renderizado (el HTML corporativo se genera al exportar).
 2. Si human_review_required=true, invoca apb-orch-human-checkpoint-v1.0 antes de continuar.
 3. Solicita aprobación explícita del usuario antes de cualquier envío externo.
 4. Pregunta el formato de exportación: Word | HTML | PDF | ZIP.
@@ -225,6 +229,7 @@ En Confluence: en el bloque de aviso de la página.
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.1.0 | 2026-12-10 | APB AI Framework | Entregables puede proponer PR multiarchivo opcional para todo o una selección de ficheros generados, agrupados por repositorio y confirmados por el usuario tras revisar el diff. |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | En un orquestador (Mother) no se pregunta formato ni destino ni se escribe HTML: se entrega Markdown y Mother gestiona vista, aprobación, destino y exportación. La familia Documento pasa a Markdown (HTML_DELIVERABLE_STANDARD 1.1.0). Auditoría H5 / F-01. |
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación — patrón de entrega transversal unificado para todos los agentes del framework |
 
 ---

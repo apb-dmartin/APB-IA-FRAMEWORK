@@ -2,7 +2,7 @@
 id: "apb-agent-code-reviewer-v1.0"
 name: "Code Reviewer Agent"
 description: "Agente especializado en revisión de código en pull requests y code reviews formales, validando cumplimiento de especificación, estándares corporativos, seguridad y calidad antes de la integración a la rama principal."
-version: "1.1.0"
+version: "1.2.0"
 status: "draft"
 owner: "Desarrollo APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -140,9 +140,7 @@ Antes de pedir al usuario cualquiera de estos datos, obtenlo con la herramienta 
 
 ## 📤 Output Generado
 
-- Informe de cumplimiento con hallazgos clasificados por severidad
-- Verificación de cobertura criterios de aceptación ↔ tests
-- Recomendaciones de corrección
+- Informe de revisión de código (`code-review-report.md`) (tipo: fichero): hallazgos por severidad, cobertura criterios de aceptación ↔ tests y recomendaciones de corrección como secciones
 
 ## 🚫 Límites y Restricciones
 
@@ -225,6 +223,7 @@ Agente especializado en revisión de código en pull requests y code reviews for
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-24 | Arquitectura APB | Creación — cierre de gap de catálogo (Sesión 7) |
 | 1.1.0 | 2026-11-20 | Claude (Anthropic), a petición de Débora | Obtención automática de evidencia (github, jira, sonarqube) antes de pedir datos al usuario, según `EXTERNAL_EVIDENCE_STANDARD`; solo se pide el identificador mínimo |
+| 1.2.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

@@ -2,7 +2,7 @@
 id: "apb-agent-observability-v1.0"
 name: "Observability Agent"
 description: "Agente de observabilidad de primera vez. A partir de una necesidad de monitorización en lenguaje natural, define KPIs, busca plantillas de comunidad (Power BI Community, Grafana Dashboards) y genera todos los artefactos necesarios para implantar un dashboard por primera vez en Power BI, Grafana o Prometheus. Avisa si los datos requeridos no están disponibles en la fuente especificada. En una segunda fase propone la instrumentación de logging necesaria para cubrir los gaps detectados. Agnóstico de fuente de datos: Sonar, VMware, Azure Monitor, bases de datos APB, IA framework, etc."
-version: "1.0.1"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "operation"
@@ -122,7 +122,13 @@ Cuando el usuario te pida un dashboard:
 | `kpi_priorities` | Lista | KPIs que el usuario considera más importantes | ❌ |
 | `time_grain` | string | Granularidad temporal del dashboard (diario, semanal, mensual) | ❌ |
 
-## 📤 Salida Esperada
+## 📤 Output Generado
+
+- Diseño de observabilidad (`observability-design.md`) (tipo: fichero): necesidad, audiencia, fuentes y KPIs
+- Paquete Power BI (`powerbi-pack.md`) (tipo: fichero, opcional, por-defecto: no)
+- Paquete Grafana (`grafana-pack.md`) (tipo: fichero, opcional, por-defecto: no)
+
+## Detalle de la salida
 
 ### Fase 1
 ```
@@ -194,7 +200,13 @@ Agente de observabilidad de primera vez. A partir de una necesidad de monitoriza
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## ⚠️ Comportamiento ante Datos Faltantes
@@ -249,6 +261,7 @@ VMware, con alertas para umbrales críticos. Fuente: vCenter (Prometheus exporte
 |---|---|---|---|
 | 1.0.0 | 2026-06-25 | Arquitectura APB / Claude Code | Creación inicial — Sesión 17 (puntos #26, #39, #40) |
 | 1.0.1 | 2026-07-06 | Claude (Anthropic), a petición de Débora (auditoría de cableado agente↔skill/provider) | Añadida `prov-azure-monitor-v1.0` a `depends_on:` — el Prompt de Sistema ya lo usaba como fuente de datos de telemetría del framework, pero no estaba declarado |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
 ---
 

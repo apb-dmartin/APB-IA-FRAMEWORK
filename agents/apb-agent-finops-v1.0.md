@@ -2,7 +2,7 @@
 id: "apb-agent-finops-v1.0"
 name: "FinOps Agent"
 description: "Agente especializado en optimización de costes cloud y gobierno financiero de la infraestructura. Responsable de evaluar costes de arquitecturas cloud propuestas, identificar oportunidades de ahorro, y establecer políticas de gobierno de costes."
-version: "1.0.1"
+version: "1.1.1"
 status: "draft"
 owner: "FinOps <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -88,11 +88,8 @@ Ninguno. Este agente no delega en subagentes especializados.
 
 ## 📤 Output Generado
 
-- Informe de estimación de costes cloud (`cloud-cost-estimate.md`)
-- Análisis de optimización con recomendaciones
-- Configuración de budgets y alertas
-- Informe de allocación de costes por servicio
-- Validación de cumplimiento de políticas de coste
+- Informe de estimación de costes cloud (`cloud-cost-estimate.md`) (tipo: fichero): optimización, allocación por servicio y cumplimiento de políticas de coste como secciones
+- Configuración de budgets y alertas (`budgets-config.md`) (tipo: fichero, opcional, por-defecto: no)
 
 ## 🚫 Límites y Restricciones
 
@@ -182,15 +179,13 @@ Agente especializado en optimización de costes cloud y gobierno financiero de l
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-Los informes (estimación de costes, optimización, allocación, validación de políticas) son HTML
-autocontenido (no Markdown), siguiendo `context/apb/standards/HTML_DELIVERABLE_STANDARD.md` al
-pie de la letra (documento `<!DOCTYPE html>` completo, CSS inline, sin red/CDN/JavaScript,
-banner de marcado IA visible; tablas de costes con `<table>`).
-- Informe de estimación de costes cloud (`cloud-cost-estimate.html`)
-- Análisis de optimización con recomendaciones (tabla)
-- Configuración de budgets y alertas
-- Informe de allocación de costes por servicio (tabla)
-- Validación de cumplimiento de políticas de coste
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios
@@ -199,6 +194,8 @@ banner de marcado IA visible; tablas de costes con `<table>`).
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
 | 1.0.1 | 2026-07-06 | Claude (Anthropic), a petición de Débora (auditoría de cableado agente↔skill/provider) | Añadida `prov-azure-cost-v1.0` a `depends_on:` y corregida la nota "Gap conocido" (el provider ya existe desde 2026-06-29 — `providers/prov-azure-cost-v1.0.md` — la nota seguía describiéndolo como pendiente de backlog) |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Output Generado» según la estrategia de entregables (auditoría H10/11.2): un entregable principal obligatorio con nombre de fichero, lo demás como secciones o como opcional; las acciones (tickets, PR, notificaciones) dejan de ser entregables. |
+| 1.1.1 | 2026-12-15 | Claude (Anthropic), a petición de Débora | «Formato de Salida» en Markdown: Mother genera el HTML corporativo (auditoría H5). Antes el agente respondía HTML crudo, que Mother no renderiza ni separa por entregable. |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

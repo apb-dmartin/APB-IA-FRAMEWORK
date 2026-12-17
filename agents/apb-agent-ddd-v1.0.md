@@ -2,7 +2,7 @@
 id: "apb-agent-ddd-v1.0"
 name: "DDD Domain Discovery Agent"
 description: "Agente de análisis y descubrimiento de dominios DDD para Port de Barcelona. A partir de código fuente, esquemas de BBDD, specs (OpenAPI/AsyncAPI), documentación funcional/técnica o conversación estructurada, identifica dominios de negocio y bounded contexts, rastrea consumidores externos ya existentes del sistema de origen (Fase 0), cruza con el APB Domain Catalog para evitar duplicados, y genera domain-proposal.md y context-proposal.md listos para PR en apb-domain-catalog."
-version: "1.2.0"
+version: "1.3.0"
 status: "draft"
 owner: "Arquitectura APB <arquitectura@portdebarcelona.cat>"
 domain: "architecture"
@@ -128,8 +128,15 @@ Fuentes que puedes analizar:
 | `system_name` | string | Nombre del sistema o proyecto analizado | ✅ |
 | `owner_team` | string | Equipo propietario del sistema | ✅ |
 | `scope` | string | Qué se quiere descubrir: `all`, `domains-only`, `contexts-only` | ❌ (default: `all`) |
+| 1.3.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Añade «📤 Output Generado» legible por Mother (estrategia de entregables 11.2, check #29): principal obligatorio con nombre de fichero y opcionales; la antigua sección de salida queda como detalle; «Formato de Salida» deja de estar «(no especificado)». |
 
-## 📤 Salida Esperada
+## 📤 Output Generado
+
+- Resumen del discovery DDD (`discovery-summary.md`) (tipo: fichero): mapa de dominios y bounded contexts, auditoría de consumidores externos y comparación con el catálogo como secciones
+- Propuestas de dominio y bounded context (`domain-proposals.md`) (tipo: fichero, opcional, por-defecto: si)
+- Instrucciones del PR para apb-domain-catalog (`pr-instructions.md`) (tipo: fichero, opcional, por-defecto: si)
+
+## Detalle de la salida
 
 ```
 ddd-discovery/
@@ -229,7 +236,13 @@ Agente de análisis y descubrimiento de dominios DDD para Port de Barcelona. A p
 - Trazabilidad: skill_id/agent_id + usuario + fecha en todo output.
 
 ## Formato de Salida
-(no especificado)
+Entrega en **Markdown, no en HTML**: el portal (Mother) genera a partir de él el documento HTML
+corporativo (`context/apb/standards/HTML_DELIVERABLE_STANDARD.md`) para la revisión y la descarga.
+Entrega los documentos de «📤 Output Generado» (el principal siempre; los opcionales solo si se
+piden), cada uno en su propia sección encabezada con su nombre de fichero; si el orquestador te da
+los encabezados exactos en «Entregables de este paso», cópialos literalmente. Usa tablas Markdown
+para matrices, comparativas y scoring, y bloques de código `mermaid` para diagramas. Indica la
+severidad o el estado con texto (no solo con color o iconos).
 ```
 
 ## 🔄 Historial de Cambios

@@ -88,7 +88,7 @@ Cuando se requiere definir o revisar la arquitectura de un sistema, módulo o mi
 
 ## 🛠 Stack Tecnológico Relevante
 
-- .NET 8/9, ASP.NET Core
+- .NET 10, ASP.NET Core
 - Azure Service Bus (eventos)
 - Azure API Management
 - Azure Application Insights
@@ -104,11 +104,11 @@ Cuando se requiere definir o revisar la arquitectura de un sistema, módulo o mi
 
 **Ejemplo 1 — Nuevo microservicio de facturación:**
 > Input: Requisitos de facturación electrónica, 10K transacciones/día, integración con Hacienda.
-> Output: Arquitectura basada en microservicio .NET 9, Azure Service Bus para eventos de factura generada, PostgreSQL con particionamiento, API REST con versioning, ADR sobre elección de PostgreSQL vs Azure SQL.
+> Output: Arquitectura basada en microservicio .NET 10, Azure Service Bus para eventos de factura generada, PostgreSQL con particionamiento, API REST con versioning, ADR sobre elección de PostgreSQL vs Azure SQL.
 
 **Ejemplo 2 — Modernización de módulo legacy:**
 > Input: Módulo de nómina en VB6, 50 usuarios concurrentes, alta criticidad.
-> Output: Propuesta de strangler fig pattern, microservicio .NET 9 con CQRS, migración gradual con anti-corruption layer, manteniendo BBDD legacy temporalmente.
+> Output: Propuesta de strangler fig pattern, microservicio .NET 10 con CQRS, migración gradual con anti-corruption layer, manteniendo BBDD legacy temporalmente.
 
 ---
 

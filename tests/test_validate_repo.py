@@ -20,6 +20,7 @@ import tempfile
 import textwrap
 import shutil
 import unittest
+from unittest import mock
 from pathlib import Path
 
 # Permite importar scripts/validate_repo.py sin instalar el paquete
@@ -1561,9 +1562,11 @@ class TestAgentOutputsParseable(unittest.TestCase):
         self.assertEqual(len(self._run().warnings), 1)
 
     def test_known_debt_is_info_not_warning(self):
-        known = sorted(vr.KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS)[0]
+        # El trinquete real está vacío desde 2026-12-15; se prueba el mecanismo con una entrada temporal.
+        known = "apb-agent-deuda-v1.0"
         self._agent(known, "## 📤 Salida Principal\n- Informe\n")
-        result = self._run()
+        with mock.patch.object(vr, "KNOWN_AGENTS_WITHOUT_PARSEABLE_OUTPUTS", {known}):
+            result = self._run()
         self.assertEqual(result.warnings, [])
         self.assertTrue(any("deuda conocida" in i.message for i in result.infos))
 
@@ -1574,6 +1577,191 @@ class TestAgentOutputsParseable(unittest.TestCase):
     def test_prose_parentheses_are_not_convention(self):
         self._agent("apb-agent-prosa-v1.0", "## 📤 Output Generado\n- Informe (en HTML autocontenido, ver estándar)\n")
         self.assertEqual(self._run().warnings, [])
+
+
+class _TmpRepo(unittest.TestCase):
+    """Repositorio temporal mínimo para los checks #31–#34."""
+
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp())
+        for d in ("agents", "workflows", "skills/apb-owned/x", "context/apb/standards"):
+            (self.repo / d).mkdir(parents=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def _write(self, rel, fm_lines, body=""):
+        content = "\n".join(["---", *fm_lines, "---", "", body, ""])
+        (self.repo / rel).write_text(content, encoding="utf-8")
+
+    def _agent(self, aid, name, extra=(), prompt=""):
+        body = f"# {name}\n\n## Prompt de Sistema\n\n```\n{prompt}\n```\n"
+        self._write(f"agents/{aid}.md", [f'id: "{aid}"', f'name: "{name}"', *extra], body)
+
+
+class TestWorkflowAgentOrder(_TmpRepo):
+    """Check #31: `agents:` = tabla «Agentes Participantes»; agent_dependencies ⊆ agents (F-02/F-09)."""
+
+    def setUp(self):
+        super().setUp()
+        self._agent("apb-agent-a-v1.0", "Alfa Agent")
+        self._agent("apb-agent-b-v1.0", "Beta")
+        self._agent("apb-agent-c-v1.0", "Gamma Agent")
+
+    def _wf(self, agents, table_rows, extra=()):
+        fm = ['id: "apb-wf-x-v1.0"', 'name: "WF"', "agents:", *[f'  - "{a}"' for a in agents], *extra]
+        body = "## 🎭 Agentes Participantes\n\n| Orden | Agente | Rol |\n|---|---|---|\n" + "".join(
+            f"| {i} | {r} | rol |\n" for i, r in enumerate(table_rows, 1))
+        self._write("workflows/apb-wf-x-v1.0.md", fm, body)
+        result = vr.ValidationResult()
+        vr.validate_workflow_agent_order(self.repo, result)
+        return result
+
+    def test_orden_coherente_sin_avisos(self):
+        r = self._wf(["apb-agent-a-v1.0", "apb-agent-b-v1.0"], ["Alfa", "Beta Agent", "Comité humano"])
+        self.assertEqual(r.warnings + r.errors, [])
+
+    def test_orden_invertido_avisa(self):
+        r = self._wf(["apb-agent-b-v1.0", "apb-agent-a-v1.0"], ["Alfa Agent", "Beta"])
+        self.assertTrue(any("check #31" in w.message for w in r.warnings), r.warnings)
+
+    def test_agente_documentado_que_no_corre_avisa(self):
+        r = self._wf(["apb-agent-a-v1.0", "apb-agent-b-v1.0"], ["Alfa", "Beta", "Gamma (`apb-agent-c-v1.0`)"])
+        self.assertTrue(any("check #31" in w.message and "'c'" in w.message.split('tabla')[1] for w in r.warnings), r.warnings)
+
+    def test_dependencia_desconocida_es_error(self):
+        r = self._wf(["apb-agent-a-v1.0", "apb-agent-b-v1.0"], ["Alfa", "Beta"],
+                     ["agent_dependencies:", '  "apb-agent-b-v1.0": "apb-agent-zz-v1.0"'])
+        self.assertTrue(any("agent_dependencies" in e.message for e in r.errors), r.errors)
+
+    def test_deuda_conocida_es_info(self):
+        known = vr.KNOWN_WORKFLOWS_ORDER_MISMATCH
+        vr.KNOWN_WORKFLOWS_ORDER_MISMATCH = {"apb-wf-x-v1.0"}
+        try:
+            r = self._wf(["apb-agent-b-v1.0", "apb-agent-a-v1.0"], ["Alfa", "Beta"])
+            self.assertEqual(r.warnings, [])
+            self.assertTrue(any("deuda conocida" in i.message for i in r.infos))
+        finally:
+            vr.KNOWN_WORKFLOWS_ORDER_MISMATCH = known
+
+
+class TestContextReferences(_TmpRepo):
+    """Check #32: rutas context/ existentes y ≤4 por agente contando sus skills (F-05)."""
+
+    def _run(self):
+        result = vr.ValidationResult()
+        vr.validate_context_references(self.repo, result)
+        return result
+
+    def test_ruta_inexistente_avisa(self):
+        self._agent("apb-agent-a-v1.0", "A", prompt="Carga context/apb/standards/NO_EXISTE.md")
+        self.assertTrue(any("inexistentes" in w.message for w in self._run().warnings))
+
+    def test_mas_de_cuatro_ficheros_avisa(self):
+        paths = []
+        for i in range(5):
+            rel = f"context/apb/standards/S{i}.md"
+            (self.repo / rel).write_text("x", encoding="utf-8")
+            paths.append(rel)
+        self._write("skills/apb-owned/x/apb-x-s-v1.0.md", ['id: "apb-x-s-v1.0"', 'name: "S"'],
+                    f"## Prompt de Sistema\n\n```\n{paths[4]}\n```\n")
+        self._agent("apb-agent-a-v1.0", "A", ["skills:", '  - "apb-x-s-v1.0"'], prompt=" ".join(paths[:4]))
+        r = self._run()
+        self.assertTrue(any("solo carga 4" in w.message for w in r.warnings), r.warnings)
+
+    def test_cuatro_existentes_sin_avisos(self):
+        for i in range(4):
+            (self.repo / f"context/apb/standards/S{i}.md").write_text("x", encoding="utf-8")
+        self._agent("apb-agent-a-v1.0", "A", prompt=" ".join(f"context/apb/standards/S{i}.md" for i in range(4)))
+        self.assertEqual(self._run().warnings, [])
+
+
+class TestSkillsBudget(_TmpRepo):
+    """Check #33: skills inyectadas ≤ 80 % de MaxSkillsChars (F-08)."""
+
+    def test_presupuesto_superado_avisa_y_trunca_por_skill(self):
+        big = "x" * 20_000  # Mother trunca cada skill a 16.000
+        ids = []
+        for i in range(5):
+            sid = f"apb-x-s{i}-v1.0"
+            ids.append(sid)
+            self._write(f"skills/apb-owned/x/{sid}.md", [f'id: "{sid}"', 'name: "S"'],
+                        f"## Prompt de Sistema\n\n```\n{big}\n```\n")
+        self._agent("apb-agent-a-v1.0", "A", ["skills:", *[f'  - "{s}"' for s in ids]])
+        result = vr.ValidationResult()
+        vr.validate_skills_budget(self.repo, result)
+        self.assertTrue(any("80,000" in w.message and "check #33" in w.message for w in result.warnings),
+                        result.warnings)
+
+
+class TestStackVersions(_TmpRepo):
+    """Check #34: stack alineado con la Knowledge Base (F-06)."""
+
+    def _run(self, body):
+        self._write("skills/apb-owned/x/apb-x-s-v1.0.md", ['id: "apb-x-s-v1.0"', 'name: "S"'], body)
+        result = vr.ValidationResult()
+        vr.validate_stack_versions(self.repo, result)
+        return result
+
+    def test_net8_avisa(self):
+        self.assertTrue(self._run("- Stack: .NET 8, C#\n").warnings)
+
+    def test_automapper_avisa(self):
+        self.assertTrue(self._run("- Mapeo con AutoMapper\n").warnings)
+
+    def test_mencion_de_legado_permitida(self):
+        self.assertEqual(self._run("- Mapperly (AutoMapper solo en legado)\n- Migración de .NET 8 a .NET 10\n").warnings, [])
+
+
+class TestVersioning(_TmpRepo):
+    """Check #35: version SemVer sin sufijo y MAJOR = id (SCHEMA §4.1)."""
+
+    def _run(self, rel, cid, version):
+        self._write(rel, [f'id: "{cid}"', 'name: "X"', f'version: "{version}"'], "# X")
+        result = vr.ValidationResult()
+        vr.validate_versioning(self.repo, result)
+        return result
+
+    def test_minor_en_el_mismo_fichero_valido(self):
+        self.assertEqual(self._run("agents/apb-agent-a-v1.0.md", "apb-agent-a-v1.0", "1.15.0").warnings, [])
+
+    def test_sufijo_draft_avisa(self):
+        self.assertTrue(self._run("agents/apb-agent-a-v1.0.md", "apb-agent-a-v1.0", "1.0.0-draft").warnings)
+
+    def test_major_distinto_del_id_avisa(self):
+        r = self._run("skills/apb-owned/x/apb-x-s-v1.0.md", "apb-x-s-v1.0", "2.0.0")
+        self.assertTrue(any("MAJOR" in w.message for w in r.warnings), r.warnings)
+
+    def test_terceros_pueden_llevar_major_de_origen(self):
+        (self.repo / "skills/third_party").mkdir(parents=True)
+        self.assertEqual(self._run("skills/third_party/third-x-y-v1.0.md", "third-x-y-v1.0", "3.2.0").warnings, [])
+
+
+class TestReviewDates(unittest.TestCase):
+    """check_review_dates.py: 180 días para workflows y sus agentes, 365 para el resto (F-11)."""
+
+    def setUp(self):
+        import check_review_dates as crd
+        self.crd = crd
+        self.repo = Path(tempfile.mkdtemp())
+        for d in ("workflows", "agents", "skills/apb-owned"):
+            (self.repo / d).mkdir(parents=True)
+        w = lambda rel, fm: (self.repo / rel).write_text("---\n" + fm + "\n---\n# X\n", encoding="utf-8")
+        w("workflows/apb-wf-x-v1.0.md", 'id: "apb-wf-x-v1.0"\nreview_date: "2026-01-01"\nagents: ["apb-agent-a-v1.0"]')
+        w("agents/apb-agent-a-v1.0.md", 'id: "apb-agent-a-v1.0"\nreview_date: "2026-01-01"\nskills: ["apb-x-s-v1.0"]')
+        w("agents/apb-agent-suelto-v1.0.md", 'id: "apb-agent-suelto-v1.0"\nreview_date: "2026-01-01"')
+        w("skills/apb-owned/apb-x-s-v1.0.md", 'id: "apb-x-s-v1.0"\nreview_date: "2026-01-01"')
+
+    def tearDown(self):
+        shutil.rmtree(self.repo, ignore_errors=True)
+
+    def test_umbrales_por_nivel(self):
+        from datetime import date
+        stale = self.crd.find_stale(self.repo, 180, 365, date(2026, 8, 1))  # 212 días
+        self.assertEqual(sorted(s[2] for s in stale), ["apb-agent-a-v1.0", "apb-wf-x-v1.0"])
+        stale = self.crd.find_stale(self.repo, 180, 365, date(2027, 1, 2))  # 366 días
+        self.assertEqual(len(stale), 4)
+        self.assertTrue(stale[0][0] and stale[1][0], "el núcleo va primero")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

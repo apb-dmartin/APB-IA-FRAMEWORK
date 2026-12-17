@@ -2,7 +2,7 @@
 id: "apb-wf-legacy-onboarding-v1.0"
 name: "Legacy Onboarding"
 description: "Onboardar repositorios existentes sin especificaciones formales al framework APB. Generar documentación de descubrimiento, especificaciones técnicas, y backlog inicial para la modernización del sistema legacy."
-version: "1.0.0"
+version: "1.1.0"
 status: "draft"
 owner: "Arquitectura APB APB <arquitectura@portdebarcelona.cat>"
 domain: "orchestration"
@@ -41,7 +41,8 @@ graph TD
     C --> D[Spec Engineer]
     D --> E[QA Automation Agent]
     E --> F[Documentation Agent]
-    F --> G[Catálogo Actualizado]
+    F --> T[Tech Debt Agent]
+    T --> G[Catálogo Actualizado]
 ```
 
 ## 🎭 Agentes Participantes
@@ -53,6 +54,7 @@ graph TD
 | 3 | Spec Engineer | Generación de especificaciones | `apb-disc-spec-gen`, `apb-disc-backlog` |
 | 4 | QA Automation Agent | Validación post-análisis | `apb-qa-test-strategy`, `apb-qa-anonymize` |
 | 5 | Documentation Agent | Documentación del onboarding | `apb-doc-adr`, `apb-gov-evidence` |
+| 6 | Tech Debt Agent | Registro de la deuda técnica detectada | `apb-ops-dependency-audit`, `apb-ops-debt-remediation-plan` |
 
 ## 📡 Contratos de Output Inter-Agente
 
@@ -62,6 +64,7 @@ graph TD
 | `apb-agent-domain-architect-v1.0` | `apb-agent-spec-engineer-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-spec-engineer-v1.0` | `apb-agent-qa-auto-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 | `apb-agent-qa-auto-v1.0` | `apb-agent-documentation-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
+| `apb-agent-documentation-v1.0` | `apb-agent-tech-debt-v1.0` | Informe de fase con hallazgos y recomendaciones | Markdown |
 
 ## 📋 Fases del Workflow
 
@@ -89,6 +92,10 @@ graph TD
 - Generación de ADRs para decisiones de modernización
 - Registro de evidencias en Jira
 - Actualización del catálogo APB
+
+### Fase 6: Registro de Deuda Técnica (Tech Debt Agent)
+- Consolidación de la deuda técnica y dependencias obsoletas identificadas en la Fase 1
+- Plan de remediación priorizado como propuesta (sin crear tickets sin aprobación humana)
 
 ## 📥 Input Inicial
 
@@ -167,6 +174,7 @@ inputs:
 | Versión | Fecha | Autor | Cambio |
 |---------|-------|-------|--------|
 | 1.0.0 | 2026-06-21 | Arquitectura APB | Creación inicial |
+| 1.1.0 | 2026-12-15 | Claude (Anthropic), a petición de Débora | Documentado el paso 6 (Tech Debt Agent), que ya estaba en `agents:` y Mother ejecutaba sin fase ni contrato descritos (revisión F-02) |
 
 ---
 *Documento generado por el APB AI Framework. Requiere revisión humana antes de aprobación.*

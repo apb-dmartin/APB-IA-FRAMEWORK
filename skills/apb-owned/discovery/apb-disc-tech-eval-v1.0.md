@@ -50,7 +50,7 @@ Proporcionar una metodología estructurada para evaluar y comparar alternativas 
 
 | Criterio | Peso por defecto | Descripción |
 |---|---|---|
-| Compatibilidad con stack APB | 25% | ¿Encaja con .NET 8, Azure, Python, DevExtreme? |
+| Compatibilidad con stack APB | 25% | ¿Encaja con .NET 10, Azure, Python, DevExtreme? |
 | Madurez y estabilidad | 20% | Años en producción, adopción en industria, versiones LTS |
 | Seguridad y cumplimiento | 20% | CVEs conocidos, certificaciones, conformidad ENS/RGPD |
 | Coste total de propiedad | 15% | Licencia + mantenimiento + formación + coste de migración |
