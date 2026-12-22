@@ -23,6 +23,7 @@ skills:
 approval_mode: "checkpoints"
 plan_driven_steps:
   - "apb-agent-qa-test-author-v1.1"
+  - "apb-agent-qa-corrector-v1.0"
 evidence_only_steps:
   apb-agent-documentation-v1.0: "`qa-evidence-summary.md`: resumen de la ejecución por repo y suite, con casos del plan, resultado real, evidencias disponibles, hallazgos y correcciones propuestas"
   apb-agent-governance-v1.0: "`qa-governance-review.md`: cumplimiento de los gates de QA y trazabilidad, con fuente de cada conclusión, excepciones y datos no evaluables"
